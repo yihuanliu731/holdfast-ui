@@ -1,0 +1,22 @@
+// `track` trusts these files to say what counts as unchanged, so history may only grow.
+import assert from "node:assert/strict"
+import { spawnSync } from "node:child_process"
+import fs from "node:fs"
+import path from "node:path"
+import { it } from "node:test"
+import { fileURLToPath } from "node:url"
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), git = (...a) => spawnSync("git", a, { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 })
+it("no known version was changed or removed", { skip: git("rev-parse", "HEAD").status !== 0 }, () => {
+  // Compare with the main branch where there is one, so a pull request cannot rewrite history either.
+  const base = ["origin/main", "HEAD"].find((r) => git("rev-parse", "--verify", r).status === 0)
+  const touched = git("diff", "--name-only", base, "--", "originals").stdout.split("\n").filter((f) => f.endsWith(".json"))
+  for (const f of touched) {
+    const before = git("show", `${base}:${f}`)
+    if (before.status !== 0) continue
+    assert.ok(fs.existsSync(path.join(root, f)), `${f} is gone`)
+    const now = new Set(JSON.parse(fs.readFileSync(path.join(root, f), "utf8")).versions.map((v) => `${v.date} ${v.text}`))
+    for (const v of JSON.parse(before.stdout).versions) assert.ok(now.has(`${v.date} ${v.text}`), `${f}: the version of ${v.date} was changed`)
+  }
+})
+it("carries the licence", () => assert.match(fs.readFileSync(path.join(root, "originals/LICENSE"), "utf8"), /Copyright \(c\) 2023 shadcn/))
