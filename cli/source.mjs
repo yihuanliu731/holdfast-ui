@@ -49,6 +49,7 @@ export async function fetchItem(name, config, project) {
     if (flaky(error)) throw new Stop(`Could not reach the registry for "${name}". Check the connection and try again.`)
     throw new Stop(`"${name}" could not be read: ${m.split("\n")[0]}`)
   }
+  if (result.refused.length) throw new Stop(`Refused: "${name}" wants to write ${result.refused.join(", ")}, which is not a place for a component.`)
   for (const f of result.files) {
     project.allow(f.path)
     // shadcn/ui parts that come along belong to themselves, so they are updated once.

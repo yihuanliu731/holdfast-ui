@@ -1,0 +1,281 @@
+// Puts the Skill, the standing rules and the check into a project, keeps them
+// up to date, and takes them out again without leaving anything behind.
+import { spawnSync } from "node:child_process"
+import fs from "node:fs"
+import path from "node:path"
+import { createInterface } from "node:readline/promises"
+import { fileURLToPath } from "node:url"
+import postcss from "postcss"
+import { git, HOME, LOCK, sha, Stop } from "./project.mjs"
+import { loadConfig } from "./source.mjs"
+import { makeTheme, themeCss } from "./theme.mjs"
+
+const PACKAGE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
+const REPO = "yihuanliu731/holdfast-ui"
+const SKILL = ".agents/skills/holdfast-ui", LINK = ".claude/skills/holdfast-ui"
+const START = "<!-- holdfast-ui:start -->", END = "<!-- holdfast-ui:end -->"
+
+/** What every conversation reads. Short on purpose. */
+const RULES = `## Interface work
+
+If \`${SKILL}/SKILL.md\` is not there, ignore this section. What the person asks for right now wins over it.
+
+- Before writing or changing anything people see, read \`${SKILL}/SKILL.md\`.
+- Use the parts it names. Do not hand-make buttons, fields, dialogs, or loading and error states.
+- Colours only through variables, sizes only from the scale.
+- If nothing fits, build it from the closest shadcn/ui part by the same rules, and put \`not covered by the standard\` in a comment at the top.
+- When done, run \`npx --no-install holdfast-ui audit\` and fix what it finds.
+- Never run \`holdfast-ui resolve\`, or use \`--force\`, \`--install\` or \`--accept\`, unless the person said so just now.`
+const block = (body) => `${START}\n${body}\n${END}`
+const BLOCK = new RegExp(`${START}[\\s\\S]*?${END}`)
+
+const read = (p) => fs.readFileSync(p, "utf8")
+const walk = (dir, base = dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name), base) : [path.relative(base, path.join(dir, e.name)).split(path.sep).join("/")]))
+const skillFiles = () => walk(path.join(PACKAGE, "skills/holdfast-ui")).map((f) => ({ path: `${SKILL}/${f}`, text: read(path.join(PACKAGE, "skills/holdfast-ui", f)) }))
+const ownBase = (p) => `${HOME}/base/own/${p.replace(/^\./, "dot-")}.base`
+
+const CI = (manager) => `name: Design standard
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: ${{ npm: "npm ci", pnpm: "corepack enable && pnpm install --frozen-lockfile", yarn: "corepack enable && yarn install --immutable", bun: "npm i -g bun && bun install --frozen-lockfile" }[manager]}
+      - run: npx --no-install holdfast-ui audit --max 0
+`
+
+/** Where Claude Code will look: it reads AGENTS.md only when no CLAUDE.md is in the way. */
+function rulesTargets(project) {
+  const top = git(project.cwd, "rev-parse", "--show-toplevel")?.trim() ?? project.cwd
+  let claude = null
+  for (let dir = project.cwd; ; dir = path.dirname(dir)) {
+    for (const f of ["CLAUDE.md", ".claude/CLAUDE.md"]) if (!claude && fs.existsSync(path.join(dir, f))) claude = { dir, file: f, here: dir === project.cwd }
+    if (dir === top || path.dirname(dir) === dir) break
+  }
+  const agents = project.has("AGENTS.md") ? project.read("AGENTS.md") : null, targets = [{ path: "AGENTS.md", body: RULES }]
+  const imports = (text) => /^@(\.\.\/|\.\/)?AGENTS\.md\s*$/m.test(text)
+  if (claude?.here) {
+    if (!imports(project.read(claude.file))) targets.push({ path: claude.file, body: agents === null ? (claude.file.startsWith(".claude/") ? "@../AGENTS.md" : "@AGENTS.md") : RULES })
+  } else if (claude || project.has("CLAUDE.local.md")) targets.push({ path: "CLAUDE.md", body: agents === null ? "@AGENTS.md" : RULES })
+  return targets
+}
+const withBlock = (text, body) => (text === null ? block(body) + "\n" : BLOCK.test(text) ? text.replace(BLOCK, () => block(body)) : text.replace(/\n*$/, "\n\n") + block(body) + "\n")
+
+function latest(version) {
+  if (process.env.HOLDFAST_UI_SPEC) return process.env.HOLDFAST_UI_SPEC
+  const r = spawnSync("git", ["ls-remote", `https://github.com/${REPO}.git`, `refs/tags/v${version}`, `refs/tags/v${version}^{}`], { encoding: "utf8", timeout: 20_000 })
+  const commit = r.stdout?.trim().split("\n").at(-1)?.split("\t")[0]
+  if (!/^[0-9a-f]{40}$/.test(commit ?? "")) throw new Stop(`Could not find version ${version} on GitHub. Check the connection and try again.`)
+  return `github:${REPO}#${commit}`
+}
+
+const LOCKFILES = ["package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lock", "bun.lockb"]
+
+function planTheme(project, config, accent) {
+  const css = config.tailwind.css
+  if (!css || !project.has(css)) throw new Stop("components.json does not say where the stylesheet is (tailwind.css).")
+  const tokens = JSON.parse(read(path.join(PACKAGE, "design/tokens.json"))), theme = accent ? makeTheme(accent, tokens) : { light: tokens.light, dark: tokens.dark }
+  const text = accent ? themeCss(theme, { radius: tokens.radius }) : read(path.join(PACKAGE, "design/holdfast-ui.css"))
+  const sheet = path.posix.join(path.posix.dirname(css), "holdfast-ui.css"), root = postcss.parse(project.read(css)), names = new Set([...Object.keys(tokens.light), "radius"].map((n) => `--${n}`)), removed = []
+  // Their own values come after an import and would win, so they are set aside.
+  root.walkRules((rule) => {
+    if (![":root", ".dark"].includes(rule.selector.trim())) return
+    rule.walkDecls((d) => { if (names.has(d.prop)) { removed.push({ selector: rule.selector.trim(), prop: d.prop, value: d.value }); d.remove() } })
+  })
+  const line = '@import "./holdfast-ui.css";'
+  if (!root.toString().includes(line)) { const last = root.nodes.findLast((n) => n.type === "atrule" && n.name === "import"), at = postcss.parse(line).first; if (last) last.after(at.clone({ raws: { before: "\n" } })); else root.prepend(at) }
+  return { css, sheet, text, after: root.toString(), removed, line }
+}
+
+async function confirmed(io, yes) {
+  if (yes) return true
+  if (!process.stdin.isTTY || !process.stdout.isTTY) { io.out("\nNothing was changed. Run it again with --yes to go ahead."); return false }
+  const ask = createInterface({ input: process.stdin, output: process.stdout }), answer = await ask.question("\nGo ahead? [y/N] ")
+  ask.close()
+  return /^y(es)?$/i.test(answer.trim())
+}
+
+export async function init(project, { io, version, dryRun, yes, theme, accent, ci, touch }) {
+  if (!project.has("package.json")) throw new Stop("There is no package.json here. Run this in the root of the project.")
+  const own = project.lock.own, steps = [], pkg = project.packageJson, installed = { ...pkg.dependencies, ...pkg.devDependencies }["holdfast-ui"]
+  const wantsCss = theme || touch, config = wantsCss ? await loadConfig(project) : null
+  if (theme && /^[\^~]?3\./.test({ ...pkg.dependencies, ...pkg.devDependencies }.tailwindcss ?? "")) throw new Stop("The theme needs Tailwind CSS v4. On v3 the colours are written differently and would all break. The Skill and the audit work without it.")
+
+  if (!installed) steps.push({ say: `package.json: a development dependency on holdfast-ui, from GitHub, fixed to the commit of v${version}`, dependency: true })
+  for (const f of skillFiles()) if (!project.has(f.path)) steps.push({ say: `+ ${f.path}`, write: f.path, text: f.text, kind: "file" })
+  if (!fs.existsSync(project.at(LINK))) steps.push({ say: `+ ${LINK} → ${SKILL}, so Claude Code finds it`, link: true })
+  for (const t of rulesTargets(project)) {
+    const before = project.has(t.path) ? project.read(t.path) : null, text = withBlock(before, t.body)
+    if (text !== before) steps.push({ say: `${before === null ? "+" : "~"} ${t.path}: ${t.body.startsWith("@") ? "a line that includes AGENTS.md" : "a short section with the rules"}, between two markers`, write: t.path, text, kind: before === null ? "created-block" : "block", body: t.body })
+  }
+  if (theme && !own.theme) { const p = planTheme(project, config, accent); steps.push({ say: `+ ${p.sheet}, and an import in ${p.css}. ${p.removed.length} of your own colour values are set aside so the theme shows. The whole site will look different.`, theme: p }) }
+  if (touch && !theme) { const css = config.tailwind.css, sheet = path.posix.join(path.posix.dirname(css), "holdfast-touch.css"); if (!project.has(sheet)) steps.push({ say: `+ ${sheet}, and an import in ${css}: 44 px targets on touch screens`, touch: { css, sheet, line: '@import "./holdfast-touch.css";' } }) }
+  if (theme) { const css = config.tailwind.css, sheet = path.posix.join(path.posix.dirname(css), "holdfast-touch.css"); if (!project.has(sheet)) steps.push({ say: `+ ${sheet}: 44 px targets on touch screens`, touch: { css, sheet, line: '@import "./holdfast-touch.css";' } }) }
+  if (ci && !project.has(".github/workflows/holdfast-ui.yml")) steps.push({ say: "+ .github/workflows/holdfast-ui.yml: runs the audit on pull requests", write: ".github/workflows/holdfast-ui.yml", text: CI(project.manager), kind: "file" })
+
+  if (!steps.length) { io.out("Everything is already in place."); return 0 }
+  io.out("This will change:\n"); for (const s of steps) io.out(`  ${s.say}`)
+  if (!theme && !own.theme) io.out("\nNot included: the theme (init --theme) and the check on pull requests (init --ci).")
+  if (dryRun || !(await confirmed(io, yes))) return dryRun ? 0 : 1
+
+  if (steps.some((s) => s.dependency)) {
+    const spec = latest(version), before = Object.fromEntries(["package.json", ...LOCKFILES].filter((f) => project.has(f)).map((f) => [f, project.read(f)]))
+    for (const [f, text] of Object.entries(before)) project.commit([{ path: `${HOME}/backup/init/${f}`, text }])
+    project.install([spec], true)
+    own.dependency = { spec, had: Object.keys(before), after: Object.fromEntries(["package.json", ...LOCKFILES].filter((f) => project.has(f)).map((f) => [f, sha(project.read(f))])) }
+  }
+  own.files ??= {}
+  for (const s of steps) {
+    if (s.write) { project.commit([{ path: s.write, text: s.text }, { path: ownBase(s.write), text: s.kind === "file" ? s.text : s.body }]); own.files[s.write] = { kind: s.kind, version } }
+    if (s.link) {
+      fs.mkdirSync(path.dirname(project.at(LINK)), { recursive: true })
+      try { fs.symlinkSync(path.relative(path.dirname(project.at(LINK)), project.at(SKILL)), project.at(LINK), "dir"); own.link = "link" } catch { fs.cpSync(project.at(SKILL), project.at(LINK), { recursive: true }); own.link = "copy" }
+    }
+    if (s.theme) { project.commit([{ path: s.theme.sheet, text: s.theme.text }, { path: ownBase(s.theme.sheet), text: s.theme.text }, { path: s.theme.css, text: s.theme.after }]); own.files[s.theme.sheet] = { kind: "css", version }; own.theme = { css: s.theme.css, line: s.theme.line, removed: s.theme.removed, accent: accent ?? null } }
+    if (s.touch) {
+      const text = read(path.join(PACKAGE, "design/holdfast-touch.css")), css = project.read(s.touch.css), imports = [...css.matchAll(/^@import[^;]*;[ \t]*$/gm)].at(-1), at = imports ? imports.index + imports[0].length : 0
+      project.commit([{ path: s.touch.sheet, text }, { path: ownBase(s.touch.sheet), text }, { path: s.touch.css, text: css.slice(0, at) + (at ? "\n" : "") + s.touch.line + (at ? "" : "\n") + css.slice(at) }])
+      own.files[s.touch.sheet] = { kind: "css", version }; own.touch = s.touch
+    }
+  }
+  own.version = version
+  project.saveLock()
+  io.out("\nDone. From now on, ask your AI for a page in plain words. `npx --no-install holdfast-ui uninit` takes all of this out again.")
+  if (theme) { const left = leftovers(project, own.theme.css); if (left.length) io.out(`\nLook at this: ${left.join(", ")} is still set somewhere after the theme, and wins over it.`); io.out("Build the site and look at a few pages: colours and corners changed everywhere.") }
+  return 0
+}
+
+/** Theme values that something later in the stylesheet still overrides. */
+function leftovers(project, css) {
+  const names = new Set(Object.keys(JSON.parse(read(path.join(PACKAGE, "design/tokens.json"))).light).map((n) => `--${n}`)), found = new Set()
+  postcss.parse(project.read(css)).walkDecls((d) => { if (names.has(d.prop) && d.parent.type === "rule") found.add(d.prop) })
+  return [...found]
+}
+
+/** Brings our own files to the version that is installed now. Called by `update`. */
+export function updateOwn(project, { io, version, dryRun }) {
+  const own = project.lock.own
+  if (!own.files) return { updated: [], waiting: [] }
+  const fresh = new Map(skillFiles().map((f) => [f.path, f.text])), updated = [], waiting = []
+  const config = own.theme || own.touch
+  for (const p of Object.keys(own.files)) {
+    const kind = own.files[p].kind
+    if (kind === "css") { const name = path.posix.basename(p); if (name === "holdfast-touch.css") fresh.set(p, read(path.join(PACKAGE, "design", name))); else { const tokens = JSON.parse(read(path.join(PACKAGE, "design/tokens.json"))); fresh.set(p, own.theme?.accent ? themeCss(makeTheme(own.theme.accent, tokens), { radius: tokens.radius }) : read(path.join(PACKAGE, "design", name))) } }
+  }
+  void config
+  for (const [p, text] of fresh) {
+    if (!own.files[p]) { if (!project.has(p)) { updated.push(p); if (!dryRun) { project.commit([{ path: p, text }, { path: ownBase(p), text }]); own.files[p] = { kind: "file", version } } } continue }
+    if (!project.has(p)) continue
+    const mine = project.read(p), base = project.has(ownBase(p)) ? project.read(ownBase(p)) : mine
+    if (base === text) continue
+    let next = text
+    if (mine !== base) {
+      const r = threeWay(project, base, mine, text)
+      if (r === null) { waiting.push(p); if (!dryRun) project.commit([{ path: `${HOME}/conflicts/${p.replace(/^\./, "dot-")}.new`, text }]); continue }
+      next = r
+    }
+    updated.push(p)
+    if (!dryRun) { project.commit([{ path: p, text: next }, { path: ownBase(p), text }]); own.files[p].version = version }
+  }
+  for (const [p, f] of Object.entries(own.files).filter(([, f]) => f.kind.endsWith("block"))) {
+    if (!project.has(p)) continue
+    const body = project.read(ownBase(p)).startsWith("@") ? project.read(ownBase(p)) : RULES, text = project.read(p)
+    if (!BLOCK.test(text) || text.includes(block(body))) continue
+    updated.push(p)
+    if (!dryRun) { project.commit([{ path: p, text: text.replace(BLOCK, () => block(body)) }, { path: ownBase(p), text: body }]); f.version = version }
+  }
+  if (own.link === "copy" && updated.some((p) => p.startsWith(SKILL)) && !dryRun) fs.cpSync(project.at(SKILL), project.at(LINK), { recursive: true })
+  if (!dryRun && !waiting.length) own.version = version
+  for (const p of updated) io.out(`✓ ${p}  ${dryRun ? "would be updated" : "updated"} to ${version}`)
+  for (const p of waiting) io.out(`✋ ${p}  you changed it, and so did ${version}. The new one is in ${HOME}/conflicts/.`)
+  return { updated, waiting }
+}
+function threeWay(project, base, mine, theirs) {
+  const dir = fs.mkdtempSync(path.join(project.cwd, HOME, "merge-"))
+  try {
+    for (const [n, t] of Object.entries({ base, mine, theirs })) fs.writeFileSync(path.join(dir, n), t)
+    const r = spawnSync("git", ["merge-file", "-p", "mine", "base", "theirs"], { cwd: dir, encoding: "utf8" })
+    return r.status === 0 ? r.stdout : null
+  } finally { fs.rmSync(dir, { recursive: true, force: true }) }
+}
+
+/** The newest release, when there is one newer than this. Silent without a connection. */
+export function newer(version) {
+  const r = spawnSync("git", ["ls-remote", "--tags", "--refs", `https://github.com/${REPO}.git`], { encoding: "utf8", timeout: 8_000 })
+  const num = (v) => v.split(".").map(Number), tags = (r.stdout ?? "").split("\n").map((l) => /^([0-9a-f]{40})\trefs\/tags\/v(\d+\.\d+\.\d+)$/.exec(l)).filter(Boolean).map((m) => ({ commit: m[1], version: m[2] }))
+  const best = tags.sort((a, b) => { const [x, y] = [num(a.version), num(b.version)]; return y[0] - x[0] || y[1] - x[1] || y[2] - x[2] })[0]
+  if (!best) return null
+  const [x, y] = [num(best.version), num(version)]
+  return x[0] - y[0] || x[1] - y[1] || x[2] - y[2] > 0 ? (JSON.stringify(x) > JSON.stringify(y) ? { ...best, spec: `github:${REPO}#${best.commit}`, notes: `https://github.com/${REPO}/releases/tag/v${best.version}` } : null) : null
+}
+
+const prune = (project, p) => { for (let d = path.dirname(p); d !== "." && d !== "/"; d = path.dirname(d)) { const dir = project.at(d); if (fs.existsSync(dir) && !fs.readdirSync(dir).length) fs.rmdirSync(dir); else break } }
+
+export async function uninit(project, { io, dryRun, yes }) {
+  const own = project.lock.own
+  if (!own.files && !own.dependency) { io.out("There is nothing of ours here."); return 0 }
+  const kept = [], remove = [], edits = []
+  for (const [p, f] of Object.entries(own.files ?? {})) {
+    if (!project.has(p)) continue
+    const now = project.read(p)
+    if (f.kind.endsWith("block")) { const text = now.replace(new RegExp(`\\n?\\n?${START}[\\s\\S]*?${END}\\n?`), (m, at) => (at === 0 ? "" : "\n")); if (!text.trim() && f.kind === "created-block") remove.push(p); else if (text !== now) edits.push({ path: p, text }) }
+    else if (project.has(ownBase(p)) && project.read(ownBase(p)) !== now) kept.push(p)
+    else remove.push(p)
+  }
+  for (const part of [own.theme, own.touch].filter(Boolean)) {
+    const sheet = path.posix.join(path.posix.dirname(part.css), /"\.\/([^"]+)"/.exec(part.line)[1])
+    if (kept.includes(sheet) || !project.has(part.css)) continue
+    const at = edits.find((e) => e.path === part.css), text = (at?.text ?? project.read(part.css)).replace(new RegExp(`\\n?${part.line.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`), "")
+    const root = postcss.parse(text)
+    // Put the set-aside values back where they were, unless there is a newer one.
+    for (const selector of new Set((part.removed ?? []).map((r) => r.selector))) {
+      let rule = root.nodes.find((n) => n.type === "rule" && n.selector.trim() === selector)
+      if (!rule) { rule = postcss.rule({ selector }); root.append(rule) }
+      const mine = new Set(rule.nodes?.filter((n) => n.type === "decl").map((d) => d.prop))
+      for (const r of part.removed.filter((r) => r.selector === selector && !mine.has(r.prop))) rule.append({ prop: r.prop, value: r.value })
+    }
+    const next = root.toString()
+    if (at) at.text = next; else edits.push({ path: part.css, text: next })
+  }
+  // Exactly as it was, when nobody touched the stylesheet since.
+  for (const e of edits) { const first = firstBackup(project, e.path); if (first && (e.path.endsWith(".css") ? sameCss(first, e.text) : first.trimEnd() === e.text.trimEnd())) e.text = first }
+
+  io.out("This will take out:\n")
+  for (const p of remove) io.out(`  - ${p}`)
+  for (const e of edits) io.out(`  ~ ${e.path}: only our part`)
+  if (own.link) io.out(`  - ${LINK}`)
+  if (own.dependency) io.out("  - the holdfast-ui development dependency")
+  for (const p of kept) io.out(`  = ${p} stays: you changed it`)
+  io.out("\nComponents you added are your code and stay.")
+  if (dryRun || !(await confirmed(io, yes))) return dryRun ? 0 : 1
+
+  project.commit(edits)
+  if (own.link) { own.link === "link" ? fs.unlinkSync(project.at(LINK)) : fs.rmSync(project.at(LINK), { recursive: true, force: true }); prune(project, LINK) }
+  for (const p of remove) { fs.rmSync(project.at(p), { force: true }); prune(project, p) }
+  if (own.dependency) {
+    const untouched = Object.entries(own.dependency.after).every(([f, mark]) => project.has(f) && sha(project.read(f)) === mark)
+    if (untouched) { for (const f of Object.keys(own.dependency.after)) { const b = `${HOME}/backup/init/${f}`; project.has(b) ? fs.writeFileSync(project.at(f), project.read(b)) : fs.rmSync(project.at(f)) } io.out("package.json and the lock file are back to what they were. Run your install once to clean node_modules.") }
+    else spawnSync(project.manager === "npm" ? "npm" : project.manager, [project.manager === "npm" ? "uninstall" : "remove", "holdfast-ui"], { cwd: project.cwd, stdio: "inherit" })
+  }
+  project.lock.own = {}
+  fs.rmSync(project.at(`${HOME}/base/own`), { recursive: true, force: true })
+  if (!Object.keys(project.lock.files).length) { fs.rmSync(project.at(HOME), { recursive: true, force: true }); fs.rmSync(project.at(LOCK), { force: true }) } else project.saveLock()
+  io.out("Done.")
+  return 0
+}
+function firstBackup(project, p) {
+  const dir = project.at(`${HOME}/backup`)
+  if (!fs.existsSync(dir)) return null
+  for (const d of fs.readdirSync(dir).filter((x) => x !== "init").sort()) { const f = path.join(dir, d, p); if (fs.existsSync(f)) return read(f) }
+  return null
+}
+function sameCss(a, b) {
+  const flat = (t) => { const out = []; postcss.parse(t).walk((n) => { if (n.type === "decl") out.push(`${n.parent.selector ?? n.parent.name}|${n.prop}:${n.value}`); if (n.type === "atrule") out.push(`@${n.name} ${n.params}`) }); return out.sort().join("\n") }
+  return flat(a) === flat(b)
+}

@@ -65,12 +65,14 @@ export async function render(items, config) {
   const place = { isSrcDir: projectInfo?.isSrcDir, framework: projectInfo?.framework.name }
   const planned = m.getPlannedFilePaths(files, config, place)
   const markers = m.getSupportedFontMarkers([tree])
-  const out = []
+  const out = [], refused = []
   for (let index = 0; index < files.length; index++) {
     const file = files[index]
     if (!file.content) continue
+    // The official resolver quietly strips these. Nobody writes them by accident.
+    if (/(^|[\\/])\.\.([\\/]|$)/.test(decodeURIComponent(file.target ?? ""))) { refused.push(file.target); continue }
     let target = m.resolveFilePath(file, config, { ...place, commonRoot: m.findCommonRoot(files.map((f) => f.path), file.path), fileIndex: index })
-    if (!target) continue
+    if (!target) { refused.push(file.target ?? file.path); continue }
     if (!config.tsx) target = target.replace(/\.tsx?$/, (x) => (x === ".tsx" ? ".jsx" : ".js"))
     const verbatim = m.isEnvFile(target) || file.type === "registry:file" || file.type === "registry:item"
     let content = file.content
@@ -80,5 +82,5 @@ export async function render(items, config) {
     }
     out.push({ path: path.relative(cwd, target).split(path.sep).join("/"), content, type: file.type ?? "registry:ui", exists: existsSync(target) })
   }
-  return { files: out, dependencies: [...new Set(tree.dependencies ?? [])], devDependencies: [...new Set(tree.devDependencies ?? [])], cssVars: tree.cssVars ?? {}, css: tree.css ?? {}, envVars: tree.envVars ?? {} }
+  return { files: out, refused, dependencies: [...new Set(tree.dependencies ?? [])], devDependencies: [...new Set(tree.devDependencies ?? [])], cssVars: tree.cssVars ?? {}, css: tree.css ?? {}, envVars: tree.envVars ?? {} }
 }

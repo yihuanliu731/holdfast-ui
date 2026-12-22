@@ -138,3 +138,27 @@ export function findDamage(text, name, knownNames = new Set()) {
   for (const n of used) if (!declared.has(n)) out.push(`${n} is used but no longer imported`)
   return out
 }
+
+/**
+ * The same code with every argument of a class call and every JSX attribute on a
+ * line of its own. A formatter decides these breaks by length, so one more class
+ * name can turn one line into four, which looks like a rewrite and is none.
+ */
+export function spread(text, name) {
+  const source = parse(text, name), breaks = new Set()
+  const visit = (node) => {
+    if (ts.isCallExpression(node) && CLASS_CALLS.has(node.expression.getText()) && node.arguments.length) {
+      for (const a of node.arguments) breaks.add(a.getStart(source))
+      breaks.add(node.end - 1)
+    }
+    if ((ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) && node.attributes.properties.length) {
+      for (const p of node.attributes.properties) breaks.add(p.getStart(source))
+      breaks.add(node.end - (ts.isJsxSelfClosingElement(node) ? 2 : 1))
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(source)
+  let out = "", at = 0
+  for (const b of [...breaks].sort((x, y) => x - y)) { const before = text.slice(at, b); out += before.replace(/\s*$/, "") + "\n"; at = b }
+  return out + text.slice(at)
+}

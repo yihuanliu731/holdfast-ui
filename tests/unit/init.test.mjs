@@ -1,0 +1,54 @@
+import assert from "node:assert/strict"
+import fs from "node:fs"
+import path from "node:path"
+import { after, before, describe, it } from "node:test"
+import { project, runner, startRegistry } from "./bench.mjs"
+
+let registry, run, pkgDir
+const made = []
+const make = (o) => { const p = project(o); made.push(p); return p }
+before(async () => {
+  registry = await startRegistry(); run = runner(registry)
+  pkgDir = make({ git: false }).cwd
+  for (const f of fs.readdirSync(pkgDir)) fs.rmSync(path.join(pkgDir, f), { recursive: true })
+  fs.writeFileSync(path.join(pkgDir, "package.json"), '{"name":"holdfast-ui","version":"0.1.0"}'); process.env.HOLDFAST_UI_SPEC = `file:${pkgDir}`
+})
+after(() => { registry.close(); made.forEach((p) => p.remove()) })
+const clean = (p) => p.git("status", "--porcelain")
+const SKILL = ".agents/skills/holdfast-ui/SKILL.md"
+
+const kinds = {
+  "no rules yet": {},
+  "its own CLAUDE.md": { "CLAUDE.md": "# My project\n\nUse tabs.\n" },
+  "a .claude/CLAUDE.md": { ".claude/CLAUDE.md": "# My project\n" },
+  "its own AGENTS.md": { "AGENTS.md": "# Agents\n\nBe brief.\n" },
+  "both": { "AGENTS.md": "# Agents\n", "CLAUDE.md": "# Claude\n" },
+}
+describe("init and uninit", { concurrency: 3 }, () => {
+  for (const [kind, files] of Object.entries(kinds)) it(`leaves no trace in a project with ${kind}`, async () => {
+    const p = make({ files }), r = await run(p, "init", "--yes", "--theme"); assert.equal(r.code, 0, r.out)
+    assert.ok(p.has(SKILL)); assert.ok(p.has(".claude/skills/holdfast-ui/SKILL.md")); assert.match(p.read("AGENTS.md"), /holdfast-ui:start/)
+    // Claude Code reads AGENTS.md only when there is no CLAUDE.md, so the rules have to be reachable from there.
+    if (files["CLAUDE.md"]) assert.match(p.read("CLAUDE.md"), files["AGENTS.md"] ? /read `\.agents\/skills\/holdfast-ui\/SKILL\.md`/ : /^@AGENTS\.md$/m)
+    if (files[".claude/CLAUDE.md"]) assert.match(p.read(".claude/CLAUDE.md"), /^@\.\.\/AGENTS\.md$/m)
+    const u = await run(p, "uninit", "--yes"); assert.equal(u.code, 0, u.out); assert.equal(clean(p), "", u.out + p.git("diff"))
+  })
+  it("shows the list and changes nothing without a yes", async () => { const p = make(), r = await run(p, "init"); assert.equal(r.code, 1); assert.match(r.out, /This will change/); assert.equal(clean(p), ""); assert.equal((await run(p, "init", "--dry-run")).code, 0); assert.equal(clean(p), "") })
+  it("does not change colours or CI unless asked", async () => { const p = make(), css = p.read("src/index.css"); await run(p, "init", "--yes"); assert.equal(p.read("src/index.css"), css); assert.ok(!p.has(".github")) })
+  it("makes the theme win over values that were there, and puts them back", async () => {
+    const p = make(); await run(p, "init", "--yes", "--theme"); const css = p.read("src/index.css")
+    assert.doesNotMatch(css, /--primary:/); assert.match(css, /--mine: 1px/); assert.match(css, /@import "tailwindcss";[\s\S]*@import "\.\/holdfast-ui\.css";/); assert.match(p.read("src/holdfast-ui.css"), /--primary: #0f5f6e/)
+    p.put("src/index.css", css + "\n.later { color: red }\n"); await run(p, "uninit", "--yes"); const back = p.read("src/index.css"); assert.match(back, /--primary: black/); assert.match(back, /\.later/); assert.doesNotMatch(back, /holdfast/)
+  })
+  it("refuses the theme on Tailwind v3", async () => { const r = await run(make({ pkg: { dependencies: { tailwindcss: "3.4.1" } } }), "init", "--yes", "--theme"); assert.equal(r.code, 2); assert.match(r.out, /needs Tailwind CSS v4/) })
+  it("is happy to be run twice", async () => { const p = make(); await run(p, "init", "--yes"); p.save(); const r = await run(p, "init", "--yes"); assert.match(r.out, /already in place/); assert.equal(clean(p), "") })
+  it("keeps what you changed when it leaves", async () => { const p = make(); await run(p, "init", "--yes"); p.put(SKILL, p.read(SKILL) + "\nOur own note.\n"); const r = await run(p, "uninit", "--yes"); assert.match(r.out, /stays: you changed it/); assert.ok(p.has(SKILL)) })
+})
+
+describe("a new version of ours", { concurrency: true }, () => {
+  // An older install: every file and its original say something the current one does not.
+  const age = (p) => { for (const f of [SKILL, `.holdfast-ui/base/own/dot-agents/skills/holdfast-ui/SKILL.md.base`]) p.put(f, p.read(f).replace("# Holdfast UI", "# Holdfast UI, the old title")); p.put("AGENTS.md", p.read("AGENTS.md").replace("Never run", "Do not ever run")); p.save() }
+  it("replaces what you did not change", async () => { const p = make(); await run(p, "init", "--yes"); const now = p.read(SKILL); age(p); const r = await run(p, "update"); assert.equal(r.code, 0, r.out); assert.equal(p.read(SKILL), now); assert.match(p.read("AGENTS.md"), /Never run/) })
+  it("keeps your additions", async () => { const p = make(); await run(p, "init", "--yes"); age(p); p.put(SKILL, p.read(SKILL) + "\nOur own note.\n"); p.save(); const r = await run(p, "update"); assert.equal(r.code, 0, r.out); const s = p.read(SKILL); assert.match(s, /Our own note/); assert.doesNotMatch(s, /the old title/) })
+  it("keeps the text around the rules", async () => { const p = make({ files: { "AGENTS.md": "# Mine\n\nBefore.\n" } }); await run(p, "init", "--yes"); p.put("AGENTS.md", p.read("AGENTS.md") + "\nAfter.\n"); age(p); await run(p, "update"); assert.match(p.read("AGENTS.md"), /Before\.[\s\S]*Never run[\s\S]*After\./) })
+})
