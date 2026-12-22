@@ -1,0 +1,204 @@
+"use client"
+
+import * as React from "react"
+import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox"
+import { CircleAlertIcon, LoaderCircleIcon, SearchXIcon, XIcon } from "lucide-react"
+import { cn } from "cn"
+
+import { Combobox, ComboboxContent, ComboboxInput, ComboboxItem, ComboboxList, ComboboxTrigger } from "@/registry/base-nova/ui/combobox"
+import { InputGroupAddon, InputGroupButton } from "@/registry/base-nova/ui/input-group"
+import { useLabels } from "@/registry/base-nova/lib/holdfast-ui/labels"
+import { LiveRegion } from "@/registry/base-nova/lib/holdfast-ui/live-region"
+import { motion, touch } from "@/registry/base-nova/lib/holdfast-ui/motion"
+import { useLatestRequest } from "@/registry/base-nova/lib/holdfast-ui/use-latest-request"
+
+export const searchSelectLabels = {
+  en: { placeholder: "Search…", clear: "Clear selection", open: "Show options", options: "Options", searching: "Searching…", empty: "No matches", error: "Search failed.", retry: "Try again" },
+  zh: { placeholder: "输入关键词查找", clear: "清除所选", open: "展开选项", options: "可选项", searching: "正在查找…", empty: "没有找到", error: "没查成。", retry: "再试一次" },
+}
+
+const DEBOUNCE = 250
+
+export interface SearchSelectOption {
+  value: string
+  label: string
+  /** A second, quieter line. Local search looks in it too. */
+  description?: string
+  disabled?: boolean
+}
+
+interface SearchSelectBaseProps {
+  /** The `value` of the chosen option, or `null`. */
+  value: string | null
+  onValueChange: (value: string | null, option: SearchSelectOption | null) => void
+  /** The option behind a saved `value`, so its name shows before any search has found it. */
+  selectedOption?: SearchSelectOption | null
+  labels?: Partial<(typeof searchSelectLabels)["en"]>
+  id?: string
+  /** Submits `value` with the surrounding form. */
+  name?: string
+  placeholder?: string
+  disabled?: boolean
+  required?: boolean
+  "aria-label"?: string
+  "aria-labelledby"?: string
+  "aria-describedby"?: string
+  "aria-invalid"?: boolean
+  className?: string
+}
+
+export type SearchSelectProps = SearchSelectBaseProps &
+  (
+    | { /** Everything there is to choose from. Filtered here, in the browser. */ options: SearchSelectOption[]; onSearch?: never }
+    | { /** Asks your server. Pass `signal` on to `fetch`. */ onSearch: (query: string, signal: AbortSignal) => Promise<SearchSelectOption[]>; options?: never }
+  )
+
+type Row = "searching" | "empty" | "error"
+type Entry = SearchSelectOption & { row?: Row }
+/* The status lines are items of the list, so the arrow keys reach them. */
+const rows: Record<Row, Entry> = {
+  searching: { value: "\0searching", label: "", row: "searching" },
+  empty: { value: "\0empty", label: "", row: "empty" },
+  error: { value: "\0error", label: "", row: "error" },
+}
+
+export function SearchSelect({ value, onValueChange, selectedOption, options, onSearch, labels, id, name, placeholder, disabled, required, className, ...aria }: SearchSelectProps) {
+  const t = useLabels(searchSelectLabels, labels)
+  const { contains } = ComboboxPrimitive.useFilter()
+  const anchor = React.useRef<HTMLDivElement>(null)
+  const [open, setOpen] = React.useState(false)
+  const [query, setQuery] = React.useState("")
+  const [composing, setComposing] = React.useState(false)
+  const [result, setResult] = React.useState<{ query: string; options: SearchSelectOption[]; failed?: boolean } | null>(null)
+  const [picked, setPicked] = React.useState<SearchSelectOption | null>(null)
+  const { run, cancel } = useLatestRequest()
+
+  const remote = onSearch !== undefined
+  const search = React.useRef(onSearch)
+  React.useEffect(() => {
+    search.current = onSearch
+  })
+
+  const term = query.trim()
+  const current = result?.query === term ? result : null
+
+  React.useEffect(() => {
+    if (!remote || !open || composing || current) return
+    const timer = setTimeout(async () => {
+      try {
+        const answer = await run((signal) => search.current!(term, signal))
+        if (answer) setResult({ query: term, options: answer.value })
+      } catch {
+        setResult({ query: term, options: [], failed: true })
+      }
+    }, term ? DEBOUNCE : 0)
+    return () => {
+      clearTimeout(timer)
+      cancel()
+    }
+  }, [remote, open, composing, current, term, run, cancel])
+
+  // A saved value keeps its name however the results change.
+  const known = value === null ? undefined : selectedOption?.value === value ? selectedOption : (options?.find((o) => o.value === value) ?? (picked?.value === value ? picked : result?.options.find((o) => o.value === value)))
+  if (known && (picked?.value !== known.value || picked.label !== known.label)) setPicked(known)
+  const label = known?.label ?? value ?? ""
+  // Stable while the name is the same: a new object would overwrite what is being typed.
+  const selected = React.useMemo<Entry | null>(() => (value === null ? null : { value, label }), [value, label])
+
+  const items = React.useMemo<Entry[]>(() => {
+    if (!remote) {
+      const found = term ? options!.filter((o) => contains(o.label, term) || contains(o.description ?? "", term)) : options!
+      return found.length ? found : [rows.empty]
+    }
+    // Old results stay in place while the new ones load, but cannot be picked by mistake.
+    if (!current) return [rows.searching, ...(result?.options ?? []).map((o) => ({ ...o, disabled: true }))]
+    if (current.failed) return [rows.error]
+    return current.options.length ? current.options : [rows.empty]
+  }, [remote, options, term, contains, current, result])
+
+  const status = open ? items[0]?.row : undefined
+
+  return (
+    <div ref={anchor} data-slot="search-select" className={cn("w-full max-w-sm min-w-0", className)}>
+      <Combobox
+        items={items}
+        filter={null}
+        autoHighlight
+        value={selected}
+        name={name}
+        disabled={disabled}
+        required={required}
+        itemToStringLabel={(item: Entry) => item.label}
+        itemToStringValue={(item: Entry) => item.value}
+        isItemEqualToValue={(item: Entry, other: Entry) => item.value === other.value}
+        onValueChange={(next: Entry | null, details) => {
+          if (next?.row) {
+            details.cancel()
+            if (next.row === "error") setResult(null)
+            return
+          }
+          setPicked(next)
+          onValueChange(next?.value ?? null, next)
+        }}
+        onInputValueChange={(text, details) => {
+          // Other reasons only copy the chosen name back into the box.
+          if (details.reason === "input-change" || details.reason === "input-clear" || details.reason === "clear-press") setQuery(details.reason === "input-change" ? text : "")
+        }}
+        onOpenChange={(next, details) => {
+          setOpen(next)
+          if (next && details.reason !== "input-change") setQuery("")
+          if (!next) setComposing(false)
+        }}
+        onOpenChangeComplete={(next) => {
+          if (next) return
+          setQuery("")
+          setResult(null)
+        }}
+      >
+        <ComboboxInput
+          id={id}
+          placeholder={placeholder ?? t.placeholder}
+          disabled={disabled}
+          showTrigger={false}
+          className="w-full pointer-coarse:h-11.5 pointer-coarse:[&>input]:h-full"
+          onCompositionStart={() => setComposing(true)}
+          onCompositionEnd={() => setComposing(false)}
+          {...aria}
+        >
+          <InputGroupAddon align="inline-end">
+            <ComboboxPrimitive.Clear aria-label={t.clear} disabled={disabled} render={<InputGroupButton size="icon-xs" />} className={cn(touch, "pointer-coarse:size-11")}>
+              <XIcon aria-hidden />
+            </ComboboxPrimitive.Clear>
+            <ComboboxTrigger aria-label={t.open} disabled={disabled} render={<InputGroupButton size="icon-xs" />} className={cn(touch, "data-pressed:bg-transparent pointer-coarse:size-11")} />
+          </InputGroupAddon>
+        </ComboboxInput>
+        <ComboboxContent anchor={anchor} aria-busy={status === "searching" || undefined} className={motion.popup}>
+          <ComboboxList aria-label={t.options}>
+            {(item: Entry) =>
+              item.row ? (
+                <ComboboxItem key={item.value} value={item} data-row={item.row} className="min-h-8 pr-1.5 text-muted-foreground pointer-coarse:min-h-11">
+                  {item.row === "searching" && <><LoaderCircleIcon aria-hidden className="animate-spin motion-reduce:animate-none" />{t.searching}</>}
+                  {item.row === "empty" && <><SearchXIcon aria-hidden />{t.empty}</>}
+                  {item.row === "error" && (
+                    <>
+                      <CircleAlertIcon aria-hidden className="text-destructive" />
+                      <span className="min-w-0">{t.error} <span className="font-medium text-foreground underline underline-offset-4">{t.retry}</span></span>
+                    </>
+                  )}
+                </ComboboxItem>
+              ) : (
+                <ComboboxItem key={item.value} value={item} disabled={item.disabled} className="min-h-8 pointer-coarse:min-h-11">
+                  <span className="flex min-w-0 flex-col wrap-anywhere">
+                    <span>{item.label}</span>
+                    {item.description && <span className="text-xs text-muted-foreground">{item.description}</span>}
+                  </span>
+                </ComboboxItem>
+              )
+            }
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+      <LiveRegion message={status ? t[status] : ""} />
+    </div>
+  )
+}
