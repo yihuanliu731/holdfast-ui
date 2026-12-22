@@ -19,7 +19,11 @@ async function internals() {
   ])
   const vars = rest.pop(), css = rest.pop(), files = rest.pop()
   const [i, r, c, p, ic, m, a, rtl, f, cl] = rest
-  const steps = [i.transformImport, r.transformRsc, c.transformCssVars, p.transformTwPrefixes, ic.transformIcons, m.transformMenu, a.transformAsChild, rtl.transformRtl, f.transformFont, cl.transformCleanup]
+  // Upstream takes "use client" out of every second file only, because its pattern
+  // remembers where the last match ended. A file it cannot read resets that, so
+  // the same source always gives the same text here.
+  const transformRsc = (code, options) => { if (!options.config.rsc) r.transformRsc("@reset", { ...options, filename: "reset.css" }); return r.transformRsc(code, options) }
+  const steps = [i.transformImport, transformRsc, c.transformCssVars, p.transformTwPrefixes, ic.transformIcons, m.transformMenu, a.transformAsChild, rtl.transformRtl, f.transformFont, cl.transformCleanup]
   modules = { ...env, ...fonts, ...config, ...info, ...api, ...defaults, ...resolver, transform: tf.transform, steps, ...files, transformCss: css.transformCss, addCssVars: vars.transformCssVars }
   return modules
 }

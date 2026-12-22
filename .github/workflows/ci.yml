@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
+concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: "${{ github.ref != 'refs/heads/main' }}" }
 
 jobs:
   check:
@@ -51,3 +51,18 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run site:build
       - run: npx playwright test tests/e2e/site.spec.ts --project chromium
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with: { path: dist }
+
+  # The website is also the registry people install from, so nothing goes out that failed a test.
+  publish:
+    needs: [check, browsers, site]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: "${{ steps.deployment.outputs.page_url }}" }
+    concurrency: { group: pages, cancel-in-progress: false }
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

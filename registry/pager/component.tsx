@@ -219,10 +219,13 @@ function LoadMore({ hasMore, onLoadMore, loaded, total, auto = false, busy = fal
   React.useEffect(() => {
     asked.current = false
   }, [busy, loaded, error, hasMore])
-  const ask = (request: () => void) => {
+  const ask = (request: () => unknown) => {
     if (busy || asked.current) return
     asked.current = true
-    request()
+    const answer = request(), again = () => { asked.current = false }
+    // Nothing above changes when `busy` is not passed and the same error comes back.
+    if (answer instanceof Promise) answer.finally(again)
+    else setTimeout(again, 500)
   }
   const more = React.useRef(() => {})
   React.useLayoutEffect(() => {

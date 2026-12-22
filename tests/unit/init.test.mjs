@@ -62,8 +62,9 @@ it("knows which version is newer", async () => {
 
 describe("a new version of ours", { concurrency: true }, () => {
   // An older install: every file and its original say something the current one does not.
-  const age = (p) => { for (const f of [SKILL, `.holdfast-ui/base/own/dot-agents/skills/holdfast-ui/SKILL.md.base`]) p.put(f, p.read(f).replace("# Holdfast UI", "# Holdfast UI, the old title")); p.put("AGENTS.md", p.read("AGENTS.md").replace("Never run", "Do not ever run")); p.save() }
+  const age = (p) => { for (const f of [SKILL, `.holdfast-ui/base/own/dot-agents/skills/holdfast-ui/SKILL.md.base`]) p.put(f, p.read(f).replace("# Holdfast UI", "# Holdfast UI, the old title")); for (const f of ["AGENTS.md", ".holdfast-ui/base/own/AGENTS.md.base"]) p.put(f, p.read(f).replace("Never run", "Do not ever run")); p.save() }
   it("replaces what you did not change", async () => { const p = make(); await run(p, "init", "--yes"); const now = p.read(SKILL); age(p); const r = await run(p, "update"); assert.equal(r.code, 0, r.out); assert.equal(p.read(SKILL), now); assert.match(p.read("AGENTS.md"), /Never run/) })
   it("keeps your additions", async () => { const p = make(); await run(p, "init", "--yes"); age(p); p.put(SKILL, p.read(SKILL) + "\nOur own note.\n"); p.save(); const r = await run(p, "update"); assert.equal(r.code, 0, r.out); const s = p.read(SKILL); assert.match(s, /Our own note/); assert.doesNotMatch(s, /the old title/) })
+  it("keeps a rule you put between ours", async () => { const p = make(); await run(p, "init", "--yes"); age(p); p.put("AGENTS.md", p.read("AGENTS.md").replace("- Use the parts", "- Our own rule.\n- Use the parts")); p.save(); await run(p, "update"); const s = p.read("AGENTS.md"); assert.match(s, /Our own rule\./); assert.match(s, /- Never run/) })
   it("keeps the text around the rules", async () => { const p = make({ files: { "AGENTS.md": "# Mine\n\nBefore.\n" } }); await run(p, "init", "--yes"); p.put("AGENTS.md", p.read("AGENTS.md") + "\nAfter.\n"); age(p); await run(p, "update"); assert.match(p.read("AGENTS.md"), /Before\.[\s\S]*Never run[\s\S]*After\./) })
 })

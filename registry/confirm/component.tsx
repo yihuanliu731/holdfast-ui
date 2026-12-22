@@ -215,6 +215,8 @@ interface Request {
   options: ConfirmOptions
   opener: Opener
   resolve: (confirmed: boolean) => void
+  /** `open` until somebody confirms or backs out. Only an open question may be asked again. */
+  state: "open" | "running" | "failed" | "answered"
 }
 
 let queue: readonly Request[] = []
@@ -239,7 +241,7 @@ export function confirm(options: ConfirmOptions): Promise<boolean> {
   // Called from inside a showing confirmation: that one will be gone, so inherit its opener.
   if (opener.element?.closest("[data-holdfast-confirm]") && queue[0]) opener = queue[0].opener
   return new Promise((resolve) => {
-    queue = [...queue, { id: ++lastId, options, opener, resolve }]
+    queue = [...queue, { id: ++lastId, options, opener, resolve, state: "open" }]
     emit()
   })
 }
@@ -251,18 +253,23 @@ function Hosted({ request }: { request: Request }) {
   const [error, setError] = React.useState<string>()
 
   const settle = (confirmed: boolean) => {
+    request.state = "answered"
     request.resolve(confirmed)
     setOpen(false)
   }
 
   const run = async () => {
     if (!onConfirm) return settle(true)
+    request.state = "running"
     setBusy(true)
     setError(undefined)
     try {
       await onConfirm()
       settle(true)
     } catch (cause) {
+      // The page this was asked on is gone, so nobody can read the reason or try again.
+      if (!queue.includes(request)) return request.resolve(false)
+      request.state = "failed"
       const message = cause instanceof Error ? cause.message : typeof cause === "string" ? cause : ""
       // An empty message must still count as a failure.
       setError(message || " ")
@@ -295,6 +302,12 @@ export function ConfirmHost() {
     hosts = [...hosts, self]
     emit()
     return () => {
+      // This host goes, often because the answer led to another page. An open question
+      // moves to the next host. One that was answered or is being carried out must not.
+      if (hosts[0] === self) {
+        for (const request of queue) if (request.state === "failed") request.resolve(false)
+        queue = queue.filter((request) => request.state === "open")
+      }
       hosts = hosts.filter((host) => host !== self)
       emit()
       // Deferred: React may remount at once, and then nothing was lost.

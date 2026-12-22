@@ -51,7 +51,7 @@ export default function Component({ data }: { data: ComponentData }) {
           <Requirements />
           <p className="text-sm">{t("With the official shadcn command. Register the address once, then add:", "用 shadcn 官方命令。地址登记一次，然后安装：")}</p>
           <Command label={t("Register and add with shadcn", "用 shadcn 登记并安装")}>{`${registryAdd}\n${shadcnAdd(meta.name)}`}</Command>
-          <p className="text-sm">{t("Or in one step with our command, which also keeps a copy of the original for later updates:", "或者用我们的命令，一步装好，还会留一份原版给以后更新用：")}</p>
+          <p className="text-sm">{t("Or with our command. It keeps a copy of the original for later updates, and never asks to overwrite a file you already have:", "或者用我们的命令。它会留一份原版给以后更新用，你已有的文件一律不碰，也不会停下来问要不要覆盖：")}</p>
           <Command label={t("Add with holdfast-ui", "用 holdfast-ui 安装")}>{cliAdd(meta.name)}</Command>
         </Section>
         <Section id="when" title={t("When to use it, and when not", "什么时候用，什么时候别用")}>

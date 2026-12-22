@@ -63,7 +63,7 @@ ApprovalList: `requests` ApprovalRequest[]; `onDecide` (id, decision, note) => u
 
 ## async-button
 
-A button that runs your async work and tells the whole story itself: working, done, or failed with a retry. It never changes width and never runs twice.
+A button that runs your async work and tells the whole story itself: working, done, or failed with a retry. It never changes width, and a double click runs it once.
 
 Use it for: Saving, sending, exporting: anything the user waits for after one click. Forms: pass `type="submit"` and drive `status` from the form.
 Use something else for: Deleting or paying. Ask first with `confirm`. Work that takes more than about ten seconds. Let it run in the background and report later.

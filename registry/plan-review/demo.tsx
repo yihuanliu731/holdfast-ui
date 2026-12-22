@@ -98,6 +98,10 @@ function Finished() {
 export const demos: Record<string, () => React.ReactNode> = {
   normal: () => <Playground />,
   worst: () => <Worst />,
+  refused: () => {
+    const [tries, setTries] = React.useState(0)
+    return <PlanReview className="max-w-xl" steps={[{ id: "a", title: "Migrate" }]} defaultDecisions={{ a: "approved" }} running={tries > 1} onRun={async () => { setTries((n) => n + 1); if (!tries) throw new Error("The agent is offline.") }} />
+  },
   empty: () => <PlanReview className="max-w-xl" steps={[]} onRun={() => {}} />,
   driven: () => <Driven />,
   finished: () => <Finished />,

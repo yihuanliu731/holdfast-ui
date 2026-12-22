@@ -90,6 +90,27 @@ export const demos: Record<string, () => React.ReactNode> = {
       </>
     )
   },
+  // A page inside an app that also has a host, as in the page layouts. The page's own host mounts first.
+  leaving: () => {
+    const [page, setPage] = React.useState("settings"), [runs, setRuns] = React.useState(0)
+    const { ask, shown } = useAnswers()
+    const go = () => setPage("home")
+    return (
+      <>
+        {page === "home" ? <p>Home</p> : (
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={() => ask({ title: "Delete the workspace?", confirmText: "Delete", onConfirm: async () => { setRuns((n) => n + 1); await wait(50); go() } })}>Delete and leave</Button>
+            <Button onClick={() => void confirm({ title: "Discard your changes?", confirmText: "Discard" }).then((yes) => yes && go())}>Leave</Button>
+            <Button onClick={() => { ask({ title: "Still open?" }); setTimeout(go, 400) }}>Ask, then leave</Button>
+            <ConfirmHost />
+          </div>
+        )}
+        <output data-testid="runs">{runs}</output>
+        {shown}
+        <ConfirmHost />
+      </>
+    )
+  },
   queued: () => {
     const { ask, shown } = useAnswers()
     return (

@@ -27,6 +27,7 @@ export const planReviewLabels = {
     ready: (n: number, total: number) => `${n} of ${total} steps will run.`,
     progress: (done: number, total: number) => `${done} of ${total} finished`,
     failures: (n: number) => `${n} failed`,
+    notStarted: "It did not start. You can run it again.",
     queued: "Queued",
     stepRunning: "Running",
     done: "Done",
@@ -48,6 +49,7 @@ export const planReviewLabels = {
     ready: (n: number, total: number) => `共 ${total} 步，将运行 ${n} 步。`,
     progress: (done: number, total: number) => `完成 ${done} / ${total}`,
     failures: (n: number) => `${n} 步失败`,
+    notStarted: "没能开始运行，可以再试一次。",
     queued: "排队中",
     stepRunning: "进行中",
     done: "完成",
@@ -126,6 +128,7 @@ export function PlanReview({ steps, decisions: controlled, defaultDecisions = {}
   const run = useFrozenRun(steps, approved, running)
   const phase = running ? "running" : run ? "done" : "reviewing"
   const starting = React.useRef(false)
+  const [problem, setProblem] = React.useState<string>()
   const runButton = React.useRef<HTMLButtonElement>(null)
   const lastFocus = React.useRef<Element>(null)
 
@@ -151,8 +154,12 @@ export function PlanReview({ steps, decisions: controlled, defaultDecisions = {}
   const start = async () => {
     if (unavailable || starting.current) return
     starting.current = true
+    setProblem(undefined)
     try {
       await onRun(approved)
+    } catch (cause) {
+      const reason = cause instanceof Error ? cause.message : typeof cause === "string" ? cause : ""
+      setProblem(reason ? `${t.notStarted} ${reason}` : t.notStarted)
     } finally {
       starting.current = false
     }
@@ -228,9 +235,17 @@ export function PlanReview({ steps, decisions: controlled, defaultDecisions = {}
         </ol>
       </CardContent>
       <CardFooter className="flex-wrap justify-between gap-2">
-        <p id={`${id}-why`} className="min-w-0 flex-1 basis-48 text-muted-foreground wrap-anywhere">
-          {phase === "running" ? progress : phase === "done" ? t.finished : blocked || t.ready(approved.length, steps.length)}
-        </p>
+        <div className="min-w-0 flex-1 basis-48">
+          <p id={`${id}-why`} className="text-muted-foreground wrap-anywhere">
+            {phase === "running" ? progress : phase === "done" ? t.finished : blocked || t.ready(approved.length, steps.length)}
+          </p>
+          {problem && phase === "reviewing" && (
+            <p role="alert" className="mt-1 flex gap-2 text-sm text-destructive">
+              <OctagonXIcon aria-hidden className="mt-1 size-4 shrink-0" />
+              <span className="min-w-0 wrap-anywhere">{problem}</span>
+            </p>
+          )}
+        </div>
         <div className="flex flex-wrap gap-2">
           {phase === "reviewing" && (
             <Button

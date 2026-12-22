@@ -90,3 +90,12 @@ test("single letters do nothing", async ({ page }) => {
   for (const key of ["a", "s", "y", "n"]) await page.keyboard.press(key)
   expect(await why(page)).toBe("3 steps still need a decision.")
 })
+
+test("says so when the run could not be started, and starts on the next try", async ({ page }) => {
+  await open(page, { c: "plan-review", demo: "refused" })
+  await page.getByRole("button", { name: "Run", exact: true }).click()
+  await expect(page.getByRole("alert")).toHaveText("It did not start. You can run it again. The agent is offline.")
+  await page.getByRole("button", { name: "Run", exact: true }).click()
+  await expect(page.getByRole("alert")).toHaveCount(0)
+  await expect(page.getByRole("button", { name: "Running…" })).toBeVisible()
+})

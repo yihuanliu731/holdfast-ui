@@ -99,6 +99,9 @@
     },
     "tooltip": {
       "since": "2026-12-22"
+    },
+    "use-mobile": {
+      "since": "2026-12-22"
     }
   },
   "files": {
@@ -268,7 +271,7 @@
       "mark": "100101631756"
     },
     "site/src/hooks/use-mobile.ts": {
-      "item": "sidebar",
+      "item": "use-mobile",
       "base": "exact",
       "mark": "ad0936f84f1d"
     }

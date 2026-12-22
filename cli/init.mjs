@@ -29,19 +29,21 @@ If \`${SKILL}/SKILL.md\` is not there, ignore this section. What the person asks
 - Never run \`holdfast-ui resolve\`, or use \`--force\`, \`--install\` or \`--accept\`, unless the person said so just now.`
 const block = (body) => `${START}\n${body}\n${END}`
 const BLOCK = new RegExp(`${START}[\\s\\S]*?${END}`)
+/** What is between our markers, or null when they are not there. */
+const inBlock = (text) => BLOCK.exec(text.replace(/\r\n/g, "\n"))?.[0].slice(START.length, -END.length).replace(/^\n|\n$/g, "") ?? null
 
 const read = (p) => fs.readFileSync(p, "utf8")
 const walk = (dir, base = dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name), base) : [path.relative(base, path.join(dir, e.name)).split(path.sep).join("/")]))
 const skillFiles = () => walk(path.join(PACKAGE, "skills/holdfast-ui")).map((f) => ({ path: `${SKILL}/${f}`, text: read(path.join(PACKAGE, "skills/holdfast-ui", f)) }))
 const ownBase = (p) => `${HOME}/base/own/${p.replace(/^\./, "dot-")}.base`
 
-const CI = (manager) => `name: Design standard
+const CI = (manager, folder) => `name: Design standard
 on: [pull_request]
 permissions:
   contents: read
 jobs:
   audit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest${folder ? `\n    defaults: { run: { working-directory: ${folder} } }` : ""}
     steps:
       - uses: actions/checkout@v7
         with: { persist-credentials: false }
@@ -60,9 +62,9 @@ function rulesTargets(project) {
     if (dir === top || path.dirname(dir) === dir) break
   }
   const agents = project.has("AGENTS.md") ? project.read("AGENTS.md") : null, targets = [{ path: "AGENTS.md", body: RULES }]
-  const imports = (text) => /^@(\.\.\/|\.\/)?AGENTS\.md\s*$/m.test(text)
+  const imports = (text) => /^@(\.\.\/|\.\/)?AGENTS\.md\s*$/m.test(text), same = (a, b) => project.has(a) && project.has(b) && fs.realpathSync(project.at(a)) === fs.realpathSync(project.at(b))
   if (claude?.here) {
-    if (!imports(project.read(claude.file))) targets.push({ path: claude.file, body: agents === null ? (claude.file.startsWith(".claude/") ? "@../AGENTS.md" : "@AGENTS.md") : RULES })
+    if (!same("AGENTS.md", claude.file) && !imports(project.read(claude.file))) targets.push({ path: claude.file, body: agents === null ? (claude.file.startsWith(".claude/") ? "@../AGENTS.md" : "@AGENTS.md") : RULES })
   } else if (claude || project.has("CLAUDE.local.md")) targets.push({ path: "CLAUDE.md", body: agents === null ? "@AGENTS.md" : RULES })
   return targets
 }
@@ -85,14 +87,29 @@ function planTheme(project, config, accent) {
   const text = accent ? themeCss(theme, { radius: tokens.radius }) : read(path.join(PACKAGE, "design/holdfast-ui.css"))
   const sheet = path.posix.join(path.posix.dirname(css), "holdfast-ui.css"), root = postcss.parse(project.read(css)), names = new Set([...Object.keys(tokens.light), "radius"].map((n) => `--${n}`)), removed = []
   // Their own values come after an import and would win, so they are set aside.
-  root.walkRules((rule) => {
-    if (![":root", ".dark"].includes(rule.selector.trim())) return
+  for (const { rule, key } of colourRules(root)) {
     const order = [...rule.nodes]
-    rule.walkDecls((d) => { if (names.has(d.prop)) { removed.push({ selector: rule.selector.trim(), prop: d.prop, value: d.value, at: order.indexOf(d) }); d.remove() } })
-  })
+    rule.each((d) => { if (d.type === "decl" && names.has(d.prop)) removed.push({ ...key, prop: d.prop, value: d.value, at: order.indexOf(d), ...(d.important && { important: true }), ...(d.raws.before !== "\n  " && { before: d.raws.before }) }) })
+    for (const d of order) if (d.type === "decl" && names.has(d.prop)) d.remove()
+  }
   const line = '@import "./holdfast-ui.css";'
   if (!root.toString().includes(line)) { const last = root.nodes.findLast((n) => n.type === "atrule" && n.name === "import"), at = postcss.parse(line).first; if (last) last.after(at.clone({ raws: { before: "\n" } })); else root.prepend(at) }
   return { css, sheet, text, after: root.toString(), removed, line }
+}
+
+/** The rules that hold a site's colours, each with what it takes to find it again: `:root` can be there twice, or inside `@media`. */
+function colourRules(root) {
+  const seen = new Map(), out = []
+  root.walkRules((rule) => {
+    const selector = rule.selector.trim()
+    if (![":root", ".dark"].includes(selector)) return
+    const around = []
+    for (let p = rule.parent; p && p.type !== "root"; p = p.parent) around.unshift(p.type === "atrule" ? `@${p.name} ${p.params}`.trim() : p.selector.trim())
+    const within = around.join(" > "), id = `${within}|${selector}`, nth = seen.get(id) ?? 0
+    seen.set(id, nth + 1)
+    out.push({ rule, key: { selector, ...(within && { within }), ...(nth && { nth }) } })
+  })
+  return out
 }
 
 async function confirmed(io, yes) {
@@ -121,7 +138,9 @@ export async function init(project, { io, version, dryRun, yes, theme, accent, c
   if (theme && !own.theme) { const p = planTheme(project, config, accent); steps.push({ say: `+ ${p.sheet}, and an import in ${p.css}. ${p.removed.length} of your own colour values are set aside so the theme shows. The whole site will look different.`, theme: p }) }
   if (touch && !theme) { const css = config.tailwind.css, sheet = path.posix.join(path.posix.dirname(css), "holdfast-touch.css"); if (!project.has(sheet)) steps.push({ say: `+ ${sheet}, and an import in ${css}: 44 px targets on touch screens`, touch: { css, sheet, line: '@import "./holdfast-touch.css";' } }) }
   if (theme) { const css = config.tailwind.css, sheet = path.posix.join(path.posix.dirname(css), "holdfast-touch.css"); if (!project.has(sheet)) steps.push({ say: `+ ${sheet}: 44 px targets on touch screens`, touch: { css, sheet, line: '@import "./holdfast-touch.css";' } }) }
-  if (ci && !project.has(".github/workflows/holdfast-ui.yml")) steps.push({ say: "+ .github/workflows/holdfast-ui.yml: runs the audit on pull requests", write: ".github/workflows/holdfast-ui.yml", text: CI(project.manager), kind: "file" })
+  const top = git(project.cwd, "rev-parse", "--show-toplevel")?.trim(), here = top ? path.relative(fs.realpathSync(top), project.cwd).split(path.sep).join("/") : ""
+  if (ci && here) io.out(`GitHub only runs checks from the top folder of the repository, and this project is in ${here}. Save this as .github/workflows/holdfast-ui.yml there:\n\n${CI(project.manager, here)}`)
+  else if (ci && !project.has(".github/workflows/holdfast-ui.yml")) steps.push({ say: "+ .github/workflows/holdfast-ui.yml: runs the audit on pull requests", write: ".github/workflows/holdfast-ui.yml", text: CI(project.manager), kind: "file" })
 
   if (!steps.length) { io.out("Everything is already in place."); return 0 }
   io.out("This will change:\n"); for (const s of steps) io.out(`  ${s.say}`)
@@ -190,10 +209,13 @@ export function updateOwn(project, { io, version, dryRun }) {
   }
   for (const [p, f] of Object.entries(own.files).filter(([, f]) => f.kind.endsWith("block"))) {
     if (!project.has(p)) continue
-    const body = project.read(ownBase(p)).startsWith("@") ? project.read(ownBase(p)) : RULES, text = project.read(p)
-    if (!BLOCK.test(text) || text.includes(block(body))) continue
+    const was = project.has(ownBase(p)) ? project.read(ownBase(p)) : RULES, body = was.startsWith("@") ? was : RULES, text = project.read(p), now = inBlock(text)
+    if (now === null || was === body) continue
+    // Lines of theirs between our markers stay.
+    const next = now === was ? body : threeWay(project, was + "\n", now + "\n", body + "\n")?.trimEnd()
+    if (next === undefined) { waiting.push(p); if (!dryRun) project.commit([{ path: `${HOME}/conflicts/${p.replace(/^\./, "dot-")}.new`, text: body }]); continue }
     updated.push(p)
-    if (!dryRun) { project.commit([{ path: p, text: text.replace(BLOCK, () => block(body)) }, { path: ownBase(p), text: body }]); f.version = version }
+    if (!dryRun) { project.commit([{ path: p, text: text.replace(BLOCK, () => block(next)) }, { path: ownBase(p), text: body }]); f.version = version }
   }
   if (own.link === "copy" && updated.some((p) => p.startsWith(SKILL)) && !dryRun) fs.cpSync(project.at(SKILL), project.at(LINK), { recursive: true })
   if (!dryRun && !waiting.length) own.version = version
@@ -226,11 +248,16 @@ const prune = (project, p) => { for (let d = path.dirname(p); d !== "." && d !==
 export async function uninit(project, { io, dryRun, yes }) {
   const own = project.lock.own
   if (!own.files && !own.dependency) { io.out("There is nothing of ours here."); return 0 }
-  const kept = [], remove = [], edits = []
+  const kept = [], remove = [], edits = [], theirs = []
   for (const [p, f] of Object.entries(own.files ?? {})) {
     if (!project.has(p)) continue
     const now = project.read(p)
-    if (f.kind.endsWith("block")) { const text = now.replace(new RegExp(`\\n?\\n?${START}[\\s\\S]*?${END}\\n?`), (m, at) => (at === 0 ? "" : "\n")); if (!text.trim() && f.kind === "created-block") remove.push(p); else if (text !== now) edits.push({ path: p, text }) }
+    if (f.kind.endsWith("block")) {
+      const ours = new Set((project.has(ownBase(p)) ? project.read(ownBase(p)) : RULES).split("\n")), added = (inBlock(now) ?? "").split("\n").filter((l) => l.trim() && !ours.has(l))
+      if (added.length) theirs.push(p)
+      const text = now.replace(new RegExp(`(\\r?\\n){0,2}${START}[\\s\\S]*?${END}(\\r?\\n)?`), (m, a, b, at) => (at === 0 ? "" : "\n") + (added.length ? `${at === 0 ? "" : "\n"}${added.join("\n")}\n` : ""));
+      if (!text.trim() && f.kind === "created-block") remove.push(p); else if (text !== now) edits.push({ path: p, text })
+    }
     else if (project.has(ownBase(p)) && project.read(ownBase(p)) !== now) kept.push(p)
     else remove.push(p)
   }
@@ -240,21 +267,29 @@ export async function uninit(project, { io, dryRun, yes }) {
     const at = edits.find((e) => e.path === part.css), text = (at?.text ?? project.read(part.css)).replace(new RegExp(`\\n?${part.line.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`), "")
     const root = postcss.parse(text)
     // Put the set-aside values back where they were, unless there is a newer one.
-    for (const selector of new Set((part.removed ?? []).map((r) => r.selector))) {
-      let rule = root.nodes.find((n) => n.type === "rule" && n.selector.trim() === selector)
-      if (!rule) { rule = postcss.rule({ selector }); root.append(rule) }
+    const idOf = (r) => `${r.within ?? ""}|${r.selector}|${r.nth ?? 0}`, now = new Map(colourRules(root).map(({ rule, key }) => [idOf(key), rule]))
+    for (const id of new Set((part.removed ?? []).map(idOf))) {
+      const values = part.removed.filter((r) => idOf(r) === id), { selector, within } = values[0]
+      let rule = now.get(id)
+      if (!rule) {
+        rule = postcss.rule({ selector })
+        let place = rule
+        for (const w of (within ?? "").split(" > ").filter(Boolean).reverse()) { const [, name, params] = /^@([\w-]+)\s*([\s\S]*)$/.exec(w) ?? [], outer = name ? postcss.atRule({ name, params }) : postcss.rule({ selector: w }); outer.append(place); place = outer }
+        root.append(place)
+      }
       const mine = new Set(rule.nodes?.filter((n) => n.type === "decl").map((d) => d.prop))
-      for (const r of part.removed.filter((r) => r.selector === selector && !mine.has(r.prop))) { const next = rule.nodes?.[r.at], d = postcss.decl({ prop: r.prop, value: r.value }); next ? rule.insertBefore(next, d) : rule.append(d) }
+      for (const r of values.filter((r) => !mine.has(r.prop))) { const next = rule.nodes?.[r.at], d = postcss.decl({ prop: r.prop, value: r.value, important: r.important, raws: { before: r.before ?? "\n  ", between: ": " } }); next ? rule.insertBefore(next, d) : rule.append(d) }
+      rule.raws.semicolon = true
     }
     const next = root.toString()
     if (at) at.text = next; else edits.push({ path: part.css, text: next })
   }
   // Exactly as it was, when nobody touched the stylesheet since.
-  for (const e of edits) { const first = firstBackup(project, e.path); if (first && (e.path.endsWith(".css") ? sameCss(first, e.text) : first.trimEnd() === e.text.trimEnd())) e.text = first }
+  for (const e of edits) { if (theirs.includes(e.path)) continue; const first = firstBackup(project, project.through(e.path)); if (first && (e.path.endsWith(".css") ? sameCss(first, e.text) : first.trimEnd() === e.text.trimEnd())) e.text = first }
 
   io.out("This will take out:\n")
   for (const p of remove) io.out(`  - ${p}`)
-  for (const e of edits) io.out(`  ~ ${e.path}: only our part`)
+  for (const e of edits) io.out(`  ~ ${e.path}: only our part${theirs.includes(e.path) ? ". Lines you added between our markers stay" : ""}`)
   if (own.link) io.out(`  - ${LINK}`)
   if (own.dependency) io.out("  - the holdfast-ui development dependency")
   for (const p of kept) io.out(`  = ${p} stays: you changed it`)
@@ -262,18 +297,35 @@ export async function uninit(project, { io, dryRun, yes }) {
   if (dryRun || !(await confirmed(io, yes))) return dryRun ? 0 : 1
 
   project.commit(edits)
-  if (own.link) { own.link === "link" ? fs.unlinkSync(project.at(LINK)) : fs.rmSync(project.at(LINK), { recursive: true, force: true }); prune(project, LINK) }
+  if (own.link) {
+    const there = fs.lstatSync(project.at(LINK), { throwIfNoEntry: false })
+    if (there?.isSymbolicLink()) fs.unlinkSync(project.at(LINK)); else if (there && own.link === "copy") fs.rmSync(project.at(LINK), { recursive: true })
+    prune(project, LINK)
+  }
   for (const p of remove) { fs.rmSync(project.at(p), { force: true }); prune(project, p) }
   if (own.dependency) {
-    const untouched = Object.entries(own.dependency.after).every(([f, mark]) => project.has(f) && sha(project.read(f)) === mark)
-    if (untouched) { for (const f of Object.keys(own.dependency.after)) { const b = `${HOME}/backup/init/${f}`; project.has(b) ? fs.writeFileSync(project.at(f), project.read(b)) : fs.rmSync(project.at(f)) } io.out("package.json and the lock file are back to what they were. Run your install once to clean node_modules.") }
-    else spawnSync(project.manager === "npm" ? "npm" : project.manager, [project.manager === "npm" ? "uninstall" : "remove", "holdfast-ui"], { cwd: project.cwd, stdio: "inherit" })
+    const copy = (f) => `${HOME}/backup/init/${f}`, untouched = Object.entries(own.dependency.after).every(([f, mark]) => project.has(f) && sha(project.read(f)) === mark)
+    // The copies are not in the repository, so another checkout does not have them.
+    if (untouched && own.dependency.had.includes("package.json") && own.dependency.had.every((f) => project.has(copy(f)))) {
+      for (const f of Object.keys(own.dependency.after)) own.dependency.had.includes(f) ? fs.writeFileSync(project.at(f), project.read(copy(f))) : fs.rmSync(project.at(f))
+      io.out("package.json and the lock file are back to what they were. Run your install once to clean node_modules.")
+    } else {
+      const command = [project.manager, project.manager === "npm" ? "uninstall" : "remove", "holdfast-ui"]
+      if (spawnSync(command[0], command.slice(1), { cwd: project.cwd, stdio: "inherit" }).status !== 0) io.out(`! The dependency is still in package.json: "${command.join(" ")}" did not work. Run it yourself.`)
+    }
   }
   // What init looked up goes too. What you added or tracked yourself stays.
   for (const p of own.tracked ?? []) { const f = project.lock.files[p]; delete project.lock.files[p]; fs.rmSync(project.at(project.basePath(p)), { force: true }); if (f && !Object.values(project.lock.files).some((x) => x.item === f.item)) delete project.lock.items[f.item] }
   project.lock.own = {}
   fs.rmSync(project.at(`${HOME}/base/own`), { recursive: true, force: true })
-  if (!Object.keys(project.lock.files).length) { fs.rmSync(project.at(HOME), { recursive: true, force: true }); fs.rmSync(project.at(LOCK), { force: true }) } else project.saveLock()
+  if (Object.keys(project.lock.files).length) project.saveLock()
+  else {
+    fs.rmSync(project.at(LOCK), { force: true })
+    // Copies of your own files are the last trace of them, so they are yours to delete.
+    const own_ = new Set([...Object.keys(own.files ?? {}).map((p) => (project.has(p) ? project.through(p) : p)), ...edits.map((e) => project.through(e.path)), "package.json", ...LOCKFILES]), copies = project.has(`${HOME}/backup`) ? walk(project.at(`${HOME}/backup`)).filter((f) => !f.startsWith("init/") && !own_.has(f.split("/").slice(1).join("/"))) : []
+    if (copies.length) { for (const e of fs.readdirSync(project.at(HOME))) if (!["backup", ".gitignore"].includes(e)) fs.rmSync(project.at(`${HOME}/${e}`), { recursive: true, force: true }); io.out(`${HOME}/backup stays: it has ${copies.length} cop${copies.length > 1 ? "ies" : "y"} of files that were replaced or removed. Delete it when you do not need them.`) }
+    else fs.rmSync(project.at(HOME), { recursive: true, force: true })
+  }
   io.out("Done.")
   return 0
 }

@@ -123,7 +123,9 @@ function mergeImports(b, m, t) {
   const out = new Map()
   for (const from of new Set([...t.keys(), ...m.keys()])) {
     const [B, M, T] = [b, m, t].map((x) => x.get(from)?.names ?? new Map())
-    const names = new Map([...T].filter(([n]) => M.has(n) || !B.has(n)).concat([...M].filter(([n]) => !B.has(n) && !T.has(n))))
+    // An import you changed, say to a type import, stays the way you wrote it.
+    const changed = (n) => M.has(n) && B.has(n) && ["type", "imported", "kind"].some((k) => M.get(n)[k] !== B.get(n)[k])
+    const names = new Map([...T].filter(([n]) => M.has(n) || !B.has(n)).map(([n, i]) => [n, changed(n) ? M.get(n) : i]).concat([...M].filter(([n]) => !B.has(n) && !T.has(n))))
     const [be, me, te] = [b, m, t].map((x) => x.get(from)?.effect ?? false), effect = (te && (me || !be)) || (me && !be)
     if (names.size || effect) out.set(from, { names, effect })
   }
@@ -135,10 +137,13 @@ function mergeImports(b, m, t) {
 const DIRECTIVE = /^\s*(["'])use client\1;?[ \t]*\r?\n(\r?\n)?/
 const splitHead = (s) => ({ head: s.match(DIRECTIVE)?.[0] ?? "", body: s.replace(DIRECTIVE, "") })
 
-/** Their file, with or without "use client" the way yours has it. */
+export const isClient = (text) => splitHead(text).head !== ""
+/** "use client" is yours if you added or removed it, and theirs otherwise. */
+const headOf = (B, M, T) => (!M.head !== !B.head ? M.head : T.head && (M.head || T.head))
+
 export function takeTheirs(original, yours, theirs) {
   const [B, M, T] = [original, yours, theirs].map(splitHead)
-  return (B.head && !M.head ? "" : M.head || (B.head ? "" : T.head)) + withCn(T.body, cnSource(M.body))
+  return headOf(B, M, T) + withCn(T.body, cnSource(M.body))
 }
 
 /** Where `cn` comes from: newer parts use the package, older projects their own file. */
@@ -193,8 +198,10 @@ export function fingerprint(text, name) {
     children.forEach((c, k) => visit(c, node.kind === ts.SyntaxKind.SyntaxList && k === children.length - 1))
   }
   visit(source, false)
-  const top = imports ? [...imports.mods].flatMap(([from, e]) => [...e.names].map(([n, i]) => `${n === "cn" ? "cn" : from}:${i.kind}:${i.imported ?? ""}:${n}`).concat(e.effect ? [`${from}:effect`] : [])).sort().join("\n") : ""
-  return top + "\n" + out.filter(Boolean).join("\n")
+  const top = imports ? [...imports.mods].flatMap(([from, e]) => [...e.names].map(([n, i]) => `${n === "cn" ? "cn" : from}:${i.kind}:${i.imported ?? ""}:${n}${i.type ? ":type" : ""}`).concat(e.effect ? [`${from}:effect`] : [])).sort().join("\n") : ""
+  // A note or a directive above the imports is somebody's as well.
+  const above = imports ? one(source.text.slice(0, imports.start).replace(/;/g, "").replace(/'/g, '"')) : ""
+  return above + "\n" + top + "\n" + out.filter(Boolean).join("\n")
 }
 
 const places = (text, name) => {
@@ -246,7 +253,8 @@ export function merge(original, yours, theirs, { name = "file.tsx", rivals = mak
   const M = splitHead(unix(yours)), cn = cnSource(M.body)
   const B = splitHead(withCn(unix(original), cn)), T = splitHead(withCn(unix(theirs), cn))
   const mark = [B.body, M.body, T.body].map((x) => fingerprint(x, name))
-  if (mark[2] === mark[0] || mark[1] === mark[2]) return { text: yours, how: mark[1] === mark[2] ? "same" : "yours", conflicts: [], notes: [] }
+  const head = headOf(B, M, T)
+  if (mark[2] === mark[0] || mark[1] === mark[2]) return !head === !M.head ? { text: yours, how: mark[1] === mark[2] ? "same" : "yours", conflicts: [], notes: [] } : done({ text: head + M.body, how: mark[1] === mark[0] ? "theirs" : "merged", conflicts: [] })
   if (mark[1] === mark[0]) return done({ text: takeTheirs(unix(original), unix(yours), unix(theirs)), how: "theirs", conflicts: [] })
 
   const sources = [B.body, M.body, T.body].map((x) => parse(x, name)), heads = sources.map(readImports), asSets = heads.every(Boolean)
@@ -256,7 +264,7 @@ export function merge(original, yours, theirs, { name = "file.tsx", rivals = mak
     while (asSets && s.text[from] === "\n") from++
     return toLines(s.text, from, classStrings(s).filter((x) => x.start >= from))
   })
-  const before = asSets ? M.body.slice(0, heads[1].start) : ""
+  const above = asSets ? [B, M, T].map((x, n) => x.body.slice(0, heads[n].start)) : ["", "", ""], before = above[1] === above[0] ? above[2] : above[1]
   const bm = pair(b, m), bt = pair(b, t), out = [], conflicts = []
   const show = (x, y, z, extra) => {
     conflicts.push({ original: lineOf(x).join("\n"), yours: lineOf(y).join("\n"), theirs: lineOf(z).join("\n"), ...extra })
@@ -294,7 +302,7 @@ export function merge(original, yours, theirs, { name = "file.tsx", rivals = mak
     for (const entry of imports.values()) for (const n of [...entry.names.keys()]) if (n !== "React" && !new RegExp(`(?<![\\w$.])${n.replace(/\$/g, "\\$")}(?![\\w$])`).test(code)) entry.names.delete(n)
     top = printImports(imports, { quote: quote ?? (/from\s+'/.test(M.body) ? "'" : '"'), semi: semi ?? /^import[^;\n]*;\s*$/m.test(M.body) })
   }
-  const text = M.head + before + (top ? top + "\n\n" : "") + code
+  const text = head + before + (top ? top + "\n\n" : "") + code
   if (!conflicts.length) {
     const known = new Set(heads.flatMap((h) => (h ? [...h.mods.values()].flatMap((e) => [...e.names.keys()]) : [])))
     for (const reason of findDamage(text, name, known)) conflicts.push({ check: reason })

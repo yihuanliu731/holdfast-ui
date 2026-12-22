@@ -3,6 +3,7 @@
   // those projects commonly use. The Vite and Next.js templates turn most of these on.
   "extends": "./tsconfig.json",
   "compilerOptions": {
+    "lib": ["es2022", "dom", "dom.iterable"],
     "noUnusedLocals": true, "noUnusedParameters": true, "verbatimModuleSyntax": true, "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true, "moduleDetection": "force", "noUncheckedIndexedAccess": true, "noImplicitOverride": true
   },

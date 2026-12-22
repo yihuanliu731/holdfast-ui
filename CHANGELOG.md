@@ -9,3 +9,4 @@ First version.
 - The design standard, the Skill, `init`, `uninit` and `audit`.
 - `add`, `remove`, `track`, `status`, `update` and `resolve` for any shadcn-style component.
 - `theme`: a light and dark theme from one colour, with readable text.
+- The website and the registry are published only after every test has passed.

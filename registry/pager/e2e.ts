@@ -127,6 +127,15 @@ test("loads more once per press, only while there is more, and keeps focus at th
   await expect(nav(page)).toBeFocused()
 })
 
+test("keeps trying as often as it is asked, also when the page never says it is busy", async ({ page }) => {
+  await open(page, { c: "pager", demo: "stubborn" })
+  for (const n of ["1", "2", "3"]) {
+    await nav(page).getByRole("button").click()
+    await expect(page.getByTestId("asks")).toHaveText(n)
+    await page.waitForTimeout(600)
+  }
+})
+
 test("a failed load can be retried with the same button", async ({ page }) => {
   await open(page, { c: "pager", demo: "failing-more" })
   const load = nav(page).getByRole("button")

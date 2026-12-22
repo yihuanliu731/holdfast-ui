@@ -6,6 +6,18 @@ test("runs once however often it is clicked while working", async ({ page }) => 
   await expect(page.getByTestId("runs")).toHaveText("1")
 })
 
+test("a double click on something quick runs it once, and a later press runs it again", async ({ page }) => {
+  await open(page, { c: "async-button", demo: "quick" })
+  const button = page.getByRole("button"), runs = page.getByTestId("runs")
+  // Timed inside the page: a busy test machine would stretch the pause between two clicks.
+  await button.evaluate(async (node: HTMLButtonElement) => { node.click(); await new Promise((done) => setTimeout(done, 150)); node.click() })
+  await expect(button).toHaveAttribute("data-status", "success")
+  await expect(runs).toHaveText("1")
+  await page.waitForTimeout(600)
+  await button.click()
+  await expect(runs).toHaveText("2")
+})
+
 test("keeps its width and its focus from start to finish", async ({ page }) => {
   await open(page, { c: "async-button", demo: "normal" })
   const button = page.getByRole("button")

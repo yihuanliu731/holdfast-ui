@@ -36,6 +36,7 @@ export function AsyncButton({ action, status: controlled, onStatusChange, onErro
   const [own, setOwn] = React.useState<AsyncButtonStatus>("idle")
   const status = controlled ?? own
   const running = React.useRef(false)
+  const finished = React.useRef(-Infinity)
   const mounted = React.useRef(false)
   const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined)
 
@@ -55,11 +56,14 @@ export function AsyncButton({ action, status: controlled, onStatusChange, onErro
 
   const run = async () => {
     if (!action || running.current) return
+    // A double click on something quick: the second press meant the first one.
+    if (controlled === undefined && performance.now() - finished.current < 500) return
     running.current = true
     clearTimeout(timer.current)
     change("pending")
     try {
       await action()
+      finished.current = performance.now()
       change("success")
       timer.current = setTimeout(() => change("idle"), successDuration)
     } catch (error) {

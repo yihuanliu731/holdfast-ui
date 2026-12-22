@@ -29,7 +29,7 @@ export const meta: Meta = {
       { name: "defaultDecisions", type: "PlanDecisions", default: "{}", description: { en: "Starting decisions when you do not hold them.", zh: "不自己保存时的初始决定。" } },
       { name: "onDecisionsChange", type: "(decisions) => void", description: { en: "Called on every change.", zh: "每改一次调用一次。" } },
       { name: "running", type: "boolean", default: "false", description: { en: "The approved steps are being carried out.", zh: "批准的步骤正在执行。" } },
-      { name: "onRun", type: "(approvedIds: string[]) => unknown", description: { en: "Set `running` here. If it returns a promise, further presses wait for it.", zh: "在这里把 `running` 设上。返回 promise 时，它结束前再按无效。" } },
+      { name: "onRun", type: "(approvedIds: string[]) => unknown", description: { en: "Set `running` here. If it returns a promise, further presses wait for it, and a rejection is shown with its message.", zh: "在这里把 `running` 设上。返回 promise 时，它结束前再按无效；如果失败，会显示原因。" } },
       { name: "title", type: "string", default: '"Plan"', description: { en: "Heading of the card.", zh: "卡片标题。" } },
       { name: "labels", type: "Partial<labels>", description: { en: "Replace any of the built-in texts.", zh: "换掉自带的文字。" } },
       { name: "className", type: "string", description: { en: "Classes for the card.", zh: "给卡片加类名。" } },

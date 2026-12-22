@@ -255,8 +255,10 @@ export function useAsyncData<T>(fetcher: (signal: AbortSignal) => Promise<T>, de
       if (!answer) return
       running.current = false
       setState({ deps: asked, data: answer.value, attempt: 0, pending: false })
-    } catch (error) {
+    } catch (cause) {
       running.current = false
+      // `Promise.reject()` has no reason, and is a failure all the same.
+      const error = cause || new Error()
       if (!background) setState((s) => ({ ...s, error, attempt: s.attempt + 1, failedAt: Date.now(), pending: false }))
     }
   }, [run])

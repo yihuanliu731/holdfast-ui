@@ -15,7 +15,7 @@
       "files": "what `shadcn add` downloads",
       "from": "2025-12-12",
       "to": "2026-12-22",
-      "components": 58
+      "components": 57
     }
   },
   "note": "The edits are made by a script. Real edits are messier.",
@@ -264,7 +264,7 @@
       "edit": "one new prop",
       "files": 49,
       "git": 49,
-      "regpick": 48,
+      "regpick": 49,
       "holdfast-ui": 49,
       "stopped": []
     },
@@ -274,7 +274,7 @@
       "edit": "all of these",
       "files": 52,
       "git": 21,
-      "regpick": 20,
+      "regpick": 21,
       "holdfast-ui": 49,
       "stopped": [
         "command.tsx (1)",
@@ -326,7 +326,7 @@
       "edit": "all of these",
       "files": 52,
       "git": 20,
-      "regpick": 20,
+      "regpick": 21,
       "holdfast-ui": 49,
       "stopped": [
         "command.tsx (1)",
@@ -382,7 +382,7 @@
       "edit": "all of these",
       "files": 52,
       "git": 20,
-      "regpick": 18,
+      "regpick": 19,
       "holdfast-ui": 47,
       "stopped": [
         "command.tsx (1)",
@@ -436,7 +436,7 @@
       "edit": "all of these",
       "files": 52,
       "git": 19,
-      "regpick": 18,
+      "regpick": 19,
       "holdfast-ui": 49,
       "stopped": [
         "command.tsx (1)",

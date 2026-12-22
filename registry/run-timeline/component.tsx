@@ -84,7 +84,7 @@ const looks: Record<RunStepStatus, { Icon: typeof HandIcon; tone: string }> = {
 
 /** The step being worked on, or else the furthest one reached. */
 function currentStep(steps: RunStep[]) {
-  const latest = steps.toReversed()
+  const latest = [...steps].reverse()
   return (latest.find((step) => step.status === "running" || step.status === "waiting") ?? latest.find((step) => step.status !== "queued"))?.id
 }
 

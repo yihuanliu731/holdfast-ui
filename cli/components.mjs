@@ -1,7 +1,8 @@
 // add, track, status, update and resolve.
 import path from "node:path"
 import { mergeInStyle, styleOf } from "./format.mjs"
-import { fingerprint, makeRivals } from "./merge.mjs"
+import { fingerprint, isClient, makeRivals } from "./merge.mjs"
+import fs from "node:fs"
 import { git, HOME, sha, Stop } from "./project.mjs"
 import { renderCss, renderText, styleName } from "./render.mjs"
 import { fetchItem, loadConfig, originalsOf, OURS, snapshot } from "./source.mjs"
@@ -159,12 +160,22 @@ export async function trackExisting(project, parts) {
   return { found, offline }
 }
 
-/** Every import in the project that ends in one of these files. */
+const bare = (p) => p.replace(/\.[cm]?[jt]sx?$/, "").replace(/\/index$/, "")
+/** Whether an import can mean this file. In doubt yes: the answer keeps a file from being deleted. */
+function means(from, importer, target) {
+  const spec = bare(from.replace(/[?#].*$/, (x) => (from.startsWith("#") ? x : "")))
+  if (spec.startsWith(".")) return path.posix.join(path.posix.dirname(importer), spec) === target
+  // "@/shared/kit/button", "~/button", "#components/button", "@acme/ui/components/button"
+  const parts = spec.replace(/^#/, "").split("/").filter(Boolean)
+  if (parts.length === 2 && /^[@~$#]?$|^\$?(lib|src|app|components|ui)$/.test(parts[0]) && target.endsWith(`/${parts[1]}`)) return true
+  return parts.some((_, i) => parts.length - i >= 2 && `/${target}`.endsWith(`/${parts.slice(i).join("/")}`))
+}
+/** Every file in the project that imports one of these. */
 function usersOf(project, files) {
-  const names = new Map(files.map((f) => [f.replace(/^.*?((ui|components|lib|hooks)\/(holdfast-ui\/)?[\w-]+)\.\w+$/, "$1"), f])), out = []
-  for (const file of project.sources()) {
+  const targets = files.map((f) => [bare(f), f]), out = []
+  for (const file of project.importers()) {
     if (files.includes(file)) continue
-    for (const [, from] of project.read(file).matchAll(/(?:from|import)\s*\(?\s*["']([^"']+)["']/g)) for (const [name, target] of names) if (from.endsWith(`/${name}`) || (from.startsWith(".") && path.posix.join(path.posix.dirname(file), from).endsWith(name))) out.push({ file, target })
+    for (const [, from] of project.read(file).matchAll(/(?:\bfrom|\bimport|\brequire)\s*\(?\s*["'`]([^"'`\n]+)["'`]/g)) for (const [target, path_] of targets) if (means(from, file, target)) out.push({ file, target: path_ })
   }
   return out
 }
@@ -211,7 +222,7 @@ async function plan(project, only, io) {
       if (base === null) throw new Stop(`${project.basePath(path)} is missing. Restore it from git, or track ${name} again.`)
       if (seal(base) !== entry.mark) throw new Stop(`${project.basePath(path)} is not what was stored there. Restore it from git, or track ${name} again. Formatters have to leave ${HOME}/ alone.`)
       if (!isCode(path)) { files.push({ path, how: mine === now.content ? "same" : mine === base ? "theirs" : now.content === base ? "yours" : "conflict", text: now.content, theirs: now.content, conflicts: mine === base || now.content === base ? [] : [{ check: "Both changed, and this is not a code file" }], notes: [], kind: entry.base }); continue }
-      const changed = mark(mine, path) !== mark(base, path), newer = mark(now.content, path) !== mark(base, path)
+      const differ = (a, b) => mark(a, path) !== mark(b, path) || (config.rsc && isClient(a) !== isClient(b)), changed = differ(mine, base), newer = differ(now.content, base)
       if (!newer) { files.push({ path, how: "yours", changed, text: mine, theirs: now.content, conflicts: [], notes: [], kind: entry.base }); continue }
       const style = await styleOf(project.at(path), mine)
       if (!style.known) { files.push({ path, how: "conflict", changed, text: mine, theirs: now.content, conflicts: [{ check: style.broken ? `This file has a syntax error (${style.broken}). Fix it and try again.` : `Could not work out how this file is formatted (${Math.round(style.distance * 100)}% of the lines differ from every guess). Format it with Prettier and try again.` }], notes: [], kind: entry.base }); continue }
@@ -236,6 +247,20 @@ export async function status(project, { io, json }) {
   return rows
 }
 
+const waitingFile = (p, what) => `${HOME}/conflicts/${p}.${what}`
+const pending = (project, p) => JSON.parse(project.read(waitingFile(p, "json")))
+const editedByHand = (project, p) => project.has(waitingFile(p, "json")) && project.has(waitingFile(p, "conflict")) && sha(project.read(waitingFile(p, "conflict"))) !== pending(project, p).accept
+
+/** An older decision that nobody needs to take any more. What was written by hand is put aside, not dropped. */
+function clearWaiting(project, paths, io) {
+  for (const p of paths) {
+    if (!project.has(waitingFile(p, "json"))) continue
+    if (editedByHand(project, p)) io.out(`! ${p} no longer needs the merge you had begun. It is in ${project.keep(`${p}.conflict`, project.read(waitingFile(p, "conflict")))}`)
+    for (const ext of ["conflict", "theirs", "json"]) fs.rmSync(project.at(waitingFile(p, ext)), { force: true })
+    project.prune(waitingFile(p, "json"))
+  }
+}
+
 const words = (c) => c.check ?? (c.clashes ? c.clashes.map((x) => `original ${x.original || "(nothing)"}, yours ${x.yours || "(removed)"}, upstream ${x.theirs || "(removed)"}`).join("; ") + (c.place ? `  in ${c.place}` : "") : "Both changed the same lines")
 /** Lines of your file that would disappear or change. */
 function wouldChange(mine, result) {
@@ -257,11 +282,18 @@ export async function update(project, names, { io, dryRun = false, force = false
     const waitsFor = it.needs.filter((n) => held.has(n))
     if (waitsFor.length && (writes.length || active.some((f) => f.how === "conflict"))) { held.add(it.item); report.failed.push({ item: it.item, reason: `needs the new ${waitsFor.join(", ")} first, which is waiting for you.` }); continue }
     const guesses = writes.filter((f) => f.kind === "inferred"), stuck = active.filter((f) => f.how === "conflict")
-    if (!writes.length && !stuck.length) { report.kept.push(it.item); if (!dryRun) for (const f of active) if (f.theirs && project.base(f.path) !== f.theirs) project.record(f.path, { item: it.item, text: f.theirs, kind: f.kind === "inferred" ? "inferred" : "installed", mark: seal(f.theirs) }); continue }
+    if (!writes.length && !stuck.length) { report.kept.push(it.item); if (!dryRun) for (const f of active) if (f.theirs && project.base(f.path) !== f.theirs) project.record(f.path, { item: it.item, text: f.theirs, kind: f.kind === "inferred" ? "inferred" : "installed", mark: seal(f.theirs) }); if (!dryRun) clearWaiting(project, it.files.map((f) => f.path), io); continue }
 
     if (stuck.length || guesses.length) {
       const files = [...stuck, ...guesses].map((f) => ({ path: f.path, reasons: stuck.includes(f) ? f.conflicts.map(words) : [], losing: stuck.includes(f) ? undefined : wouldChange(project.read(f.path), f.text), accept: sha(f.text), kind: f.kind }))
-      if (!dryRun) for (const f of active) if (f.how !== "yours" && f.how !== "same") project.commit([{ path: `${HOME}/conflicts/${f.path}.conflict`, text: f.text }, { path: `${HOME}/conflicts/${f.path}.theirs`, text: f.theirs }, { path: `${HOME}/conflicts/${f.path}.json`, text: JSON.stringify({ item: it.item, state: stuck.includes(f) ? "conflict" : f.kind === "inferred" ? "preview" : "ready", accept: sha(f.text) }) + "\n" }])
+      const started = files.filter((f) => editedByHand(project, f.path)).map((f) => f.path)
+      // A merge somebody has begun by hand is finished or thrown away by them, not by us.
+      if (started.length && started.every((p) => pending(project, p).mine === sha(project.read(p)))) { held.add(it.item); report.waiting.push({ item: it.item, files: files.map((f) => ({ ...f, reasons: started.includes(f.path) ? ["You already edited the merged version, so it was not made again."] : f.reasons, started: started.includes(f.path) || undefined })) }); continue }
+      if (!dryRun) {
+        for (const p of started) io.out(`! ${p} changed after its merge was prepared, so it was prepared again. What you had written in the old one is in ${project.keep(`${p}.conflict`, project.read(waitingFile(p, "conflict")))}`)
+        const needs = { dependencies: it.dependencies, cssVars: it.cssVars, css: it.css }
+        for (const f of active) if (f.how !== "yours" && f.how !== "same") project.commit([{ path: waitingFile(f.path, "conflict"), text: f.text }, { path: waitingFile(f.path, "theirs"), text: f.theirs }, { path: waitingFile(f.path, "json"), text: JSON.stringify({ item: f.item ?? it.item, for: it.item, state: stuck.includes(f) ? "conflict" : f.kind === "inferred" ? "preview" : "ready", accept: sha(f.text), mine: project.has(f.path) ? sha(project.read(f.path)) : null, needs }) + "\n" }])
+      }
       held.add(it.item)
       report.waiting.push({ item: it.item, files })
       continue
@@ -276,6 +308,7 @@ export async function update(project, names, { io, dryRun = false, force = false
       if (css && project.has(css)) { const after = await renderCss(project.read(css), it, config); if (after !== project.read(css)) changes.push({ path: css, text: after }) }
       project.commit(changes)
       for (const f of active) { project.record(f.path, { item: f.item ?? it.item, text: f.theirs, kind: "installed", mark: seal(f.theirs) }); project.lock.items[f.item ?? it.item] ??= { since: today() } }
+      clearWaiting(project, active.map((f) => f.path), io)
     }
     report.updated.push({ item: it.item, files: writes.map((f) => ({ path: f.path, how: f.how })), notes: writes.flatMap((f) => f.notes) })
     if (it.note) io.out(it.note)
@@ -286,7 +319,8 @@ export async function update(project, names, { io, dryRun = false, force = false
     const say = dryRun ? "would be updated" : "updated"
     for (const u of report.updated) { for (const f of u.files) io.out(`✓ ${f.path}  ${say}${f.how === "merged" ? ", your changes kept" : f.how === "new" ? " (new file)" : ""}`); for (const n of u.notes) io.out(`    look at this: ${n}`) }
     for (const w of report.waiting) for (const f of w.files) {
-      if (f.losing) { io.out(`~ ${f.path}  not written: its original is a guess. These lines of yours would change:`); for (const l of f.losing.slice(0, 12)) io.out(`    ${l.n}: ${l.l.slice(0, 150)}`); if (f.losing.length > 12) io.out(`    … and ${f.losing.length - 12} more`); io.out(`    Right? A person should decide: resolve ${w.item} --merged --accept ${f.accept}`) }
+      if (f.started) io.out(`✋ ${f.path}  ${f.reasons[0]}\n    Finish ${waitingFile(f.path, "conflict")}, then: resolve ${w.item} --edited. To start again, delete that file and run update.`)
+      else if (f.losing) { io.out(`~ ${f.path}  not written: its original is a guess. These lines of yours would change:`); for (const l of f.losing.slice(0, 12)) io.out(`    ${l.n}: ${l.l.slice(0, 150)}`); if (f.losing.length > 12) io.out(`    … and ${f.losing.length - 12} more`); io.out(`    Right? A person should decide: resolve ${w.item} --merged --accept ${f.accept}`) }
       else { io.out(`✋ ${f.path}  your file is untouched. ${f.reasons.length} place(s) need you:`); for (const r of f.reasons) io.out(`    ${r}`); io.out(`    See ${HOME}/conflicts/${f.path}.conflict, then: resolve ${w.item} --mine | --theirs | --edited`) }
     }
     for (const f of report.failed) io.out(`! ${f.item}: ${f.reason}`)
@@ -296,34 +330,47 @@ export async function update(project, names, { io, dryRun = false, force = false
   return report
 }
 
-export async function resolve(project, name, choice, { io, accept, interactive }) {
-  const files = Object.entries(project.lock.files).filter(([, f]) => f.item === name || f.item === `${OURS}/${name}`).map(([p]) => p).filter((p) => project.has(`${HOME}/conflicts/${p}.json`))
-  if (!files.length) throw new Stop(`Nothing is waiting for ${name}.`)
-  const jobs = files.map((path) => ({ path, info: JSON.parse(project.read(`${HOME}/conflicts/${path}.json`)), text: project.read(`${HOME}/conflicts/${path}.conflict`), theirs: project.read(`${HOME}/conflicts/${path}.theirs`) }))
+/** Ends what `update` left waiting. The choice is about the files that need a person; what merged cleanly goes in as merged. */
+export async function resolve(project, name, choice, { io, accept, interactive, install = false }) {
+  const belongs = (item) => item === name || item === `${OURS}/${name}`
+  const jobs = Object.keys(project.waiting()).map((path) => ({ path, info: pending(project, path), text: project.read(waitingFile(path, "conflict")), theirs: project.read(waitingFile(path, "theirs")) })).filter((j) => belongs(j.info.for ?? j.info.item))
+  if (!jobs.length) throw new Stop(`Nothing is waiting for ${name}.`)
+  const settled = (j) => j.info.state === "ready", mineNow = (j) => (project.has(j.path) ? project.read(j.path) : null)
   const accepted = (accept ?? "").split(",")
   if (choice !== "mine" && !interactive) {
-    const open = jobs.filter((j) => j.info.state !== "ready" && !accepted.includes(j.info.accept) && !(choice === "edited" && accepted.includes(sha(j.text))))
-    if (open.length) throw new Stop(`This replaces lines someone wrote, so a person should decide. If they have, repeat the command with --accept ${jobs.map((j) => (choice === "edited" ? sha(j.text) : j.info.accept)).join(",")}`)
+    const open = jobs.filter((j) => !settled(j) && !accepted.includes(j.info.accept) && !(choice === "edited" && accepted.includes(sha(j.text))))
+    if (open.length) throw new Stop(`This replaces lines someone wrote, so a person should decide. If they have, repeat the command with --accept ${jobs.filter((j) => !settled(j)).map((j) => (choice === "edited" ? sha(j.text) : j.info.accept)).join(",")}`)
   }
+  const writes = jobs.filter((j) => settled(j) || choice !== "mine")
+  const later = writes.filter((j) => (mineNow(j) === null ? null : sha(mineNow(j))) !== j.info.mine)
+  if (later.length) throw new Stop(`${later.map((j) => j.path).join(", ")} changed after the update looked at it, and this would undo that. Run "update ${name}" again first. Nothing was written.`)
+
   const changes = []
-  for (const j of jobs) {
-    if (choice === "mine") continue
-    const mine = project.read(j.path)
-    if (choice === "theirs") changes.push({ path: j.path, text: isCode(j.path) ? await (await styleOf(project.at(j.path), mine)).format(j.theirs) : j.theirs })
-    else {
-      if (/^(<{7}|\|{7}|={7}|>{7})/m.test(j.text)) throw new Stop(`${HOME}/conflicts/${j.path}.conflict still has conflict markers.`)
-      if (choice === "merged" && j.info.state === "conflict") throw new Stop(`${j.path} has real conflicts. Edit the .conflict file and use --edited, or choose --mine or --theirs.`)
-      const bad = isCode(j.path) ? findDamage(j.text, j.path) : []
-      if (bad.length) throw new Stop(`${j.path} would be broken: ${bad.join("; ")}`)
-      changes.push({ path: j.path, text: j.text })
-    }
+  for (const j of writes) {
+    if (choice === "theirs" && !settled(j)) { changes.push({ path: j.path, text: isCode(j.path) && mineNow(j) !== null ? await (await styleOf(project.at(j.path), mineNow(j))).format(j.theirs) : j.theirs }); continue }
+    if (/^(<{7}|\|{7}|={7}|>{7})/m.test(j.text)) throw new Stop(`${waitingFile(j.path, "conflict")} still has conflict markers.`)
+    if (choice === "merged" && j.info.state === "conflict") throw new Stop(`${j.path} has real conflicts. Edit the .conflict file and use --edited, or choose --mine or --theirs.`)
+    const bad = isCode(j.path) ? findDamage(j.text, j.path) : []
+    if (bad.length) throw new Stop(`${j.path} would be broken: ${bad.join("; ")}`)
+    changes.push({ path: j.path, text: j.text })
+  }
+  // New code can need new packages and variables, exactly as in a plain update.
+  const needs = changes.length ? jobs[0].info.needs : null
+  if (needs) {
+    const missing = project.missing(needs.dependencies)
+    if (missing.length && !install) throw new Stop(`This needs ${missing.join(", ")}. Run "${project.installCommand(missing).join(" ")}" first, or add --install. Nothing was written.`)
+    if (missing.length) project.install(missing)
+    const config = await loadConfig(project), css = config.tailwind.css
+    if (css && project.has(css)) { const before = project.read(css), after = await renderCss(before, needs, config); if (after !== before) changes.push({ path: css, text: after }) }
   }
   project.commit(changes)
-  const { rmSync } = await import("node:fs")
   for (const j of jobs) {
     project.record(j.path, { item: j.info.item, text: j.theirs, kind: "installed", mark: seal(j.theirs) })
-    for (const ext of ["conflict", "theirs", "json"]) rmSync(project.at(`${HOME}/conflicts/${j.path}.${ext}`), { force: true })
+    project.lock.items[j.info.item] ??= { since: today() }
+    for (const ext of ["conflict", "theirs", "json"]) fs.rmSync(project.at(waitingFile(j.path, ext)), { force: true })
+    project.prune(waitingFile(j.path, "json"))
   }
   project.saveLock()
-  for (const j of jobs) io.out(`✓ ${j.path}  ${choice === "mine" ? "stays as it is; this version will not be offered again" : "written"}`)
+  for (const j of jobs) io.out(`✓ ${j.path}  ${!writes.includes(j) ? "stays as it is; this version will not be offered again" : settled(j) && choice !== "edited" ? "updated, nothing of yours was in the way" : "written"}`)
+  if (changes.length) io.out(`The files as they were are in ${HOME}/backup.`)
 }

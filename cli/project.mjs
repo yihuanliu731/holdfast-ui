@@ -42,13 +42,34 @@ export class Project {
   basePath(file) { return `${HOME}/base/${file}.base` }
   base(file) { return this.has(this.basePath(file)) ? this.read(this.basePath(file)) : null }
 
-  /** Writes all of `changes` or none of them, and keeps the old versions in backup/. */
-  commit(changes) {
-    const now = new Date().toISOString().replace(/[:.]/g, "-"), done = []
-    // Two writes in one millisecond must not share a folder, or the older copy is lost.
+  /** A folder in backup/ that nothing else uses: two writes in one millisecond must not share one. */
+  stamp() {
+    const now = new Date().toISOString().replace(/[:.]/g, "-")
     let stamp = now
     for (let n = 1; this.has(`${HOME}/backup/${stamp}`); n++) stamp = `${now}-${String(n).padStart(3, "0")}`
-    const staged = changes.filter((c) => !this.has(c.path) || this.read(c.path) !== c.text)
+    return stamp
+  }
+  /** Puts a text aside in backup/ and says where. */
+  keep(name, text) {
+    const p = `${HOME}/backup/${this.stamp()}/${name}`
+    fs.mkdirSync(path.dirname(this.at(p)), { recursive: true })
+    fs.writeFileSync(this.at(p), text)
+    this.ignoreBackups()
+    return p
+  }
+
+  /** Where a write to `p` ends up. A link, like CLAUDE.md → AGENTS.md, stays a link. */
+  through(p) {
+    if (!fs.lstatSync(this.at(p), { throwIfNoEntry: false })?.isSymbolicLink()) return p
+    const real = path.relative(this.cwd, fs.realpathSync(this.at(p)))
+    if (real.startsWith("..") || path.isAbsolute(real)) throw new Stop(`${p} is a link to a file outside this project, so it was left alone. Nothing was changed.`)
+    return posix(real)
+  }
+
+  /** Writes all of `changes` or none of them, and keeps the old versions in backup/. */
+  commit(changes) {
+    const stamp = this.stamp(), done = []
+    const staged = changes.map((c) => ({ ...c, path: this.through(c.path) })).filter((c) => !this.has(c.path) || this.read(c.path) !== c.text)
     try {
       for (const c of staged) { fs.mkdirSync(path.dirname(this.at(c.path)), { recursive: true }); fs.writeFileSync(this.at(c.path) + ".holdfast-tmp", c.text) }
       for (const c of staged) {
@@ -68,7 +89,10 @@ export class Project {
     if (!Object.keys(this.lock.files).length && !Object.keys(this.lock.own).length && !this.has(LOCK)) return
     const sort = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1)))
     fs.writeFileSync(this.at(LOCK), JSON.stringify({ ...this.lock, items: sort(this.lock.items), files: sort(this.lock.files) }, null, 2) + "\n")
-    // The backups are for you, not for the repository.
+    this.ignoreBackups()
+  }
+  /** The backups are for you, not for the repository. */
+  ignoreBackups() {
     const ignore = this.at(`${HOME}/.gitignore`)
     if (!fs.existsSync(ignore)) { fs.mkdirSync(path.dirname(ignore), { recursive: true }); fs.writeFileSync(ignore, "backup/\n") }
   }
@@ -80,13 +104,23 @@ export class Project {
   forget(file) { delete this.lock.files[file]; fs.rmSync(this.at(this.basePath(file)), { force: true }); this.prune(this.basePath(file)) }
   prune(file) { for (let d = path.dirname(file); d !== "."; d = path.dirname(d)) { const dir = this.at(d); if (fs.existsSync(dir) && !fs.readdirSync(dir).length) fs.rmdirSync(dir); else break } }
 
-  /** The project's own code files. */
-  sources(dir = ".") {
-    return fs.readdirSync(this.at(dir), { withFileTypes: true }).flatMap((e) => {
+  /** Every file here that can import a component. What git ignores is not the project's own. */
+  importers() {
+    const can = /\.([cm]?[jt]sx?|mdx?|astro|vue|svelte|html)$/, listed = this.isGit ? git(this.cwd, "ls-files", "-z", "--cached", "--others", "--exclude-standard") : null
+    if (listed !== null) return listed.split("\0").filter((p) => can.test(p) && !p.startsWith(`${HOME}/`) && this.has(p))
+    const walk = (dir) => fs.readdirSync(this.at(dir), { withFileTypes: true }).flatMap((e) => {
       const p = path.posix.join(dir, e.name)
-      if (e.name.startsWith(".") || ["node_modules", "dist", "build", "out", "coverage"].includes(e.name)) return []
-      return e.isDirectory() ? this.sources(p) : /\.[cm]?[jt]sx?$|\.mdx$/.test(e.name) ? [p] : []
+      if (["node_modules", ".git", HOME, ".next", ".turbo"].includes(e.name) || (dir === "." && ["dist", "build", "out", "coverage"].includes(e.name))) return []
+      return e.isDirectory() ? walk(p) : can.test(e.name) ? [p] : []
     })
+    return walk(".")
+  }
+
+  /** What an update left for a person to decide, by file. */
+  waiting() {
+    const dir = this.at(`${HOME}/conflicts`)
+    if (!fs.existsSync(dir)) return {}
+    return Object.fromEntries(fs.readdirSync(dir, { recursive: true }).map((f) => posix(String(f))).filter((f) => f.endsWith(".json") && fs.existsSync(path.join(dir, f.replace(/json$/, "theirs")))).sort().map((f) => [f.replace(/\.json$/, ""), true]))
   }
 
   record(file, { item, text, kind, mark }) {

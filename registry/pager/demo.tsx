@@ -107,5 +107,10 @@ export const demos: Record<string, () => React.ReactNode> = {
   more: () => <More />,
   failing: () => <Numbers fails delay={150} />,
   "failing-more": () => <More fails delay={150} />,
+  // The page does not say when it is busy, and the same error comes back each time.
+  stubborn: () => {
+    const [asks, setAsks] = React.useState(0)
+    return <><Pager hasMore loaded={10} onLoadMore={() => setAsks((n) => n + 1)} error={asks > 0} /><output data-testid="asks">{asks}</output></>
+  },
   auto: () => <More auto tall delay={150} />,
 }

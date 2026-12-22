@@ -4,8 +4,8 @@ export const meta: Meta = {
   name: "async-button",
   title: { en: "Async button", zh: "提交按钮" },
   summary: {
-    en: "A button that runs your async work and tells the whole story itself: working, done, or failed with a retry. It never changes width and never runs twice.",
-    zh: "点一下就去执行的按钮，从处理中、完成到失败重试，都在按钮自己身上说清楚。宽度不跳，也不会执行两次。",
+    en: "A button that runs your async work and tells the whole story itself: working, done, or failed with a retry. It never changes width, and a double click runs it once.",
+    zh: "点一下就去执行的按钮，从处理中、完成到失败重试，都在按钮自己身上说清楚。宽度不跳，连点两下也只执行一次。",
   },
   group: "finish",
   requires: ["button"],

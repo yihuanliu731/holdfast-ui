@@ -25,6 +25,8 @@ npx shadcn@latest registry add "@holdfast-ui=https://yihuanliu731.github.io/hold
 npx shadcn@latest add @holdfast-ui/confirm
 ```
 
+The address always serves the newest components that passed every test. Without a terminal, for example in CI, the shadcn command stops when a file it needs is already there and different; `npx --no-install holdfast-ui add @holdfast-ui/confirm` (after `init`) leaves your files alone and goes on.
+
 ## Give your AI the standard
 
 ```sh
@@ -48,7 +50,7 @@ npx --no-install holdfast-ui track button dialog   # find the originals of parts
 npx --no-install holdfast-ui update                # bring in what is new, keep what you changed
 ```
 
-How well does that work? We took the shadcn/ui components in the Base UI style as `shadcn add` first delivered them (from December 2025 on), and updated them to what it delivers now (22 December 2026). 58 have changed in between. A script changed corners, heights and shadows in the 32 of them that have any:
+How well does that work? We took the shadcn/ui components in the Base UI style as `shadcn add` first delivered them (from December 2025 on), and updated them to what it delivers now (22 December 2026). 57 have changed in between. A script changed corners, heights and shadows in the 32 of them that have any:
 
 | | merged without help |
 |---|---|

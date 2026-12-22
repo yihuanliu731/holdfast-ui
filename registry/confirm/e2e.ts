@@ -23,6 +23,25 @@ test("asks two questions made at once one after the other, in order", async ({ p
   await expect(ask).toBeFocused()
 })
 
+for (const [button, yes, runs] of [["Delete and leave", "Delete", "1"], ["Leave", "Discard", "0"]] as const) test(`"${button}": a question that was answered does not come back on the next page`, async ({ page }) => {
+  await open(page, { c: "confirm", demo: "leaving" })
+  await page.getByRole("button", { name: button, exact: true }).click()
+  await dialog(page).getByRole("button", { name: yes, exact: true }).click()
+  await expect(page.getByText("Home")).toBeVisible()
+  await page.waitForTimeout(500)
+  await expect(dialog(page)).toHaveCount(0)
+  await expect(page.getByTestId("runs")).toHaveText(runs)
+})
+
+test("a question nobody has answered moves to the next page's host", async ({ page }) => {
+  await open(page, { c: "confirm", demo: "leaving" })
+  await page.getByRole("button", { name: "Ask, then leave" }).click()
+  await expect(page.getByText("Home")).toBeAttached()
+  await expect(dialog(page)).toHaveAccessibleName("Still open?")
+  await dialog(page).getByRole("button", { name: "Confirm" }).click()
+  await expect(answers(page)).toHaveText("true")
+})
+
 test("stays open with the reason after a failure, and answers true when the retry works", async ({ page }) => {
   await open(page, { c: "confirm", demo: "failingOnce" })
   await page.getByRole("button", { name: "Delete project" }).click()

@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test"
 
 import { expect, expectFocusKept, hammer, open, test } from "../../tests/helpers"
 
-type Calls = { __calls: { resolve: (v: string[]) => void; reject: (e: Error) => void }[] }
+type Calls = { __calls: { resolve: (v: string[]) => void; reject: (e?: Error) => void }[] }
 
 async function manual(page: Page) {
   // Stopped before the page opens: on a slow machine opening it alone takes longer than 400 ms.
@@ -16,12 +16,23 @@ async function manual(page: Page) {
     /** Ends the newest request, or the one at `index`. */
     answer: (names: string[], index = -1) => page.evaluate(([v, i]) => (window as unknown as Calls).__calls.at(i)!.resolve(v), [names, index] as const),
     fail: () => page.evaluate(() => (window as unknown as Calls).__calls.at(-1)!.reject(new Error("down"))),
+    failWithoutReason: () => page.evaluate(() => (window as unknown as Calls).__calls.at(-1)!.reject()),
   }
 }
 
 const region = (page: Page) => page.getByRole("group", { name: "Results" })
 const spokenText = (page: Page) => region(page).getByRole("status")
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true })
+
+test("a failure without a reason is still a failure, and old rows are marked as old", async ({ page }) => {
+  const calls = await manual(page)
+  await calls.answer(["Ada"])
+  await expect(region(page).getByText("Ada")).toBeVisible()
+  await button(page, "Reload").click()
+  await calls.failWithoutReason()
+  await expect(region(page).locator('[data-slot="data-view-notice"]')).toBeVisible()
+  await expect(region(page).getByText("Ada")).toBeVisible()
+})
 
 test("shows no placeholder for 400 ms, and says what it waits for after 3 s", async ({ page }) => {
   await manual(page)

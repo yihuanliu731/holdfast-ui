@@ -25,6 +25,8 @@ npx shadcn@latest registry add "@holdfast-ui=https://yihuanliu731.github.io/hold
 npx shadcn@latest add @holdfast-ui/confirm
 ```
 
+这个地址给的总是通过了全部测试的最新组件。没有终端的时候（比如在 CI 里），要写的文件已经有了、内容又不同，shadcn 的命令会停住；`init` 之后用 `npx --no-install holdfast-ui add @holdfast-ui/confirm`，你已有的文件不动，其余照装。
+
 ## 把标准交给你的 AI
 
 ```sh
@@ -48,7 +50,7 @@ npx --no-install holdfast-ui track button dialog   # 给已有的组件找回原
 npx --no-install holdfast-ui update                # 拿到新东西，留住你的改动
 ```
 
-效果怎么样？我们取了 shadcn/ui 的 Base UI 样式，从最早发布的那份（2025 年 12 月起，就是 `shadcn add` 装下来的样子）更新到现在（2026 年 12 月 22 日），中间变过的有 58 个。其中 32 个带圆角、高度或阴影，用脚本把这些改掉，再更新：
+效果怎么样？我们取了 shadcn/ui 的 Base UI 样式，从最早发布的那份（2025 年 12 月起，就是 `shadcn add` 装下来的样子）更新到现在（2026 年 12 月 22 日），中间变过的有 57 个。其中 32 个带圆角、高度或阴影，用脚本把这些改掉，再更新：
 
 | | 自动合好 |
 |---|---|

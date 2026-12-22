@@ -37,6 +37,15 @@ export const demos: Record<string, () => React.ReactNode> = {
   normal: () => <Playground />,
   worst: () => <Worst />,
   failing: () => <Playground outcome="failure" delay={200} />,
+  quick: () => {
+    const [runs, setRuns] = React.useState(0)
+    return (
+      <div className="flex items-center gap-3">
+        <AsyncButton action={async () => { setRuns((n) => n + 1); await wait(30) }}>Send</AsyncButton>
+        <output data-testid="runs">{runs}</output>
+      </div>
+    )
+  },
   counted: () => {
     const [runs, setRuns] = React.useState(0)
     return (

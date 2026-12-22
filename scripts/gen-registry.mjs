@@ -20,6 +20,11 @@ const names = fs.readdirSync(path.join(root, "registry")).filter((n) => n !== "l
 export const metas = Object.fromEntries(await Promise.all(names.map(async (n) => [n, await evaluate(`registry/${n}/meta.ts`)])))
 const libs = fs.readdirSync(path.join(root, "registry/lib")).filter((f) => f !== "meta.ts").map((f) => ({ file: f, name: `lib-${f.replace(/\.tsx?$/, "")}` }))
 
+// With `rsc: false` the shadcn command takes this line out of every second file it
+// writes, not of all, so the same helper came out differently each time and the next
+// `add` stopped to ask about overwriting it. It leaves the line alone when it ends in ";".
+const published = (code) => code.replace(/^"use client"\n/, '"use client";\n')
+
 const states = ["success", "warning", "info"]
 const statusVars = (code) => {
   const used = states.filter((s) => new RegExp(`-${s}\\b`).test(code))
@@ -37,11 +42,11 @@ for (const style of STYLES) {
   const put = (item) => { items.push(item); write(`site/public/r/${style}/${item.name}.json`, JSON.stringify({ $schema: "https://ui.shadcn.com/schema/registry-item.json", ...item }, null, 2) + "\n") }
   for (const { file, name } of libs) {
     const code = read(`registry/lib/${file}`)
-    put({ name, type: "registry:lib", title: name, description: "Shared by the holdfast-ui components.", dependencies: packages(code), registryDependencies: deps(code), files: [{ path: `registry/base-nova/lib/holdfast-ui/${file}`, type: "registry:lib", content: code }], meta: { version } })
+    put({ name, type: "registry:lib", title: name, description: "Shared by the holdfast-ui components.", dependencies: packages(code), registryDependencies: deps(code), files: [{ path: `registry/base-nova/lib/holdfast-ui/${file}`, type: "registry:lib", content: published(code) }], meta: { version } })
   }
   for (const name of names) {
     const code = read(`registry/${name}/component.tsx`), m = metas[name]
-    put({ name, type: "registry:component", title: m.title.en, description: m.summary.en, dependencies: packages(code), registryDependencies: deps(code), ...statusVars(code), files: [{ path: `registry/base-nova/components/holdfast-ui/${name}.tsx`, type: "registry:component", content: code }], meta: { version } })
+    put({ name, type: "registry:component", title: m.title.en, description: m.summary.en, dependencies: packages(code), registryDependencies: deps(code), ...statusVars(code), files: [{ path: `registry/base-nova/components/holdfast-ui/${name}.tsx`, type: "registry:component", content: published(code) }], meta: { version } })
   }
   put({ name: "theme", type: "registry:theme", title: tokens.name, description: "The colours of the holdfast-ui design standard, light and dark.", cssVars: { theme: Object.fromEntries(states.flatMap((s) => [[`color-${s}`, `var(--${s})`], [`color-${s}-foreground`, `var(--${s}-foreground)`]])), light: { radius: tokens.radius, ...tokens.light }, dark: tokens.dark }, meta: { version } })
   write(`site/public/r/${style}/registry.json`, JSON.stringify({ $schema: "https://ui.shadcn.com/schema/registry.json", name: "holdfast-ui", homepage: SITE, items: items.map(({ files, ...i }) => ({ ...i, files: files?.map(({ content, ...f }) => { void content; return f }) })) }, null, 2) + "\n")
@@ -51,8 +56,8 @@ for (const style of STYLES) {
 const rules = JSON.parse(read("design/rules.json"))
 const table = (head, rows) => [`| ${head.join(" | ")} |`, `|${head.map(() => "---").join("|")}|`, ...rows.map((r) => `| ${r.map((c) => String(c ?? "").replaceAll("|", "\\|").replaceAll("\n", " ")).join(" | ")} |`)].join("\n")
 const T = {
-  en: { install: "Install", needs: REQUIRES, usage: "Use", when: "When to use it", not: "When to use something else", props: "Props", texts: "Built-in texts", textsHow: "English and Chinese. Wrap the app once and every component follows: `<HoldfastLocale locale=\"zh\">`, from `@/lib/holdfast-ui/labels`. For another language, or to change one text, pass `labels`.", head: ["Name", "Type", "Default", "What it does"], keys: "Keyboard", keyHead: ["Key", "What happens"], motion: "Reduced motion", tested: "What was tested", testedText: "Automatically, in Chromium and WebKit: the main task by keyboard, where focus goes, axe in light and dark, reduced motion, 320 px. Not tested: listening with a real screen reader, touch on real phones, the on-screen keyboard of a real phone.", from: "Built on", source: "Source", log: "Changes" },
-  zh: { install: "安装", needs: "需要 React 19、Tailwind CSS v4，以及 shadcn/ui 的 Base UI 样式（base-*）。", usage: "用法", when: "什么时候用", not: "什么时候别用", props: "参数", texts: "自带的文字", textsHow: "自带英文和中文，默认英文。在应用最外层包一次 `<HoldfastLocale locale=\"zh\">`（来自 `@/lib/holdfast-ui/labels`），所有组件都会跟着变。别的语言，或只想改某一句，用 `labels` 传。", head: ["名字", "类型", "默认", "作用"], keys: "键盘", keyHead: ["按键", "会怎样"], motion: "减少动画时", tested: "测过什么", testedText: "在 Chromium 和 WebKit 里自动测过：只用键盘走完主流程、焦点去向、axe 明暗两套、减少动画、320 像素宽。没测：用真的读屏软件听、真手机上的触摸、真手机的屏幕键盘。", from: "用到的上游组件", source: "源码", log: "更新记录" },
+  en: { install: "Install", needs: REQUIRES, noTerminal: "Without a terminal (in CI, or when an AI runs it) that command stops as soon as a shadcn/ui file it needs is already there and different. Once `holdfast-ui init` has been run, this one leaves your files alone, goes on, and keeps the original for updates:", usage: "Use", when: "When to use it", not: "When to use something else", props: "Props", texts: "Built-in texts", textsHow: "English and Chinese. Wrap the app once and every component follows: `<HoldfastLocale locale=\"zh\">`, from `@/lib/holdfast-ui/labels`. For another language, or to change one text, pass `labels`.", head: ["Name", "Type", "Default", "What it does"], keys: "Keyboard", keyHead: ["Key", "What happens"], motion: "Reduced motion", tested: "What was tested", testedText: "Automatically, in Chromium and WebKit: the main task by keyboard, where focus goes, axe in light and dark, reduced motion, 320 px. Not tested: listening with a real screen reader, touch on real phones, the on-screen keyboard of a real phone.", from: "Built on", source: "Source", log: "Changes" },
+  zh: { install: "安装", needs: "需要 React 19、Tailwind CSS v4，以及 shadcn/ui 的 Base UI 样式（base-*）。", noTerminal: "没有终端时（在 CI 里，或由 AI 来跑），只要它需要的某个 shadcn/ui 文件已经存在、内容又不同，上面的命令就会停住。跑过 `holdfast-ui init` 之后用下面这条：你已有的文件不动，其余照装，还会留一份原版给更新用：", usage: "用法", when: "什么时候用", not: "什么时候别用", props: "参数", texts: "自带的文字", textsHow: "自带英文和中文，默认英文。在应用最外层包一次 `<HoldfastLocale locale=\"zh\">`（来自 `@/lib/holdfast-ui/labels`），所有组件都会跟着变。别的语言，或只想改某一句，用 `labels` 传。", head: ["名字", "类型", "默认", "作用"], keys: "键盘", keyHead: ["按键", "会怎样"], motion: "减少动画时", tested: "测过什么", testedText: "在 Chromium 和 WebKit 里自动测过：只用键盘走完主流程、焦点去向、axe 明暗两套、减少动画、320 像素宽。没测：用真的读屏软件听、真手机上的触摸、真手机的屏幕键盘。", from: "用到的上游组件", source: "源码", log: "更新记录" },
 }
 /** The import paths as `shadcn add` writes them in a project with the usual aliases. */
 const installed = (code) => code.replace(/@\/registry\/base-nova\/(ui|lib|components)\//g, (_, kind) => (kind === "ui" ? "@/components/ui/" : `@/${kind}/`))
@@ -69,6 +74,12 @@ ${t.needs}
 \`\`\`sh
 npx shadcn@latest registry add "@holdfast-ui=${SITE}/r/{style}/{name}.json"
 npx shadcn@latest add @holdfast-ui/${name}
+\`\`\`
+
+${t.noTerminal}
+
+\`\`\`sh
+npx --no-install holdfast-ui add @holdfast-ui/${name}
 \`\`\`
 
 ## ${t.usage}
