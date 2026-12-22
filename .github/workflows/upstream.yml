@@ -67,12 +67,13 @@ jobs:
           branch=upstream
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # Somebody may have worked on it. Their commits are theirs to merge first.
-          if git fetch -q origin "$branch" 2>/dev/null && [ -n "$(git log FETCH_HEAD --not origin/main --format=%ae | grep -v 'github-actions\[bot\]')" ]; then echo "::error::The branch $branch has commits by people. Merge or close its pull request first."; exit 1; fi
+          # Somebody may have worked on the open pull request. Their commits are theirs to merge first.
+          open=$(gh pr list --head "$branch" --state open --json number --jq '.[].number')
+          if [ -n "$open" ] && git fetch -q origin "$branch" && [ -n "$(git log FETCH_HEAD --not origin/main --format=%ae | grep -v 'github-actions\[bot\]')" ]; then echo "::error::The branch $branch has commits by people. Merge or close its pull request first."; exit 1; fi
           git switch -c "$branch" && git commit -qm "Update from shadcn/ui, $(date +%F)"
           git push -f origin "$branch"
           title="Update from shadcn/ui, $(date +%F)"
-          if [ -n "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]; then gh pr edit "$branch" --title "$title" --body-file "$RUNNER_TEMP/in/report.md"; else gh pr create --head "$branch" --title "$title" --body-file "$RUNNER_TEMP/in/report.md"; fi
+          if [ -n "$open" ]; then gh pr edit "$branch" --title "$title" --body-file "$RUNNER_TEMP/in/report.md"; else gh pr create --head "$branch" --title "$title" --body-file "$RUNNER_TEMP/in/report.md"; fi
           # A push made with this token starts no checks by itself.
           gh workflow run ci.yml --ref "$branch"
         env: { GH_TOKEN: "${{ github.token }}" }

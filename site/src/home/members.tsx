@@ -7,7 +7,7 @@ import { useT } from "../lib/i18n"
 import { card } from "../parts/rich"
 
 const PEOPLE = [
-  ["Ada", 0], ["Bashir", 1], ["Carmen", 1], ["Dmitri", 1], ["Elif", 0], ["Farid", 1], ["Grace", 1], ["Hana", 1], ["Ivo", 1], ["Jun", 0], ["Kaya", 1], ["Lucia", 1],
+  ["Ada", "林夏", 0], ["Bashir", "周远", 1], ["Carmen", "沈南", 1], ["Dmitri", "顾青", 1], ["Elif", "陆一鸣", 0], ["Farid", "许知", 1], ["Grace", "方禾", 1], ["Hana", "秦朗", 1], ["Ivo", "苏木", 1], ["Jun", "叶澄", 0], ["Kaya", "何远山", 1], ["Lucia", "程小满", 1],
 ] as const
 const PER_PAGE = 6
 
@@ -28,7 +28,7 @@ export function Members() {
       setTimeout(() => {
         if (fail) return reject(new Error("network"))
         const word = search.trim().toLowerCase()
-        resolve(PEOPLE.filter(([name, role]) => name.toLowerCase().includes(word) && (!filters.role || String(role) === filters.role)))
+        resolve(PEOPLE.filter(([en, zh, role]) => t(en, zh).toLowerCase().includes(word) && (!filters.role || String(role) === filters.role)))
       }, 500)
     }),
     [search, filters.role],
@@ -56,9 +56,9 @@ export function Members() {
       <DataView {...members} filtered={Boolean(search || filters.role)} onClearFilters={() => { setSearch(""); setFilters({}) }}>
         {(list) => (
           <ul className="flex min-h-60 flex-col divide-y">
-            {list.slice((current - 1) * PER_PAGE, current * PER_PAGE).map(([name, role]) => (
-              <li key={name} className="flex h-10 items-center justify-between text-sm">
-                <span className="font-medium">{name}</span>
+            {list.slice((current - 1) * PER_PAGE, current * PER_PAGE).map(([en, zh, role]) => (
+              <li key={en} className="flex h-10 items-center justify-between text-sm">
+                <span className="font-medium">{t(en, zh)}</span>
                 <span className="text-muted-foreground">{roles[role]}</span>
               </li>
             ))}

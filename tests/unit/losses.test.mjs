@@ -112,6 +112,7 @@ describe("remove finds who uses a file", { concurrency: 4 }, () => {
     const ui_ = sub("packages/ui", "@acme/ui"), web = sub("apps/web", "web"); root.save(); await run(ui_, "add", "r-mono"); await run(web, "add", "r-mono"); assert.ok(ui_.has(ui("r-mono")) && web.has(ui("r-mono")))
     root.put("apps/web/src/page.tsx", 'import { Box } from "@/components/ui/r-mono"\nexport { Box }\n'); const free = await run(ui_, "remove", "r-mono", "--dry-run"); assert.equal(free.code, 0, free.out)
     root.put("apps/web/src/other.tsx", 'import { Box } from "@acme/ui/components/ui/r-mono"\nexport { Box }\n'); const r = await run(ui_, "remove", "r-mono"); assert.match(r.out, /Still in use[\s\S]*\.\.\/\.\.\/apps\/web\/src\/other\.tsx/); assert.ok(ui_.has(ui("r-mono")))
+    fs.rmSync(path.join(root.cwd, "apps/web/src/other.tsx")); root.put("apps/web/src/r-mono.tsx", 'import { Box } from "@ui/r-mono"\nexport { Box }\n'); assert.match((await run(ui_, "remove", "r-mono")).out, /Still in use/)
     assert.match((await run(web, "remove", "r-mono")).out, /Still in use[\s\S]*src\/page\.tsx/)
   })
   it("in a folder with a name of its own", async () => {
@@ -144,6 +145,13 @@ describe("uninit", { concurrency: 3 }, () => {
     }
   })
   it("also those between two runs of init", async () => { const p = make(), css = p.read("src/index.css"); await run(p, "init", "--yes", "--touch"); p.put("src/index.css", p.read("src/index.css") + "\n.mine { color: red }\n"); await run(p, "init", "--yes", "--theme"); await run(p, "uninit", "--yes"); assert.equal(p.read("src/index.css"), css + "\n.mine { color: red }\n") })
+  it("and everything that was in it before init, whatever the order", async () => {
+    registry.publish("x-vars", V1, { cssVars: { light: { brand: "#123456" }, dark: { brand: "#abcdef" } } }); const rule = "\n.mine { color: red }\n", add = ["add", "x-vars"], theme = ["init", "--yes", "--theme"], touch = ["init", "--yes", "--touch"], plain = ["init", "--yes"], out = ["uninit", "--yes"]
+    await Promise.all([[add, "rule", theme], [plain, add, "rule", theme], [add, "rule", touch], [add, "rule", touch, theme], [theme, out, add, "rule", theme], [theme, add, "rule", touch]].map(async (steps) => {
+      const p = make(); for (const s of steps) { if (s === "rule") p.put("src/index.css", p.read("src/index.css") + rule); else { const r = await run(p, ...s); assert.equal(r.code, 0, r.out) } } await run(p, ...out)
+      const css = p.read("src/index.css"), which = JSON.stringify(steps); assert.match(css, /--brand: #123456/, which); assert.match(css, /\.mine \{ color: red \}/, which); assert.match(css, /--primary: black/, which); assert.doesNotMatch(css, /holdfast/, which)
+    }))
+  })
   it("an init that cannot install changes nothing", async () => { const p = make(), was = process.env.HOLDFAST_UI_SPEC; process.env.HOLDFAST_UI_SPEC = "file:/nowhere/at/all"; const going = run(p, "init", "--yes"); process.env.HOLDFAST_UI_SPEC = was; const r = await going; assert.equal(r.code, 2, r.out); assert.equal(p.git("status", "--porcelain"), "") })
   it("keeps what you wrote between our markers", async () => {
     const p = make({ files: { "AGENTS.md": "# Agents\n" } }); await run(p, "init", "--yes"); p.put("AGENTS.md", p.read("AGENTS.md").replace("<!-- holdfast-ui:end -->", "- Our own rule.\n<!-- holdfast-ui:end -->")); const r = await run(p, "uninit", "--yes"); assert.match(r.out, /between our markers stay/); assert.equal(p.read("AGENTS.md"), "# Agents\n\n- Our own rule.\n")

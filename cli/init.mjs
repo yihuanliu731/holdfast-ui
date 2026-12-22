@@ -35,6 +35,7 @@ const inBlock = (text) => BLOCK.exec(text.replace(/\r\n/g, "\n"))?.[0].slice(STA
 const read = (p) => fs.readFileSync(p, "utf8")
 const walk = (dir, base = dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name), base) : [path.relative(base, path.join(dir, e.name)).split(path.sep).join("/")]))
 const skillFiles = () => walk(path.join(PACKAGE, "skills/holdfast-ui")).map((f) => ({ path: `${SKILL}/${f}`, text: read(path.join(PACKAGE, "skills/holdfast-ui", f)) }))
+const SHEET = `${HOME}/backup/init/stylesheet.css`
 const ownBase = (p) => `${HOME}/base/own/${p.replace(/^\./, "dot-")}.base`
 
 const CI = (manager, folder) => `name: Design standard
@@ -161,6 +162,8 @@ export async function init(project, { io, version, dryRun, yes, theme, accent, c
     own.dependency = { spec, had: Object.keys(before), after: Object.fromEntries(["package.json", ...LOCKFILES].filter((f) => project.has(f)).map((f) => [f, sha(project.read(f))])) }
   }
   own.files ??= {}
+  // The stylesheet right before our first change to it. The copies in backup/ can be much older.
+  if (config?.tailwind.css && !own.theme && !own.touch) project.commit([{ path: SHEET, text: project.read(config.tailwind.css) }])
   // Noted after every step, so that uninit can clean up whatever happens in between.
   // The mark on the stylesheet says "exactly as init left it", so it ends with the first change by anybody else.
   const css = config?.tailwind.css, ours = !css || (!own.theme && !own.touch) || own.css === sha(project.read(css))
@@ -298,7 +301,12 @@ export async function uninit(project, { io, dryRun, yes }) {
   }
   // Exactly as it was, when nobody touched the stylesheet since.
   const sheets = [own.theme?.css, own.touch?.css]
-  for (const e of edits) { if (theirs.includes(e.path)) continue; const first = firstBackup(project, project.through(e.path)); if (first && (sheets.includes(e.path) ? own.css === sha(project.read(e.path)) : first.trimEnd() === e.text.trimEnd())) e.text = first }
+  for (const e of edits) {
+    if (theirs.includes(e.path)) continue
+    if (sheets.includes(e.path)) { if (own.css === sha(project.read(e.path)) && project.has(SHEET)) e.text = project.read(SHEET); continue }
+    const first = firstBackup(project, project.through(e.path))
+    if (first && first.trimEnd() === e.text.trimEnd()) e.text = first
+  }
 
   io.out("This will take out:\n")
   for (const p of remove) io.out(`  - ${p}`)
@@ -331,6 +339,7 @@ export async function uninit(project, { io, dryRun, yes }) {
   for (const p of own.tracked ?? []) { const f = project.lock.files[p]; delete project.lock.files[p]; fs.rmSync(project.at(project.basePath(p)), { force: true }); if (f && !Object.values(project.lock.files).some((x) => x.item === f.item)) delete project.lock.items[f.item] }
   project.lock.own = {}
   fs.rmSync(project.at(`${HOME}/base/own`), { recursive: true, force: true })
+  fs.rmSync(project.at(`${HOME}/backup/init`), { recursive: true, force: true })
   if (Object.keys(project.lock.files).length) project.saveLock()
   else {
     fs.rmSync(project.at(LOCK), { force: true })

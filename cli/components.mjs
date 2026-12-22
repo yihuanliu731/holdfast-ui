@@ -191,8 +191,9 @@ function importsIn(project) {
     if (isForeign(parts.slice(0, spec.startsWith("@") ? 2 : 1).join("/"), here)) return false
     // An alias, "@/shared/kit/button" or "@ui/button". It means whatever fits most of it, in its own package first.
     for (let k = 0; k < parts.length; k++) {
-      const tail = `/${parts.slice(k).join("/")}`, fits = known.filter((x) => x.end.endsWith(tail)), near = fits.filter((x) => homeOf(path.dirname(x.file)) === here)
-      if (fits.length) return (near.length ? near : fits).some((x) => x.file === target)
+      const tail = `/${parts.slice(k).join("/")}`, fits = known.filter((x) => x.file !== importer && x.end.endsWith(tail)), near = fits.filter((x) => homeOf(path.dirname(x.file)) === here)
+      // The bare file name alone does not say which of several is meant.
+      if (fits.length) return (near.length && k < parts.length - 1 ? near : fits).some((x) => x.file === target)
     }
     return true
   }
