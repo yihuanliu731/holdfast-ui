@@ -2,6 +2,26 @@
 
 Version 0.1.0. Import from `@/components/holdfast-ui/<name>`. Use only the props listed here.
 
+## approval-card
+
+A card for an agent that stops to ask: the exact command, the reason and the risks, then approve once, always allow a stated scope, or deny with a reason. A stray press does not approve anything.
+
+Use it for: An agent or automation waits for a person before it runs a command, writes a file or calls a service. Several requests can pile up: use `ApprovalList`, which moves focus on to the next one.
+Use something else for: A person asked for the action themselves. Use `confirm`. Approving a whole list of planned steps. Use `plan-review`.
+
+```tsx
+import { ApprovalList } from "@/components/holdfast-ui/approval-card"
+
+<ApprovalList
+  requests={requests}
+  onDecide={(id, decision, note) => agent.answer(id, decision, note)}
+/>
+```
+
+ApprovalCard: `request` { id, title, command, reason?, risks?, scope? }; `onDecide` (decision: "once" | "always" | "deny", note: string) => unknown; `labels` Partial<labels>; `className` string
+
+ApprovalList: `requests` ApprovalRequest[]; `onDecide` (id, decision, note) => unknown; `labels` Partial<labels>; `className` string
+
 ## async-button
 
 A button that runs your async work and tells the whole story itself: working, done, or failed with a retry. It never changes width and never runs twice.
@@ -16,6 +36,63 @@ import { AsyncButton } from "@/components/holdfast-ui/async-button"
 ```
 
 AsyncButton: `action` () => unknown; `status` "idle" | "pending" | "success" | "error"; `onStatusChange` (status) => void; `onError` (error) => void; `successDuration` number = 1600; `labels` { pending, success, error }; `size` "default" | "sm" | "lg" | "touch" = "default"; `disabled` boolean = false
+
+## data-view
+
+A region that shows fetched data through loading, refreshing, failing and being empty, and never clears what you were reading because a later request failed.
+
+Use it for: Lists, tables and panels that wait on a server. Screens that refresh or poll while someone is reading them.
+Use something else for: One click that saves or sends. Use `async-button`. Data that is already on the page. Render it directly.
+
+```tsx
+import { DataView, useAsyncData } from "@/components/holdfast-ui/data-view"
+
+const members = useAsyncData((signal) => api.members(query, { signal }), [query])
+
+<DataView {...members} filtered={query !== ""} onClearFilters={() => setQuery("")}>
+  {(list) => <MemberList list={list} />}
+</DataView>
+
+// Polling shows no sign of itself:
+useEffect(() => {
+  const timer = setInterval(() => void members.reload({ background: true }), 30_000)
+  return () => clearInterval(timer)
+}, [members.reload])
+
+// With TanStack Query:
+// it has no "failures in a row", so count them where the request is made.
+const failures = useRef(0)
+const q = useQuery({
+  queryKey: ["members", query],
+  queryFn: async ({ signal }) => {
+    try {
+      const list = await api.members(query, { signal })
+      failures.current = 0
+      return list
+    } catch (error) {
+      failures.current += 1
+      throw error
+    }
+  },
+  placeholderData: keepPreviousData,
+  retry: false,
+})
+
+<DataView
+  status={q.isPending ? "loading" : q.isError ? "error" : "ready"}
+  data={q.data}
+  // If you also set refetchInterval, leave those fetches out of this flag.
+  refreshing={q.isFetching}
+  error={q.error}
+  attempt={failures.current}
+  failedAt={q.errorUpdatedAt}
+  onRetry={() => void q.refetch()}
+>
+  {(list) => <MemberList list={list} />}
+</DataView>
+```
+
+DataView: `status` "loading" | "ready" | "error"; `data` T | undefined; `children` (data: T) => ReactNode; `isEmpty` boolean | (data: T) => boolean; `filtered` boolean = false; `onClearFilters` () => void; `refreshing` boolean = false; `error` unknown; `attempt` number = 0; `failedAt` number; `onRetry` () => void; `skeleton` ReactNode; `empty` ReactNode; `labels` Partial<typeof dataViewLabels.en>; `className` string
 
 ## filter-bar
 
@@ -60,6 +137,56 @@ import { FormRow, FormSummary } from "@/components/holdfast-ui/form-row"
 FormRow: `label` ReactNode; `children` (control) => ReactNode; `hint` ReactNode; `error` ReactNode; `required` boolean = false; `id` string; `labelPosition` "top" | "left" = "top"; `labels` { required, summary }
 
 FormSummary: `errors` { id, label, message }[]; `attempt` number; `labels` { required, summary }
+
+## pager
+
+Page numbers or “load more”, with busy, failure and retry built in, and keyboard focus that stays put after the page turns.
+
+Use it for: Page numbers when people jump around or come back to a spot. “Load more” for feeds that are read from the top.
+Use something else for: A list short enough to show at once. `auto` on a page with a footer people need to reach. Leave it off.
+
+```tsx
+import { Pager } from "@/components/holdfast-ui/pager"
+
+<Pager page={page} total={total} pageSize={20} onPageChange={setPage} busy={isFetching} />
+
+<Pager hasMore={hasMore} loaded={items.length} onLoadMore={loadMore} busy={isFetching} error={error} auto />
+
+// Two pagers on one page need different names:
+<Pager labels={{ region: "Pages of comments" }} page={page} pageCount={8} onPageChange={setPage} />
+```
+
+Pager: `page` number; `pageCount` number; `total` number; `pageSize` number; `onPageChange` (page: number) => void; `pageSizeOptions` number[]; `onPageSizeChange` (pageSize: number) => void; `hasMore` boolean; `onLoadMore` () => void; `loaded` number; `auto` boolean = false; `busy` boolean = false; `error` unknown; `onRetry` () => void; `labels` Partial<typeof pagerLabels.en>; `className` string
+
+## plan-review
+
+A plan you approve or skip step by step before it runs. The run button says why it is unavailable, and while it runs the total stays at the number you approved.
+
+Use it for: An agent proposes several steps and a person should choose which of them run.
+Use something else for: One action. Use `approval-card`. Nothing to decide, only to watch. Use `run-timeline`.
+
+```tsx
+import { PlanReview } from "@/components/holdfast-ui/plan-review"
+
+<PlanReview steps={plan.steps} running={plan.running} onRun={(ids) => agent.run(ids)} />
+```
+
+PlanReview: `steps` { id, title, detail?, status? }[]; `decisions` Record<string, "approved" | "skipped">; `defaultDecisions` PlanDecisions = {}; `onDecisionsChange` (decisions) => void; `running` boolean = false; `onRun` (approvedIds: string[]) => unknown; `title` string = "Plan"; `labels` Partial<labels>; `className` string
+
+## run-timeline
+
+The steps of a long run in a box of fixed height that follows the current one, and stops following as soon as you scroll back.
+
+Use it for: An agent, a deploy or an import that goes through named steps while someone watches.
+Use something else for: One wait with no steps. Use `async-button`. Steps that still need a person’s yes. Use `plan-review` first.
+
+```tsx
+import { RunTimeline } from "@/components/holdfast-ui/run-timeline"
+
+<RunTimeline steps={run.steps} paused={run.paused} onPause={run.pause} onResume={run.resume} />
+```
+
+RunTimeline: `steps` { id, title, detail?, status }[]; `onPause` () => void; `onResume` () => void; `paused` boolean = false; `maxHeight` number | string = 320; `title` string = "Run"; `labels` Partial<labels>; `className` string
 
 ## search-select
 
