@@ -86,7 +86,8 @@ function planTheme(project, config, accent) {
   // Their own values come after an import and would win, so they are set aside.
   root.walkRules((rule) => {
     if (![":root", ".dark"].includes(rule.selector.trim())) return
-    rule.walkDecls((d) => { if (names.has(d.prop)) { removed.push({ selector: rule.selector.trim(), prop: d.prop, value: d.value }); d.remove() } })
+    const order = [...rule.nodes]
+    rule.walkDecls((d) => { if (names.has(d.prop)) { removed.push({ selector: rule.selector.trim(), prop: d.prop, value: d.value, at: order.indexOf(d) }); d.remove() } })
   })
   const line = '@import "./holdfast-ui.css";'
   if (!root.toString().includes(line)) { const last = root.nodes.findLast((n) => n.type === "atrule" && n.name === "import"), at = postcss.parse(line).first; if (last) last.after(at.clone({ raws: { before: "\n" } })); else root.prepend(at) }
@@ -238,7 +239,7 @@ export async function uninit(project, { io, dryRun, yes }) {
       let rule = root.nodes.find((n) => n.type === "rule" && n.selector.trim() === selector)
       if (!rule) { rule = postcss.rule({ selector }); root.append(rule) }
       const mine = new Set(rule.nodes?.filter((n) => n.type === "decl").map((d) => d.prop))
-      for (const r of part.removed.filter((r) => r.selector === selector && !mine.has(r.prop))) rule.append({ prop: r.prop, value: r.value })
+      for (const r of part.removed.filter((r) => r.selector === selector && !mine.has(r.prop))) { const next = rule.nodes?.[r.at], d = postcss.decl({ prop: r.prop, value: r.value }); next ? rule.insertBefore(next, d) : rule.append(d) }
     }
     const next = root.toString()
     if (at) at.text = next; else edits.push({ path: part.css, text: next })

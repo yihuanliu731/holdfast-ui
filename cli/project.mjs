@@ -44,7 +44,10 @@ export class Project {
 
   /** Writes all of `changes` or none of them, and keeps the old versions in backup/. */
   commit(changes) {
-    const stamp = new Date().toISOString().replace(/[:.]/g, "-"), done = []
+    const now = new Date().toISOString().replace(/[:.]/g, "-"), done = []
+    // Two writes in one millisecond must not share a folder, or the older copy is lost.
+    let stamp = now
+    for (let n = 1; this.has(`${HOME}/backup/${stamp}`); n++) stamp = `${now}-${String(n).padStart(3, "0")}`
     const staged = changes.filter((c) => !this.has(c.path) || this.read(c.path) !== c.text)
     try {
       for (const c of staged) { fs.mkdirSync(path.dirname(this.at(c.path)), { recursive: true }); fs.writeFileSync(this.at(c.path) + ".holdfast-tmp", c.text) }

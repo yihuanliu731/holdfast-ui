@@ -33,6 +33,10 @@ describe("init and uninit", { concurrency: 3 }, () => {
     if (files[".claude/CLAUDE.md"]) assert.match(p.read(".claude/CLAUDE.md"), /^@\.\.\/AGENTS\.md$/m)
     const u = await run(p, "uninit", "--yes"); assert.equal(u.code, 0, u.out); assert.equal(clean(p), "", u.out + p.git("diff"))
   })
+  it("puts the stylesheet back also for a colleague, who does not have the backups", async () => {
+    const p = make(); await run(p, "init", "--yes", "--theme"); fs.rmSync(path.join(p.cwd, ".holdfast-ui/backup"), { recursive: true }); await run(p, "uninit", "--yes")
+    assert.equal(p.git("diff", "--", "src/index.css"), "")
+  })
   it("shows the list and changes nothing without a yes", async () => { const p = make(), r = await run(p, "init"); assert.equal(r.code, 1); assert.match(r.out, /This will change/); assert.equal(clean(p), ""); assert.equal((await run(p, "init", "--dry-run")).code, 0); assert.equal(clean(p), "") })
   it("does not change colours or CI unless asked", async () => { const p = make(), css = p.read("src/index.css"); await run(p, "init", "--yes"); assert.equal(p.read("src/index.css"), css); assert.ok(!p.has(".github")) })
   it("makes the theme win over values that were there, and puts them back", async () => {
