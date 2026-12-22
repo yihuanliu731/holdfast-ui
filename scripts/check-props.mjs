@@ -26,7 +26,7 @@ for (const name of names) {
     const real = new Set(parts.flatMap((t) => checker.getPropertiesOfType(t).filter((p) => inOurFile(p) && !(p.valueDeclaration?.type?.kind === ts.SyntaxKind.NeverKeyword)).map((p) => p.name)))
     const told = new Set(table.items.map((p) => p.name))
     for (const p of real) if (!told.has(p) && p !== "children") complain(`${name}: ${table.of}.${p} is missing from meta.ts`)
-    for (const p of told) if (!real.has(p) && p !== "children") complain(`${name}: meta.ts lists ${table.of}.${p}, which does not exist`)
+    for (const p of told) if (!real.has(p) && p !== "children" && !p.startsWith("...")) complain(`${name}: meta.ts lists ${table.of}.${p}, which does not exist`)
   }
   const code = fs.readFileSync(file, "utf8")
   const used = (re) => [...new Set([...code.matchAll(re)].map((m) => m[1]))].sort().join()

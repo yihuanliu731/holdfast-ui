@@ -17,7 +17,7 @@ export const pageSettingsLabels = {
     save: "Save",
     pending: "Saving…",
     success: "Saved",
-    error: "Not saved, try again",
+    error: "Try again",
     discard: "Undo changes",
     unsaved: "Unsaved changes",
     failed: "These settings were not saved.",
@@ -26,11 +26,11 @@ export const pageSettingsLabels = {
   zh: {
     save: "保存",
     pending: "正在保存…",
-    success: "保存好了",
-    error: "没保存上，再试一次",
+    success: "已保存",
+    error: "重试",
     discard: "撤销改动",
     unsaved: "有改动还没保存",
-    failed: "这一组设置没保存上。",
+    failed: "这一组设置保存失败，请重试。",
     danger: "危险操作",
   },
 }
@@ -165,7 +165,7 @@ export function SettingsGroup({ title, description, dirty, onSave, onReset, chil
               // Outline until there is something to save, so that a page of groups has one loud button at most per change.
               variant={resting ? "outline" : "default"}
               status={resting ? "idle" : status}
-              labels={{ pending: t.pending, success: t.success, error: t.error }}
+              labels={{ pending: t.pending, success: t.success, error: t.error, failed: "" }}
               aria-disabled={resting || status === "pending" || undefined}
               className={cn("max-w-full", resting && "aria-disabled:cursor-default aria-disabled:opacity-60")}
             >

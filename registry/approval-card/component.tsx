@@ -31,21 +31,21 @@ export const approvalCardLabels = {
     nothing: "Nothing is waiting for you.",
   },
   zh: {
-    waiting: "等你批准",
+    waiting: "待批准",
     command: "命令",
     risks: "风险",
     once: "批准这一次",
     always: (scope: string) => `总是允许 ${scope}`,
     deny: "拒绝",
-    addReason: "写个理由",
-    reason: "为什么不行？（可以不写）",
+    addReason: "填写理由",
+    reason: "拒绝的理由（选填）",
     sending: "正在提交…",
-    failed: "没提交成功，再点一次。",
-    approved: "批准了这一次",
+    failed: "提交失败，请重试。",
+    approved: "已批准这一次",
     approvedAlways: (scope: string) => `已设为总是允许 ${scope}`,
-    denied: "拒绝了",
-    arrived: (title: string) => `有一件事等你批准：${title}`,
-    nothing: "没有等你的事。",
+    denied: "已拒绝",
+    arrived: (title: string) => `等待批准：${title}`,
+    nothing: "没有待处理的请求。",
   },
 }
 
@@ -89,7 +89,7 @@ interface ListHandle {
 const ListContext = React.createContext<ListHandle | null>(null)
 
 /**
- * A press aimed at something else must not land on a button that has only just
+ * A pointer press aimed at something else must not land on a button that has only just
  * arrived under the pointer. `check` also looks at the position at the moment of
  * the press, because a layout shift can happen between two frames.
  */
@@ -150,8 +150,10 @@ function RequestCard({ request, onDecide, labels, className }: ApprovalCardProps
     if (answer && focusRecord.current) record.current?.focus()
   }, [answer])
 
-  const decide = async (decision: ApprovalDecision) => {
-    if (busy.current || !check()) return
+  // A key press is always meant for the button that has the focus, also when
+  // moving the focus there has just scrolled the page.
+  const decide = async (decision: ApprovalDecision, byKey = false) => {
+    if (busy.current || !(byKey || check())) return
     busy.current = true
     setPending(decision)
     setFailed(false)
@@ -204,7 +206,7 @@ function RequestCard({ request, onDecide, labels, className }: ApprovalCardProps
       data-decision={decision}
       aria-disabled={inert || undefined}
       aria-busy={pending === decision || undefined}
-      onClick={() => void decide(decision)}
+      onClick={(event) => void decide(decision, event.detail === 0)}
       // `transition-colors`: a half-faded button must not be readable as ready.
       className={cn(touch, "h-auto min-h-8 max-w-full shrink py-1 text-left whitespace-normal transition-colors aria-disabled:opacity-60", pending === decision && "aria-disabled:cursor-progress")}
     >
@@ -289,7 +291,7 @@ function RequestCard({ request, onDecide, labels, className }: ApprovalCardProps
             onChange={(event) => setNote(event.target.value)}
             onKeyDown={(event) => {
               if (event.nativeEvent.isComposing) return
-              if (event.key === "Enter" && !event.repeat) void decide("deny")
+              if (event.key === "Enter" && !event.repeat) void decide("deny", true)
               if (event.key === "Escape") {
                 setNoteOpen(false)
                 toggle.current?.focus()

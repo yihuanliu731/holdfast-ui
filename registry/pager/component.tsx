@@ -36,10 +36,10 @@ export const pagerLabels = {
     loadMore: "加载更多",
     loading: "正在加载…",
     shown: (loaded: number, total?: number) => (total === undefined ? `已显示 ${loaded} 条` : `已显示 ${loaded} 条，共 ${total} 条`),
-    end: (loaded: number) => (loaded === 0 ? "没有可显示的内容" : `一共 ${loaded} 条，到底了`),
-    pageFailed: "这一页没加载出来。",
-    moreFailed: "后面的内容没加载出来。",
-    retry: "再试一次",
+    end: (loaded: number) => (loaded === 0 ? "没有可显示的内容" : `共 ${loaded} 条，已全部显示`),
+    pageFailed: "这一页加载失败。",
+    moreFailed: "后面的内容加载失败。",
+    retry: "重试",
   },
 }
 

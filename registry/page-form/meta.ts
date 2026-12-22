@@ -38,7 +38,7 @@ export const meta: Meta = {
       { name: "children", type: "(error: (id) => string | undefined) => ReactNode", description: { en: "Your form rows.", zh: "你的表单行。" } },
       { name: "validate", type: "() => FormSummaryError[]", description: { en: "What is wrong right now.", zh: "现在哪些地方不对。" } },
       { name: "onSubmit", type: "() => unknown", description: { en: "Save. Return errors to reject fields, throw on failure.", zh: "保存。返回错误表示字段被拒，抛错表示没保存上。" } },
-      { name: "dirty", type: "boolean", description: { en: "There are unsaved changes.", zh: "有没保存的改动。" } },
+      { name: "dirty", type: "boolean", description: { en: "There are unsaved changes. Links, reloading and closing the tab then ask first. The browser’s back button does not, guard that in your router.", zh: "有没保存的改动。这时点链接、刷新、关页面都会先问；浏览器的后退键不会，要在你的路由里拦。" } },
       { name: "onCancel", type: "() => void", description: { en: "Shows Cancel.", zh: "传了就有取消按钮。" } },
       { name: "labels", type: "{ submit, pending, success, error, cancel, unsaved, failed }", description: { en: "Replace any of the built-in texts.", zh: "换掉自带的文字。" } },
       { name: "className", type: "string", description: { en: "Added to the outer element.", zh: "加在最外层。" } },

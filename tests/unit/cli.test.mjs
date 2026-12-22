@@ -88,6 +88,12 @@ describe("update", { concurrency: true }, () => {
     p.put(f, p.read(f).replace("rounded-md", "rounded-xl")); p.save(); registry.publish("u-cn", V2)
     const r = await run(p, "update"); assert.equal(r.code, 0, r.out); assert.match(p.read(f), /from "@\/lib\/utils"/)
   })
+  it("keeps the project's own cn, and no stray use client, when nothing else was changed", async () => {
+    const own = (s) => s.replace('"cn"', '"@/lib/utils"')
+    registry.publish("u-own", V1); const p = make(); await run(p, "add", "u-own"); const f = "src/components/ui/u-own.tsx"
+    p.put(f, own(p.read(f))); p.save(); registry.publish("u-own", `"use client"\n\n${V2}`)
+    const r = await run(p, "update"); assert.equal(r.code, 0, r.out); assert.match(p.read(f), /from "@\/lib\/utils"[\s\S]*gap-1\.5/); assert.doesNotMatch(p.read(f), /use client/)
+  })
   it("leaves a deleted component deleted", async () => {
     const { p, f } = await start("u-gone"); fs.rmSync(path.join(p.cwd, f)); p.save(); registry.publish("u-gone", V2)
     assert.equal((await run(p, "update")).code, 0); assert.ok(!p.has(f))
@@ -175,6 +181,7 @@ describe("says what is wrong", { concurrency: true }, () => {
   it("our components with Tailwind v3", async () => assert.match((await run(make({ pkg: { devDependencies: { tailwindcss: "^3.4.0" }, dependencies: {} } }), "add", "@holdfast-ui/confirm")).out, /needs Tailwind CSS v4/))
   it("a lost original", async () => { registry.publish("w-lost", V1); const p = make(); await run(p, "add", "w-lost"); fs.rmSync(path.join(p.cwd, ".holdfast-ui/base/src/components/ui/w-lost.tsx.base")); assert.match((await run(p, "update")).out, /is missing\. Restore it from git/) })
   it("a file nobody can format", async () => { registry.publish("w-odd", V1); const p = make(); await run(p, "add", "w-odd"); p.put("src/components/ui/w-odd.tsx", p.read("src/components/ui/w-odd.tsx").replace(/\n\s*/g, " ")); p.save(); registry.publish("w-odd", V2); const r = await run(p, "update"); assert.ok(r.code <= 1); assert.doesNotMatch(r.out, /at .*\.mjs/) })
+  it("help after a command", async () => { const r = await run(make(), "init", "--help"); assert.equal(r.code, 0); assert.match(r.out, /--theme/) })
   it("an unknown command and an unknown option", async () => { assert.match((await run(make(), "ad")).out, /There is no "ad"/); assert.equal((await run(make(), "update", "--nonsense")).code, 2) })
 })
 void FILE

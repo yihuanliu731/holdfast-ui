@@ -12,7 +12,7 @@ import { useVisualViewport } from "@/registry/base-nova/lib/holdfast-ui/use-visu
 
 export const confirmLabels = {
   en: { confirm: "Confirm", cancel: "Cancel", pending: "Working…", retry: "Try again", failed: "That did not work. " },
-  zh: { confirm: "确定", cancel: "取消", pending: "正在处理…", retry: "重试", failed: "没办成。" },
+  zh: { confirm: "确定", cancel: "取消", pending: "正在处理…", retry: "重试", failed: "操作失败，请重试。" },
 }
 
 interface ConfirmContent {

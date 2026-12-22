@@ -135,6 +135,12 @@ function mergeImports(b, m, t) {
 const DIRECTIVE = /^\s*(["'])use client\1;?[ \t]*\r?\n(\r?\n)?/
 const splitHead = (s) => ({ head: s.match(DIRECTIVE)?.[0] ?? "", body: s.replace(DIRECTIVE, "") })
 
+/** Their file, with or without "use client" the way yours has it. */
+export function takeTheirs(original, yours, theirs) {
+  const [B, M, T] = [original, yours, theirs].map(splitHead)
+  return (B.head && !M.head ? "" : M.head || (B.head ? "" : T.head)) + withCn(T.body, cnSource(M.body))
+}
+
 /** Where `cn` comes from: newer parts use the package, older projects their own file. */
 const cnSource = (text) => /import\s*\{[^}]*\bcn\b[^}]*\}\s*from\s*["']([^"']+)["']/.exec(text)?.[1]
 const withCn = (text, source) => (source ? text.replace(/(import\s*\{\s*cn\s*\}\s*from\s*["'])[^"']+(["'])/, `$1${source}$2`) : text)
@@ -206,7 +212,7 @@ export function merge(original, yours, theirs, { name = "file.tsx", rivals = mak
   const B = splitHead(withCn(unix(original), cn)), T = splitHead(withCn(unix(theirs), cn))
   const mark = [B.body, M.body, T.body].map((x) => fingerprint(x, name))
   if (mark[2] === mark[0] || mark[1] === mark[2]) return { text: yours, how: mark[1] === mark[2] ? "same" : "yours", conflicts: [], notes: [] }
-  if (mark[1] === mark[0]) return done({ text: (B.head && !M.head ? "" : M.head || (B.head ? "" : T.head)) + T.body, how: "theirs", conflicts: [] })
+  if (mark[1] === mark[0]) return done({ text: takeTheirs(unix(original), unix(yours), unix(theirs)), how: "theirs", conflicts: [] })
 
   const sources = [B.body, M.body, T.body].map((x) => parse(x, name)), heads = sources.map(readImports), asSets = heads.every(Boolean)
   const imports = asSets ? mergeImports(heads[0].mods, heads[1].mods, heads[2].mods) : null

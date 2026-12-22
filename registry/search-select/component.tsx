@@ -14,7 +14,7 @@ import { useLatestRequest } from "@/registry/base-nova/lib/holdfast-ui/use-lates
 
 export const searchSelectLabels = {
   en: { placeholder: "Search…", clear: "Clear selection", open: "Show options", options: "Options", searching: "Searching…", empty: "No matches", error: "Search failed.", retry: "Try again" },
-  zh: { placeholder: "输入关键词查找", clear: "清除所选", open: "展开选项", options: "可选项", searching: "正在查找…", empty: "没有找到", error: "没查成。", retry: "再试一次" },
+  zh: { placeholder: "输入关键词查找", clear: "清除所选", open: "展开选项", options: "可选项", searching: "正在查找…", empty: "没有找到", error: "查找失败。", retry: "重试" },
 }
 
 const DEBOUNCE = 250

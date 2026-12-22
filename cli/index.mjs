@@ -42,6 +42,7 @@ const io = { out: (s) => process.stdout.write(s + "\n"), err: (s) => process.std
 async function main(argv) {
   const [command, ...rest] = argv
   if (!command || command === "--help" || command === "help") return io.out(HELP), 0
+  if (rest.includes("--help") || rest.includes("-h")) return io.out(HELP), 0
   if (command === "--version") return io.out(VERSION), 0
   // These two read their own options.
   const cwdAt = rest.indexOf("--cwd"), cwd = path.resolve(cwdAt >= 0 ? rest[cwdAt + 1] : process.cwd())

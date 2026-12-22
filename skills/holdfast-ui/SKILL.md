@@ -19,7 +19,7 @@ Commands run from the copy installed in the project: `npx --no-install holdfast-
    | Project | What you may use |
    |---|---|
    | Tailwind v4 and a `base-*` style | everything here |
-   | Another shadcn/ui style (Radix) | the standard, and the parts already in its `components/ui`. Our components do not install there |
+   | Another shadcn/ui style (Radix) | the standard, and the parts already in its `components/ui`. Our components do not install there: build what is missing once, from those parts, and reuse it |
    | Tailwind v3 | the same, and no theme |
    | Something else | the rules on words, states and layout |
 

@@ -4,7 +4,7 @@
 import { createRequire } from "node:module"
 import { pathToFileURL } from "node:url"
 import * as bundled from "prettier"
-import { fingerprint, merge } from "./merge.mjs"
+import { fingerprint, merge, takeTheirs } from "./merge.mjs"
 import { spread } from "./syntax.mjs"
 
 const PLAIN = { semi: false, singleQuote: false, tabWidth: 2, trailingComma: "es5", printWidth: 80 } // How shadcn/ui publishes.
@@ -75,7 +75,7 @@ export async function styleOf(file, text) {
 export async function mergeInStyle(original, yours, theirs, style, options) {
   const settings = { ...options, semi: style.semi, quote: style.quote }, unix = yours.replace(/\r\n/g, "\n"), ends = (text) => (yours.includes("\r\n") ? text.replace(/\r?\n/g, "\r\n") : text)
   const [b, t] = [await style.format(original), await style.format(theirs)]
-  if (fingerprint(unix, options.name) === fingerprint(original, options.name)) return { how: "theirs", text: ends(t), conflicts: [], notes: [] }
+  if (fingerprint(unix, options.name) === fingerprint(original, options.name)) return { how: "theirs", text: ends(takeTheirs(b, unix, t)), conflicts: [], notes: [] }
   const plain = merge(b, yours, t, settings)
   if (plain.how !== "merged") return plain
   const tidy = await style.format(unix).catch(() => null), wasTidy = tidy === unix

@@ -18,7 +18,7 @@ export const pageFormLabels = {
     submit: "Save",
     pending: "Saving…",
     success: "Saved",
-    error: "Not saved, try again",
+    error: "Try again",
     cancel: "Cancel",
     unsaved: "Unsaved changes",
     failed: "Nothing was saved, and what you typed is still here.",
@@ -26,11 +26,11 @@ export const pageFormLabels = {
   zh: {
     submit: "保存",
     pending: "正在保存…",
-    success: "保存好了",
-    error: "没保存上，再试一次",
+    success: "已保存",
+    error: "重试",
     cancel: "取消",
     unsaved: "有改动还没保存",
-    failed: "这次什么都没存上，填的内容还在。",
+    failed: "保存失败。填写的内容还在，可以重试。",
   },
 }
 
@@ -117,7 +117,7 @@ export function PageForm({ title, description, children, validate, onSubmit, dir
                   {t.cancel}
                 </Button>
               )}
-              <AsyncButton type="submit" status={status} labels={{ pending: t.pending, success: t.success, error: t.error }} className="max-w-full">
+              <AsyncButton type="submit" status={status} labels={{ pending: t.pending, success: t.success, error: t.error, failed: "" }} className="max-w-full">
                 {t.submit}
               </AsyncButton>
             </div>

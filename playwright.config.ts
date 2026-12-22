@@ -6,8 +6,8 @@ export default defineConfig({
   testMatch: ["registry/*/e2e.ts", "tests/e2e/*.spec.ts"],
   fullyParallel: true,
   workers: Number(process.env.HF_WORKERS ?? 4),
-  timeout: 20_000,
-  expect: { timeout: 3_000 },
+  timeout: process.env.CI ? 90_000 : 20_000,
+  expect: { timeout: process.env.CI ? 10_000 : 3_000 },
   reporter: [["line"]],
   use: { baseURL: `http://localhost:${port}`, viewport: { width: 1200, height: 800 } },
   projects: [

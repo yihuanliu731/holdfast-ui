@@ -30,18 +30,17 @@ test("clicking Approve five times in a row approves one request only", async ({ 
   await expect(page.getByTestId("log")).toHaveText("migrate:once")
 })
 
-test("a key that is held down decides nothing", async ({ page }) => {
+test("a key that is held down decides once", async ({ page }) => {
   await open(page, { c: "approval-card", demo: "counted" })
   const approve = card(page, "Run the database migration").getByRole("button", { name: "Approve once" })
-  // Pressed while the button is still inert, then held: each further `down` is an auto-repeat.
+  // Each further `down` is an auto-repeat. The next card is waiting, and must stay untouched.
   await approve.focus()
   await page.keyboard.down("Enter")
-  await ready(approve)
   await page.keyboard.down("Enter")
   await page.keyboard.down("Enter")
   await page.keyboard.up("Enter")
   await page.waitForTimeout(150)
-  await expect(page.getByTestId("log")).toHaveText("")
+  await expect(page.getByTestId("log")).toHaveText("migrate:once")
 })
 
 test("the buttons ignore presses just after the card appears, and just after it moves", async ({ page }) => {
@@ -56,6 +55,15 @@ test("the buttons ignore presses just after the card appears, and just after it 
   await page.waitForTimeout(150)
   await expect(page.getByTestId("log")).toHaveText("")
   await (await ready(approve)).click()
+  await expect(page.getByTestId("log")).toHaveText("migrate:once")
+})
+
+test("the keyboard does not have to wait, also when focusing the button scrolled the page", async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 240 })
+  await open(page, { c: "approval-card", demo: "shifting" })
+  const approve = card(page, "Run the database migration").getByRole("button", { name: "Approve once" })
+  await approve.focus()
+  await page.keyboard.press("Enter")
   await expect(page.getByTestId("log")).toHaveText("migrate:once")
 })
 

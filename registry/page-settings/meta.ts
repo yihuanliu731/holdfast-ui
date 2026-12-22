@@ -41,7 +41,7 @@ export const meta: Meta = {
       items: [
         { name: "title", type: "ReactNode", description: { en: "Group title.", zh: "组名。" } },
         { name: "description", type: "ReactNode", description: { en: "One line under it.", zh: "组名下面一句话。" } },
-        { name: "dirty", type: "boolean", description: { en: "There are unsaved changes in this group.", zh: "这一组有没保存的改动。" } },
+        { name: "dirty", type: "boolean", description: { en: "There are unsaved changes in this group. The browser’s back button does not ask before leaving, guard that in your router.", zh: "这一组有没保存的改动。浏览器的后退键不会先问，要在你的路由里拦。" } },
         { name: "onSave", type: "() => unknown", description: { en: "Saves this group. Throw on failure.", zh: "保存这一组，失败就抛错。" } },
         { name: "onReset", type: "() => void", description: { en: "Shows “Undo changes”.", zh: "传了就有「撤销改动」。" } },
         { name: "children", type: "ReactNode", description: { en: "The settings.", zh: "设置项。" } },

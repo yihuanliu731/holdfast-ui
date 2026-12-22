@@ -30,7 +30,7 @@ test("keeps what was typed when saving fails, and saves on the second try", asyn
   await name.press("Enter")
   await expect(page.getByRole("alert")).toContainText("Nothing was saved")
   await expect(name).toHaveValue("Harbour")
-  await page.getByRole("button", { name: "Not saved, try again" }).click()
+  await page.getByRole("button", { name: "Try again" }).click()
   await expect(page.getByTestId("saves")).toHaveText("1")
   await expect(page.getByRole("alert")).toHaveCount(0)
 })

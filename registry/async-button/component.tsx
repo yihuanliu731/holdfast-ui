@@ -11,7 +11,7 @@ import { touch } from "@/registry/base-nova/lib/holdfast-ui/motion"
 
 export const asyncButtonLabels = {
   en: { pending: "Working…", success: "Done", error: "Try again", failed: "That did not work. You can try again." },
-  zh: { pending: "正在处理…", success: "完成", error: "重试", failed: "没成功，可以再试一次。" },
+  zh: { pending: "正在处理…", success: "完成", error: "重试", failed: "操作失败，可以重试。" },
 }
 
 export type AsyncButtonStatus = "idle" | "pending" | "success" | "error"

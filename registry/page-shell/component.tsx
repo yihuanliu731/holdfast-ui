@@ -44,7 +44,7 @@ export const pageShellLabels = {
     discardTitle: "放弃这些改动？",
     discardBody: "这一页改过的内容还没有保存。",
     discard: "放弃改动",
-    keep: "接着改",
+    keep: "继续编辑",
   },
 }
 

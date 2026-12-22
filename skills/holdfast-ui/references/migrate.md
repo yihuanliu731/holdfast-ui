@@ -6,7 +6,7 @@ The person gets the same site, doing the same things, with one look. If somethin
 
 - **React, Tailwind v4, shadcn/ui with a `base-*` style:** all of this file.
 - **React, Tailwind v4, no shadcn/ui:** set it up first (`npx shadcn@latest init`, Base UI, Nova). Ask before you do. Then all of this file.
-- **shadcn/ui with Radix:** theme, rules and words only. Keep its own `components/ui`. Say that using our components means moving to Base UI first, and that this is a separate job. Do not start it.
+- **shadcn/ui with Radix:** theme, rules and words. Keep its own `components/ui`. Say that using our components means moving to Base UI first, and that this is a separate job. Do not start it. Where the tables below name one of ours, write it once in the project's own `components/` from the Radix parts, and use that everywhere: one file for loading, empty and failed with a retry, one for a button that shows its work. How ours behave, and their source, is at `https://yihuanliu731.github.io/holdfast-ui/c/<name>.md`.
 - **Tailwind v3:** rules and words only, no theme.
 - **Anything else:** colours, type and spacing through the variables in `holdfast-ui.css`.
 
@@ -22,7 +22,7 @@ One list: every page, what changes on it, what stays. Shared pieces first (frame
 
 ## 4. Theme
 
-`npx --no-install holdfast-ui init --theme`, then build. Take the pictures again. Radius and colours change everywhere at once, also on pages you have not touched, so look for anything that broke. One commit.
+`npx --no-install holdfast-ui init --theme`, then build. It lists the changes and asks; without a terminal add `--yes`, once the person has agreed to the plan. Take the pictures again. Radius and colours change everywhere at once, also on pages you have not touched, so look for anything that broke. One commit.
 
 ## 5. One page at a time
 

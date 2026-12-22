@@ -37,7 +37,7 @@ test("says when saving fails and saves on the second try", async ({ page }) => {
   await email.getByRole("checkbox", { name: "Mentions" }).click()
   await hammer(page, email.locator("[data-slot=async-button]"))
   await expect(email.getByRole("alert")).toContainText("were not saved")
-  await email.getByRole("button", { name: "Not saved, try again" }).click()
+  await email.getByRole("button", { name: "Try again" }).click()
   await expect(email.locator("[data-slot=async-button]")).toHaveAttribute("data-status", "success")
   await expect(email.getByRole("alert")).toHaveCount(0)
 })
