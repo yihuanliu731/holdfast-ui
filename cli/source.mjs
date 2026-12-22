@@ -40,8 +40,8 @@ async function patiently(work) {
 function ownerOf(f, name) {
   const base = path.basename(f.path).replace(/\.\w+$/, ""), ours = /(^|\/)(lib|components)\/holdfast-ui\/[^/]+$/.exec(f.path)
   if (name.startsWith(`${OURS}/`) && ours) return `${OURS}/${ours[2] === "lib" ? "lib-" : ""}${base}`
-  if (base === "use-mobile") return base // an item of its own, whoever brought it along
-  if (f.type === "registry:ui" && (name.startsWith(`${OURS}/`) || !/[/:]/.test(name))) return base
+  // From shadcn/ui or from us, a shadcn/ui part is a shadcn/ui part. Another registry's file is its own.
+  if ((f.type === "registry:ui" || base === "use-mobile") && (name.startsWith(`${OURS}/`) || !/[/:]/.test(name))) return base
   return name
 }
 

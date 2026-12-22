@@ -26,7 +26,6 @@
       "edit": "radius",
       "files": 30,
       "git": 1,
-      "regpick": 2,
       "holdfast-ui": 29,
       "stopped": [
         "tabs.tsx (1)"
@@ -38,7 +37,6 @@
       "edit": "radius, height and shadow",
       "files": 37,
       "git": 1,
-      "regpick": 2,
       "holdfast-ui": 36,
       "stopped": [
         "tabs.tsx (2)"
@@ -50,7 +48,6 @@
       "edit": "one new prop",
       "files": 46,
       "git": 42,
-      "regpick": 42,
       "holdfast-ui": 43,
       "stopped": [
         "avatar.tsx (1)",
@@ -64,7 +61,6 @@
       "edit": "all of these",
       "files": 50,
       "git": 12,
-      "regpick": 13,
       "holdfast-ui": 47,
       "stopped": [
         "avatar.tsx (1)",
@@ -78,7 +74,6 @@
       "edit": "radius",
       "files": 30,
       "git": 1,
-      "regpick": 2,
       "holdfast-ui": 29,
       "stopped": [
         "tabs.tsx (1)"
@@ -90,7 +85,6 @@
       "edit": "radius, height and shadow",
       "files": 37,
       "git": 1,
-      "regpick": 2,
       "holdfast-ui": 36,
       "stopped": [
         "tabs.tsx (2)"
@@ -102,7 +96,6 @@
       "edit": "one new prop",
       "files": 46,
       "git": 42,
-      "regpick": 42,
       "holdfast-ui": 43,
       "stopped": [
         "avatar.tsx (1)",
@@ -116,7 +109,6 @@
       "edit": "all of these",
       "files": 50,
       "git": 12,
-      "regpick": 13,
       "holdfast-ui": 47,
       "stopped": [
         "avatar.tsx (1)",
@@ -130,7 +122,6 @@
       "edit": "radius",
       "files": 30,
       "git": 1,
-      "regpick": 2,
       "holdfast-ui": 29,
       "stopped": [
         "tabs.tsx (1)"
@@ -142,7 +133,6 @@
       "edit": "radius, height and shadow",
       "files": 37,
       "git": 1,
-      "regpick": 2,
       "holdfast-ui": 36,
       "stopped": [
         "tabs.tsx (2)"
@@ -154,7 +144,6 @@
       "edit": "one new prop",
       "files": 46,
       "git": 41,
-      "regpick": 40,
       "holdfast-ui": 42,
       "stopped": [
         "avatar.tsx (1)",
@@ -169,7 +158,6 @@
       "edit": "all of these",
       "files": 50,
       "git": 11,
-      "regpick": 12,
       "holdfast-ui": 46,
       "stopped": [
         "avatar.tsx (1)",
@@ -184,7 +172,6 @@
       "edit": "radius",
       "files": 30,
       "git": 1,
-      "regpick": 2,
       "holdfast-ui": 29,
       "stopped": [
         "tabs.tsx (1)"
@@ -196,7 +183,6 @@
       "edit": "radius, height and shadow",
       "files": 37,
       "git": 1,
-      "regpick": 2,
       "holdfast-ui": 36,
       "stopped": [
         "tabs.tsx (2)"
@@ -208,7 +194,6 @@
       "edit": "one new prop",
       "files": 46,
       "git": 42,
-      "regpick": 42,
       "holdfast-ui": 43,
       "stopped": [
         "avatar.tsx (1)",
@@ -222,7 +207,6 @@
       "edit": "all of these",
       "files": 50,
       "git": 12,
-      "regpick": 13,
       "holdfast-ui": 47,
       "stopped": [
         "avatar.tsx (1)",
@@ -236,7 +220,6 @@
       "edit": "radius",
       "files": 31,
       "git": 1,
-      "regpick": 1,
       "holdfast-ui": 28,
       "stopped": [
         "command.tsx (1)",
@@ -250,7 +233,6 @@
       "edit": "radius, height and shadow",
       "files": 32,
       "git": 1,
-      "regpick": 1,
       "holdfast-ui": 29,
       "stopped": [
         "command.tsx (1)",
@@ -264,7 +246,6 @@
       "edit": "one new prop",
       "files": 49,
       "git": 49,
-      "regpick": 49,
       "holdfast-ui": 49,
       "stopped": []
     },
@@ -274,7 +255,6 @@
       "edit": "all of these",
       "files": 52,
       "git": 21,
-      "regpick": 21,
       "holdfast-ui": 49,
       "stopped": [
         "command.tsx (1)",
@@ -288,7 +268,6 @@
       "edit": "radius",
       "files": 31,
       "git": 1,
-      "regpick": 1,
       "holdfast-ui": 28,
       "stopped": [
         "command.tsx (1)",
@@ -302,7 +281,6 @@
       "edit": "radius, height and shadow",
       "files": 32,
       "git": 1,
-      "regpick": 1,
       "holdfast-ui": 29,
       "stopped": [
         "command.tsx (1)",
@@ -316,7 +294,6 @@
       "edit": "one new prop",
       "files": 49,
       "git": 48,
-      "regpick": 48,
       "holdfast-ui": 49,
       "stopped": []
     },
@@ -326,7 +303,6 @@
       "edit": "all of these",
       "files": 52,
       "git": 20,
-      "regpick": 21,
       "holdfast-ui": 49,
       "stopped": [
         "command.tsx (1)",
@@ -340,7 +316,6 @@
       "edit": "radius",
       "files": 31,
       "git": 1,
-      "regpick": 1,
       "holdfast-ui": 28,
       "stopped": [
         "command.tsx (1)",
@@ -354,7 +329,6 @@
       "edit": "radius, height and shadow",
       "files": 32,
       "git": 1,
-      "regpick": 1,
       "holdfast-ui": 29,
       "stopped": [
         "command.tsx (1)",
@@ -368,7 +342,6 @@
       "edit": "one new prop",
       "files": 49,
       "git": 46,
-      "regpick": 43,
       "holdfast-ui": 46,
       "stopped": [
         "drawer.tsx (1)",
@@ -382,7 +355,6 @@
       "edit": "all of these",
       "files": 52,
       "git": 20,
-      "regpick": 19,
       "holdfast-ui": 47,
       "stopped": [
         "command.tsx (1)",
@@ -398,7 +370,6 @@
       "edit": "radius",
       "files": 31,
       "git": 1,
-      "regpick": 1,
       "holdfast-ui": 28,
       "stopped": [
         "command.tsx (1)",
@@ -412,7 +383,6 @@
       "edit": "radius, height and shadow",
       "files": 32,
       "git": 1,
-      "regpick": 1,
       "holdfast-ui": 29,
       "stopped": [
         "command.tsx (1)",
@@ -426,7 +396,6 @@
       "edit": "one new prop",
       "files": 49,
       "git": 42,
-      "regpick": 40,
       "holdfast-ui": 49,
       "stopped": []
     },
@@ -436,7 +405,6 @@
       "edit": "all of these",
       "files": 52,
       "git": 19,
-      "regpick": 19,
       "holdfast-ui": 49,
       "stopped": [
         "command.tsx (1)",

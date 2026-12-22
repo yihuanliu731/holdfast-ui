@@ -61,6 +61,24 @@ describe("update and resolve", { concurrency: 4 }, () => {
     p.put(one, p.read(one).replace("h-9", "h-11")); p.save(); registry.publishRaw("l-two", { name: "l-two", type: "registry:block", ...item(V2, box("grid p-1 fresh")) })
     await run(p, "update"); const r = await run(p, "resolve", "l-two", "--mine"); assert.equal(r.code, 0, r.out); assert.match(p.read(one), /h-11/); assert.match(p.read(two), /fresh/)
   })
+  it("what you wrote into a merge that needed no decision is kept too", async () => {
+    const item = (a, b) => ({ name: "l-ready", type: "registry:block", files: [["l-ready", a], ["l-ready-part", b]].map(([n, content]) => ({ path: `registry/base-nova/blocks/l-ready/${n}.tsx`, type: "registry:component", content })) })
+    registry.publishRaw("l-ready", item(V1, box("grid p-1"))); const p = make(); await run(p, "add", "l-ready"); const [one, two] = ["l-ready", "l-ready-part"].map((n) => Object.keys(JSON.parse(p.read("holdfast-ui.json")).files).find((f) => f.endsWith(`/${n}.tsx`)))
+    p.put(one, p.read(one).replace("h-9", "h-11")); p.save(); registry.publishRaw("l-ready", item(V2, box("grid p-1 fresh"))); await run(p, "update"); const c = `.holdfast-ui/conflicts/${two}.conflict`; p.put(c, p.read(c).replace("fresh", "fresh by-hand"))
+    assert.match((await run(p, "update")).out, /already edited/); assert.match(p.read(c), /by-hand/)
+  })
+  it("a deleted merge can be made again", async () => {
+    const p = await clash("l-again"); fs.rmSync(path.join(p.cwd, conflict("l-again"))); const r = await run(p, "resolve", "l-again", "--mine"); assert.equal(r.code, 2); assert.match(r.out, /Run "update l-again"/); await run(p, "update"); assert.ok(p.has(conflict("l-again")))
+  })
+  it("one damaged original stops one component, and track repairs it", async () => {
+    registry.publish("l-fine", V1); registry.publish("l-hurt", V1); const p = make(); await run(p, "add", "l-fine", "l-hurt"); p.save(); fs.rmSync(path.join(p.cwd, `.holdfast-ui/base/${ui("l-hurt")}.base`)); registry.publish("l-fine", V2)
+    const r = await run(p, "update"); assert.match(r.out, /l-fine\.tsx  updated/); assert.match(r.out, /l-hurt: .*is missing.*track l-hurt/); const t = await run(p, "track", "l-hurt"); assert.equal(t.code, 0, t.out); assert.match((await run(p, "status")).out, /l-hurt\.tsx  yours: as installed/)
+  })
+  it("another registry's file with a well-known name stays that registry's", async () => {
+    const { fetchItem } = await import("../../cli/source.mjs"); assert.ok(fetchItem)
+    registry.publishRaw("a-nav", (style) => ({ name: "a-nav", type: "registry:component", dependencies: [], files: [{ path: `x/${style}/a-nav.tsx`, type: "registry:component", content: V1 }, { path: "x/use-mobile.ts", type: "registry:hook", content: "export function usePhone() {\n  return true\n}\n" }] })); registry.publishRaw("use-mobile", { name: "use-mobile", type: "registry:hook", files: [{ path: "hooks/use-mobile.ts", type: "registry:hook", content: "export function useIsMobile() {\n  return true\n}\n" }] })
+    const p = make({ registries: { "@acme": `${registry.at}/evil/{style}/{name}.json` } }); const a = await run(p, "add", "@acme/a-nav"); assert.equal(a.code, 0, a.out); p.save(); const r = await run(p, "update"); assert.equal(r.code, 0, r.out); assert.match(p.read("src/hooks/use-mobile.ts"), /usePhone/)
+  })
   it("a decision nobody needs any more is cleared away", async () => {
     const p = await clash("l-moot"); p.put(ui("l-moot"), p.read(ui("l-moot")).replace("h-11", "h-8 gap-2")); p.save(); const r = await run(p, "update"); assert.equal(r.code, 0, r.out); assert.ok(!p.has(conflict("l-moot"))); assert.match((await run(p, "resolve", "l-moot", "--mine")).out, /Nothing is waiting/)
   })
@@ -88,12 +106,20 @@ describe("remove finds who uses a file", { concurrency: 4 }, () => {
     const name = `r-${++n}`; registry.publish(name, V1); const p = make(); await run(p, "add", name); p.put(file, `import { Box } from "${from.replace("NAME", name)}"\nexport { Box }\n`)
     const r = await run(p, "remove", name); assert.equal(r.code, 2, r.out); assert.match(r.out, /Still in use/); assert.ok(p.has(ui(name)))
   })
+  it("through an alias that points right at the folder", async () => { registry.publish("r-alias", V1); const p = make(); await run(p, "add", "r-alias"); p.put("src/page.tsx", 'import { Box } from "@ui/r-alias"\nexport { Box }\n'); assert.match((await run(p, "remove", "r-alias")).out, /Still in use/) })
+  it("in another package of the monorepo, but not when that one has its own", async () => {
+    registry.publish("r-mono", V1); const root = make(), sub = (dir, name) => { for (const f of ["components.json", "tsconfig.json", "src/index.css", "src/lib/utils.ts"]) root.put(`${dir}/${f}`, root.read(f)); root.put(`${dir}/package.json`, JSON.stringify({ name, dependencies: { tailwindcss: "4.1.0", cn: "0.5.2", ...(name === "web" && { "@acme/ui": "workspace:*" }) } })); return { ...root, cwd: path.join(root.cwd, dir), read: (p) => root.read(`${dir}/${p}`), has: (p) => root.has(`${dir}/${p}`) } }
+    const ui_ = sub("packages/ui", "@acme/ui"), web = sub("apps/web", "web"); root.save(); await run(ui_, "add", "r-mono"); await run(web, "add", "r-mono"); assert.ok(ui_.has(ui("r-mono")) && web.has(ui("r-mono")))
+    root.put("apps/web/src/page.tsx", 'import { Box } from "@/components/ui/r-mono"\nexport { Box }\n'); const free = await run(ui_, "remove", "r-mono", "--dry-run"); assert.equal(free.code, 0, free.out)
+    root.put("apps/web/src/other.tsx", 'import { Box } from "@acme/ui/components/ui/r-mono"\nexport { Box }\n'); const r = await run(ui_, "remove", "r-mono"); assert.match(r.out, /Still in use[\s\S]*\.\.\/\.\.\/apps\/web\/src\/other\.tsx/); assert.ok(ui_.has(ui("r-mono")))
+    assert.match((await run(web, "remove", "r-mono")).out, /Still in use[\s\S]*src\/page\.tsx/)
+  })
   it("in a folder with a name of its own", async () => {
     registry.publish("r-kit", V1); const p = make(); p.put("components.json", p.read("components.json").replace("@/components/ui", "@/shared/kit")); await run(p, "add", "r-kit"); assert.ok(p.has("src/shared/kit/r-kit.tsx"))
     p.put("src/page.tsx", 'import { Box } from "@/shared/kit/r-kit"\nexport { Box }\n'); assert.match((await run(p, "remove", "r-kit")).out, /Still in use/)
   })
   it("and is not put off by a package with the same last word", async () => {
-    registry.publish("r-same", V1); const p = make(); await run(p, "add", "r-same"); p.put("src/page.tsx", 'import { X } from "@base-ui/react/r-same"\nexport { X }\n'); const r = await run(p, "remove", "r-same"); assert.equal(r.code, 0, r.out); assert.ok(!p.has(ui("r-same")))
+    registry.publish("r-same", V1); const p = make({ pkg: { dependencies: { "@base-ui/react": "1.0.0", tailwindcss: "4.1.0", cn: "0.5.2" } } }); await run(p, "add", "r-same"); p.put("src/page.tsx", 'import { X } from "@base-ui/react/r-same"\nexport { X }\n'); const r = await run(p, "remove", "r-same"); assert.equal(r.code, 0, r.out); assert.ok(!p.has(ui("r-same")))
   })
 })
 
@@ -108,6 +134,17 @@ describe("uninit", { concurrency: 3 }, () => {
     assert.ok(fs.lstatSync(path.join(p.cwd, link)).isSymbolicLink()); assert.equal(p.read(real).match(/holdfast-ui:start/g).length, 1); await run(p, "uninit", "--yes"); assert.equal(p.git("status", "--porcelain"), "")
   })
   it("does not write through a link that leads outside", async () => { const out = make({ files: { "shared.md": "# Shared\n" } }), p = make(); fs.symlinkSync(path.join(out.cwd, "shared.md"), path.join(p.cwd, "AGENTS.md")); const r = await run(p, "init", "--yes"); assert.equal(r.code, 2); assert.match(r.out, /outside this project/); assert.equal(out.read("shared.md"), "# Shared\n") })
+  for (const [from, to] of [[".claude/skills", ".agents/skills"], [".agents/skills", ".claude/skills"]]) for (const there of [true, false]) it(`${from} is a link to ${to}${there ? "" : ", which is not there yet"}`, async () => {
+    const p = make({ files: there ? { [`${to}/other/SKILL.md`]: "# Other\n" } : {} }); fs.mkdirSync(path.dirname(path.join(p.cwd, from)), { recursive: true }); fs.symlinkSync(`../${to}`, path.join(p.cwd, from)); p.save(); const r = await run(p, "init", "--yes"); assert.equal(r.code, 0, r.out)
+    for (const f of [".claude", ".agents"]) assert.ok(p.has(`${f}/skills/holdfast-ui/SKILL.md`)); assert.ok(fs.lstatSync(path.join(p.cwd, from)).isSymbolicLink()); const u = await run(p, "uninit", "--yes"); assert.equal(u.code, 0, u.out); assert.equal(p.git("status", "--porcelain"), "")
+  })
+  it("keeps every edit to the stylesheet", async () => {
+    for (const edit of [(c) => c.replace("--mine: 1px;", "--mine: 1px; /* a note */"), (c) => c.replace("--mine: 1px", "--mine: 1px !important"), (c) => c.replace("/* one */ .a { color: red }\n/* two */ .a { color: blue }", "/* two */ .a { color: blue }\n/* one */ .a { color: red }")]) {
+      const css = '@import "tailwindcss";\n\n:root {\n  --primary: black;\n  --mine: 1px;\n}\n\n/* one */ .a { color: red }\n/* two */ .a { color: blue }\n', p = make({ files: { "src/index.css": css } }); await run(p, "init", "--yes", "--theme"); p.put("src/index.css", edit(p.read("src/index.css"))); await run(p, "uninit", "--yes"); assert.equal(p.read("src/index.css"), edit(css))
+    }
+  })
+  it("also those between two runs of init", async () => { const p = make(), css = p.read("src/index.css"); await run(p, "init", "--yes", "--touch"); p.put("src/index.css", p.read("src/index.css") + "\n.mine { color: red }\n"); await run(p, "init", "--yes", "--theme"); await run(p, "uninit", "--yes"); assert.equal(p.read("src/index.css"), css + "\n.mine { color: red }\n") })
+  it("an init that cannot install changes nothing", async () => { const p = make(), was = process.env.HOLDFAST_UI_SPEC; process.env.HOLDFAST_UI_SPEC = "file:/nowhere/at/all"; const going = run(p, "init", "--yes"); process.env.HOLDFAST_UI_SPEC = was; const r = await going; assert.equal(r.code, 2, r.out); assert.equal(p.git("status", "--porcelain"), "") })
   it("keeps what you wrote between our markers", async () => {
     const p = make({ files: { "AGENTS.md": "# Agents\n" } }); await run(p, "init", "--yes"); p.put("AGENTS.md", p.read("AGENTS.md").replace("<!-- holdfast-ui:end -->", "- Our own rule.\n<!-- holdfast-ui:end -->")); const r = await run(p, "uninit", "--yes"); assert.match(r.out, /between our markers stay/); assert.equal(p.read("AGENTS.md"), "# Agents\n\n- Our own rule.\n")
   })

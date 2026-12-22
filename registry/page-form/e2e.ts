@@ -23,6 +23,14 @@ test("saves once however often Save is pressed", async ({ page }) => {
   await expect(page.getByTestId("saves")).toHaveText("1")
 })
 
+test("a double click on a quick save saves once", async ({ page }) => {
+  await open(page, { c, demo: "quick" })
+  await page.getByRole("textbox", { name: "Name" }).fill("Harbour")
+  await page.locator("[data-slot=async-button]").evaluate(async (node: HTMLButtonElement) => { node.click(); await new Promise((done) => setTimeout(done, 150)); node.click() })
+  await expect(page.locator("[data-slot=async-button]")).toHaveAttribute("data-status", "success")
+  await expect(page.getByTestId("saves")).toHaveText("1")
+})
+
 test("keeps what was typed when saving fails, and saves on the second try", async ({ page }) => {
   await open(page, { c, demo: "failingOnce" })
   const name = page.getByRole("textbox", { name: "Name" })

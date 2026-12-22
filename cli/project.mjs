@@ -61,9 +61,20 @@ export class Project {
   /** Where a write to `p` ends up. A link, like CLAUDE.md → AGENTS.md, stays a link. */
   through(p) {
     if (!fs.lstatSync(this.at(p), { throwIfNoEntry: false })?.isSymbolicLink()) return p
-    const real = path.relative(this.cwd, fs.realpathSync(this.at(p)))
-    if (real.startsWith("..") || path.isAbsolute(real)) throw new Stop(`${p} is a link to a file outside this project, so it was left alone. Nothing was changed.`)
-    return posix(real)
+    const real = this.real(p)
+    if (real === null) throw new Stop(`${p} is a link to something outside this project. Make it a file of its own and try again. Nothing was changed.`)
+    return real
+  }
+  /** Where `p` really is, or will be, with every link followed. Null when that is outside the project. */
+  real(p) {
+    let dir = this.at(p), rest = ""
+    for (let hops = 0; !fs.existsSync(dir); ) {
+      // A link to a folder that is not there yet, as after a fresh checkout.
+      if (fs.lstatSync(dir, { throwIfNoEntry: false })) { if (++hops > 20) return null; dir = path.resolve(path.dirname(dir), fs.readlinkSync(dir)) }
+      else { rest = path.join(path.basename(dir), rest); dir = path.dirname(dir) }
+    }
+    const out = path.relative(this.cwd, path.join(fs.realpathSync(dir), rest))
+    return out.startsWith("..") || path.isAbsolute(out) ? null : posix(out).replace(/\/$/, "")
   }
 
   /** Writes all of `changes` or none of them, and keeps the old versions in backup/. */
@@ -71,7 +82,7 @@ export class Project {
     const stamp = this.stamp(), done = []
     const staged = changes.map((c) => ({ ...c, path: this.through(c.path) })).filter((c) => !this.has(c.path) || this.read(c.path) !== c.text)
     try {
-      for (const c of staged) { fs.mkdirSync(path.dirname(this.at(c.path)), { recursive: true }); fs.writeFileSync(this.at(c.path) + ".holdfast-tmp", c.text) }
+      for (const c of staged) { fs.mkdirSync(path.dirname(this.at(this.real(c.path) ?? c.path)), { recursive: true }); fs.writeFileSync(this.at(c.path) + ".holdfast-tmp", c.text) }
       for (const c of staged) {
         const old = this.has(c.path) ? this.read(c.path) : null
         if (old !== null && !c.path.startsWith(`${HOME}/`) && c.path !== LOCK) { const b = this.at(`${HOME}/backup/${stamp}/${c.path}`); fs.mkdirSync(path.dirname(b), { recursive: true }); fs.writeFileSync(b, old) }
@@ -102,18 +113,31 @@ export class Project {
     for (const p of files) { fs.rmSync(this.at(p)); this.prune(p) }
   }
   forget(file) { delete this.lock.files[file]; fs.rmSync(this.at(this.basePath(file)), { force: true }); this.prune(this.basePath(file)) }
-  prune(file) { for (let d = path.dirname(file); d !== "."; d = path.dirname(d)) { const dir = this.at(d); if (fs.existsSync(dir) && !fs.readdirSync(dir).length) fs.rmdirSync(dir); else break } }
+  prune(file) { for (let d = path.dirname(file); d !== "."; d = path.dirname(d)) { const dir = this.at(d); if (fs.existsSync(dir) && !fs.lstatSync(dir).isSymbolicLink() && !fs.readdirSync(dir).length) fs.rmdirSync(dir); else break } }
 
-  /** Every file here that can import a component. What git ignores is not the project's own. */
+  /** The top of the repository, or of the workspace, this project is a part of. */
+  get top() {
+    const top = git(this.cwd, "rev-parse", "--show-toplevel")?.trim()
+    if (top) return fs.realpathSync(top)
+    for (let dir = this.cwd; ; dir = path.dirname(dir)) {
+      if (fs.existsSync(path.join(dir, "pnpm-workspace.yaml"))) return dir
+      try { if (JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8")).workspaces) return dir } catch { /* no package here */ }
+      if (path.dirname(dir) === dir) return this.cwd
+    }
+  }
+  /**
+   * Every file that can import a component, in the whole repository: in a monorepo the
+   * apps use what a package has. Absolute paths. What git ignores is nobody's own.
+   */
   importers() {
-    const can = /\.([cm]?[jt]sx?|mdx?|astro|vue|svelte|html)$/, listed = this.isGit ? git(this.cwd, "ls-files", "-z", "--cached", "--others", "--exclude-standard") : null
-    if (listed !== null) return listed.split("\0").filter((p) => can.test(p) && !p.startsWith(`${HOME}/`) && this.has(p))
-    const walk = (dir) => fs.readdirSync(this.at(dir), { withFileTypes: true }).flatMap((e) => {
-      const p = path.posix.join(dir, e.name)
-      if (["node_modules", ".git", HOME, ".next", ".turbo"].includes(e.name) || (dir === "." && ["dist", "build", "out", "coverage"].includes(e.name))) return []
+    const can = /\.([cm]?[jt]sx?|mdx?|astro|vue|svelte|html)$/, top = this.top, listed = git(top, "ls-files", "-z", "--cached", "--others", "--exclude-standard")
+    if (listed !== null) return listed.split("\0").filter((p) => can.test(p) && !p.split("/").includes(HOME)).map((p) => path.join(top, p)).filter((p) => fs.existsSync(p))
+    const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+      const p = path.join(dir, e.name)
+      if (["node_modules", ".git", HOME, ".next", ".turbo"].includes(e.name) || (fs.existsSync(path.join(dir, "package.json")) && ["dist", "build", "out", "coverage"].includes(e.name))) return []
       return e.isDirectory() ? walk(p) : can.test(e.name) ? [p] : []
     })
-    return walk(".")
+    return walk(top)
   }
 
   /** What an update left for a person to decide, by file. */

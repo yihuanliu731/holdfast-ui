@@ -92,6 +92,7 @@ export function SettingsGroup({ title, description, dirty, onSave, onReset, chil
   const [status, setStatus] = React.useState<AsyncButtonStatus>("idle")
   const [failure, setFailure] = React.useState<string>()
   const busy = React.useRef(false)
+  const finished = React.useRef(-Infinity)
   const save = React.useRef<HTMLButtonElement>(null)
   const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined)
   React.useEffect(() => () => clearTimeout(timer.current), [])
@@ -102,13 +103,15 @@ export function SettingsGroup({ title, description, dirty, onSave, onReset, chil
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault()
-    if (busy.current || !dirty) return
+    // A double click on a quick save: the second press meant the first one.
+    if (busy.current || !dirty || performance.now() - finished.current < 500) return
     busy.current = true
     clearTimeout(timer.current)
     setFailure(undefined)
     setStatus("pending")
     try {
       await onSave()
+      finished.current = performance.now()
       setStatus("success")
       timer.current = setTimeout(() => setStatus("idle"), 1600)
     } catch (cause) {

@@ -33,6 +33,7 @@ registry/lib/*                  shared pieces
 
 ```
 npm run typecheck
+npm run lint
 node cli/index.mjs audit          # has to stay at 0
 HF_PORT=<yours> HF_ONLY=<name> npx playwright test registry/<name> tests/e2e/common.spec.ts
 ```

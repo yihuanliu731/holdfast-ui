@@ -19,6 +19,16 @@ it("no known version was changed or removed", { skip: git("rev-parse", "HEAD").s
     for (const v of JSON.parse(before.stdout).versions) assert.ok(now.has(`${v.date} ${v.text}`), `${f}: the version of ${v.date} was changed`)
   }
 })
+it("a comment is noticed wherever somebody puts it", async () => {
+  const { fingerprint } = await import("../../cli/merge.mjs"), { parse } = await import("../../cli/syntax.mjs"), missed = []
+  for (const f of ["attachment", "button", "chart", "dialog", "select", "toggle-group"]) {
+    const text = JSON.parse(fs.readFileSync(path.join(root, `originals/base-nova/${f}.json`), "utf8")).versions[0].text, before = fingerprint(text, "x.tsx"), source = parse(text, "x.tsx"), spots = new Set()
+    const visit = (n) => { const inside = n.getChildren(source); if (inside.length) inside.forEach(visit); else spots.add(n.getStart(source)) }
+    visit(source)
+    for (const at of spots) if (fingerprint(`${text.slice(0, at)}/* mine */ ${text.slice(at)}`, "x.tsx") === before) missed.push(`${f}: ${text.slice(Math.max(0, at - 30), at)}▮${text.slice(at, at + 20)}`)
+  }
+  assert.deepEqual(missed, [])
+})
 it("no formatter makes a part look changed", async () => {
   const prettier = await import("prettier"), { fingerprint } = await import("../../cli/merge.mjs"), wrong = []
   const styles = { "80": {}, "60": { printWidth: 60 }, "100": { printWidth: 100 }, "120, single quotes": { printWidth: 120, singleQuote: true, jsxSingleQuote: true }, "140, no semicolons": { printWidth: 140, semi: false, trailingComma: "none", arrowParens: "avoid" }, tabs: { useTabs: true, bracketSameLine: true, singleAttributePerLine: true } }

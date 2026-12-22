@@ -58,6 +58,7 @@ export function PageForm({ title, description, children, validate, onSubmit, dir
   const [rejected, setRejected] = React.useState<FormSummaryError[]>([])
   const [failure, setFailure] = React.useState<string>()
   const busy = React.useRef(false)
+  const finished = React.useRef(-Infinity)
   const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined)
   React.useEffect(() => () => clearTimeout(timer.current), [])
   const leave = useLeaveGuard(dirty)
@@ -71,7 +72,8 @@ export function PageForm({ title, description, children, validate, onSubmit, dir
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault()
-    if (busy.current) return
+    // A double click on a quick save: the second press meant the first one.
+    if (busy.current || performance.now() - finished.current < 500) return
     clearTimeout(timer.current)
     setFailure(undefined)
     setRejected([])
@@ -84,6 +86,7 @@ export function PageForm({ title, description, children, validate, onSubmit, dir
         setRejected(answer as FormSummaryError[])
         refuse()
       } else {
+        finished.current = performance.now()
         setAttempt(0)
         setStatus("success")
         timer.current = setTimeout(() => setStatus("idle"), 1600)

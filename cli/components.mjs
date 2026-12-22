@@ -116,7 +116,7 @@ export async function track(project, names, { io, from }) {
     const item = await fetchItem(name, config, project)
     for (const f of item.files) {
       if (!project.has(f.path)) continue
-      if (project.lock.files[f.path] && !from) { out.push({ file: f.path, kind: project.lock.files[f.path].base, already: true }); continue }
+      if (project.lock.files[f.path] && !from && !damage(project, f.path)) { out.push({ file: f.path, kind: project.lock.files[f.path].base, already: true }); continue }
       if (f.item !== name && from) continue
       let found
       if (from) {
@@ -161,21 +161,51 @@ export async function trackExisting(project, parts) {
 }
 
 const bare = (p) => p.replace(/\.[cm]?[jt]sx?$/, "").replace(/\/index$/, "")
-/** Whether an import can mean this file. In doubt yes: the answer keeps a file from being deleted. */
-function means(from, importer, target) {
-  const spec = bare(from.replace(/[?#].*$/, (x) => (from.startsWith("#") ? x : "")))
-  if (spec.startsWith(".")) return path.posix.join(path.posix.dirname(importer), spec) === target
-  // "@/shared/kit/button", "~/button", "#components/button", "@acme/ui/components/button"
-  const parts = spec.replace(/^#/, "").split("/").filter(Boolean)
-  if (parts.length === 2 && /^[@~$#]?$|^\$?(lib|src|app|components|ui)$/.test(parts[0]) && target.endsWith(`/${parts[1]}`)) return true
-  return parts.some((_, i) => parts.length - i >= 2 && `/${target}`.endsWith(`/${parts.slice(i).join("/")}`))
+/** Answers "does this import mean that file?" for the whole repository. In doubt yes: the answer keeps a file from being deleted. */
+function importsIn(project) {
+  const files = project.importers(), top = project.top, homes = new Map(), packages = new Map()
+  const known = files.map((f) => ({ file: f, end: `/${bare(f.split(path.sep).join("/"))}` }))
+  /** The folder of the package a file is in. */
+  const homeOf = (dir) => {
+    if (!homes.has(dir)) homes.set(dir, fs.existsSync(path.join(dir, "package.json")) || dir === top || path.dirname(dir) === dir ? dir : homeOf(path.dirname(dir)))
+    return homes.get(dir)
+  }
+  const packageOf = (dir) => { if (!packages.has(dir)) { let p = {}; try { p = JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8")) } catch { /* none */ } packages.set(dir, p) } return packages.get(dir) }
+  /** From npm, and so nothing in this repository. */
+  const isForeign = (name, dir) => {
+    for (let d = dir; ; d = path.dirname(d)) {
+      const p = packageOf(d), wanted = { ...p.dependencies, ...p.devDependencies, ...p.peerDependencies }[name]
+      if (wanted && !/^(workspace|file|link|portal):/.test(wanted)) return true
+      const at = path.join(d, "node_modules", name)
+      if (fs.existsSync(at)) return fs.realpathSync(at).split(path.sep).includes("node_modules")
+      if (d === top || path.dirname(d) === d) return false
+    }
+  }
+  const means = (from, importer, target) => {
+    const spec = bare(from.replace(/\?.*$/, "")), end = bare(target.split(path.sep).join("/"))
+    if (spec.startsWith(".")) return path.resolve(path.dirname(importer), spec).split(path.sep).join("/") === end
+    const parts = spec.replace(/^#/, "").split("/").filter(Boolean)
+    if (parts.at(-1) !== end.split("/").at(-1)) return false
+    const here = homeOf(path.dirname(importer)), there = homeOf(path.dirname(target)), own = packageOf(there).name
+    if (own && `${spec}/`.startsWith(`${own}/`)) return true
+    if (isForeign(parts.slice(0, spec.startsWith("@") ? 2 : 1).join("/"), here)) return false
+    // An alias, "@/shared/kit/button" or "@ui/button". It means whatever fits most of it, in its own package first.
+    for (let k = 0; k < parts.length; k++) {
+      const tail = `/${parts.slice(k).join("/")}`, fits = known.filter((x) => x.end.endsWith(tail)), near = fits.filter((x) => homeOf(path.dirname(x.file)) === here)
+      if (fits.length) return (near.length ? near : fits).some((x) => x.file === target)
+    }
+    return true
+  }
+  return { files, means }
 }
-/** Every file in the project that imports one of these. */
-function usersOf(project, files) {
-  const targets = files.map((f) => [bare(f), f]), out = []
-  for (const file of project.importers()) {
-    if (files.includes(file)) continue
-    for (const [, from] of project.read(file).matchAll(/(?:\bfrom|\bimport|\brequire)\s*\(?\s*["'`]([^"'`\n]+)["'`]/g)) for (const [target, path_] of targets) if (means(from, file, target)) out.push({ file, target: path_ })
+/** Every file in the repository that imports one of these. Paths as seen from the project. */
+function usersOf(project, wanted, imports) {
+  const targets = wanted.map((f) => [project.at(f), f]), words = targets.map(([t]) => path.basename(bare(t))), out = []
+  for (const file of imports.files) {
+    if (targets.some(([t]) => t === file)) continue
+    const text = fs.readFileSync(file, "utf8")
+    if (!words.some((w) => text.includes(w))) continue
+    for (const [, from] of text.matchAll(/(?:\bfrom|\bimport|\brequire)\s*\(?\s*["'`]([^"'`\n]+)["'`]/g)) for (const [at, target] of targets) if (imports.means(from, file, at)) out.push({ file: path.relative(project.cwd, file).split(path.sep).join("/"), target })
   }
   return out
 }
@@ -186,18 +216,25 @@ export async function remove(project, names, { io, force = false, dryRun = false
   const missing = names.filter((n) => !Object.values(lock.files).some((f) => f.item === itemOf(n)))
   if (missing.length) throw new Stop(`Not installed with this command: ${missing.join(", ")}. See "status".`)
   const gone = new Set(names.map(itemOf)), filesOf = (item) => Object.keys(lock.files).filter((p) => lock.files[p].item === item)
-  const wanted = [...gone].flatMap(filesOf), users = usersOf(project, wanted)
+  const wanted = [...gone].flatMap(filesOf), imports = importsIn(project), users = usersOf(project, wanted, imports)
   if (users.length) throw new Stop(`Still in use, so nothing was removed:\n${users.map((u) => `  ${u.target}  by ${u.file}`).join("\n")}`)
   // Our helpers and the layouts' own parts: out as well, once nobody imports them.
   for (let again = true; again; ) {
     again = false
-    for (const item of new Set(Object.values(lock.files).map((f) => f.item))) if (!gone.has(item) && item.startsWith(`${OURS}/lib-`)) { const all = [...gone].flatMap(filesOf), mine = filesOf(item); if (!usersOf(project, mine).filter((u) => !all.includes(u.file)).length) { gone.add(item); again = true } }
+    for (const item of new Set(Object.values(lock.files).map((f) => f.item))) if (!gone.has(item) && item.startsWith(`${OURS}/lib-`)) { const all = [...gone].flatMap(filesOf), mine = filesOf(item); if (!usersOf(project, mine, imports).filter((u) => !all.includes(u.file)).length) { gone.add(item); again = true } }
   }
   const files = [...gone].flatMap(filesOf).filter((p) => project.has(p)), changed = files.filter((p) => mark(project.read(p), p) !== mark(project.base(p) ?? "", p))
   if (changed.length && !force) throw new Stop(`You changed ${changed.join(", ")}. Add --force to remove it anyway (a copy goes to ${HOME}/backup).`)
   if (!dryRun) { project.erase(files); for (const item of gone) { for (const p of filesOf(item)) project.forget(p); delete lock.items[item] } project.saveLock() }
   for (const p of files) io.out(`- ${p}${dryRun ? "  would be removed" : ""}`)
   io.out("shadcn/ui parts, variables and packages that came along were left, because other code may use them.")
+}
+
+/** What is wrong with a stored original, if anything. */
+function damage(project, p) {
+  const base = project.base(p)
+  if (base === null) return `${project.basePath(p)} is missing.`
+  return seal(base) === project.lock.files[p].mark ? null : `${project.basePath(p)} is not what was stored there. Formatters have to leave ${HOME}/ alone.`
 }
 
 /** What each tracked file would become. Reads only. */
@@ -214,13 +251,14 @@ async function plan(project, only, io) {
     const r = fetched.get(name)
     if (r.error) { if (!(r.error instanceof Stop)) throw r.error; out.push({ item: name, error: r.error.message, files: [] }); continue }
     const theirs = new Map(r.files.filter((f) => f.item === name).map((f) => [f.path, f])), files = []
+    // One damaged original stops its own component, not all of them.
+    const damaged = Object.keys(lock.files).filter((p) => lock.files[p].item === name && project.has(p) && theirs.has(p)).map((p) => damage(project, p)).filter(Boolean)
+    if (damaged.length) { out.push({ item: name, error: `${damaged.join(" ")} Restore it from git, or run: track ${name}`, files: [] }); continue }
     for (const [path, entry] of Object.entries(lock.files).filter(([, f]) => f.item === name)) {
       const now = theirs.get(path)
       if (!project.has(path)) { files.push({ path, how: "deleted" }); continue }
       if (!now) { files.push({ path, how: "gone" }); continue }
       const mine = project.read(path), base = project.base(path)
-      if (base === null) throw new Stop(`${project.basePath(path)} is missing. Restore it from git, or track ${name} again.`)
-      if (seal(base) !== entry.mark) throw new Stop(`${project.basePath(path)} is not what was stored there. Restore it from git, or track ${name} again. Formatters have to leave ${HOME}/ alone.`)
       if (!isCode(path)) { files.push({ path, how: mine === now.content ? "same" : mine === base ? "theirs" : now.content === base ? "yours" : "conflict", text: now.content, theirs: now.content, conflicts: mine === base || now.content === base ? [] : [{ check: "Both changed, and this is not a code file" }], notes: [], kind: entry.base }); continue }
       const differ = (a, b) => mark(a, path) !== mark(b, path) || (config.rsc && isClient(a) !== isClient(b)), changed = differ(mine, base), newer = differ(now.content, base)
       if (!newer) { files.push({ path, how: "yours", changed, text: mine, theirs: now.content, conflicts: [], notes: [], kind: entry.base }); continue }
@@ -286,9 +324,9 @@ export async function update(project, names, { io, dryRun = false, force = false
 
     if (stuck.length || guesses.length) {
       const files = [...stuck, ...guesses].map((f) => ({ path: f.path, reasons: stuck.includes(f) ? f.conflicts.map(words) : [], losing: stuck.includes(f) ? undefined : wouldChange(project.read(f.path), f.text), accept: sha(f.text), kind: f.kind }))
-      const started = files.filter((f) => editedByHand(project, f.path)).map((f) => f.path)
+      const started = active.filter((f) => f.how !== "yours" && f.how !== "same" && editedByHand(project, f.path)).map((f) => f.path)
       // A merge somebody has begun by hand is finished or thrown away by them, not by us.
-      if (started.length && started.every((p) => pending(project, p).mine === sha(project.read(p)))) { held.add(it.item); report.waiting.push({ item: it.item, files: files.map((f) => ({ ...f, reasons: started.includes(f.path) ? ["You already edited the merged version, so it was not made again."] : f.reasons, started: started.includes(f.path) || undefined })) }); continue }
+      if (started.length && started.every((p) => pending(project, p).mine === (project.has(p) ? sha(project.read(p)) : null))) { held.add(it.item); report.waiting.push({ item: it.item, files: [...files.filter((f) => !started.includes(f.path)), ...started.map((p) => ({ path: p, started: true, accept: sha(project.read(waitingFile(p, "conflict"))), reasons: ["You already edited the merged version, so it was not made again."] }))] }); continue }
       if (!dryRun) {
         for (const p of started) io.out(`! ${p} changed after its merge was prepared, so it was prepared again. What you had written in the old one is in ${project.keep(`${p}.conflict`, project.read(waitingFile(p, "conflict")))}`)
         const needs = { dependencies: it.dependencies, cssVars: it.cssVars, css: it.css }
@@ -333,8 +371,10 @@ export async function update(project, names, { io, dryRun = false, force = false
 /** Ends what `update` left waiting. The choice is about the files that need a person; what merged cleanly goes in as merged. */
 export async function resolve(project, name, choice, { io, accept, interactive, install = false }) {
   const belongs = (item) => item === name || item === `${OURS}/${name}`
-  const jobs = Object.keys(project.waiting()).map((path) => ({ path, info: pending(project, path), text: project.read(waitingFile(path, "conflict")), theirs: project.read(waitingFile(path, "theirs")) })).filter((j) => belongs(j.info.for ?? j.info.item))
+  const jobs = Object.keys(project.waiting()).map((path) => ({ path, info: pending(project, path), text: project.has(waitingFile(path, "conflict")) ? project.read(waitingFile(path, "conflict")) : null, theirs: project.read(waitingFile(path, "theirs")) })).filter((j) => belongs(j.info.for ?? j.info.item))
   if (!jobs.length) throw new Stop(`Nothing is waiting for ${name}.`)
+  const lost = jobs.filter((j) => j.text === null)
+  if (lost.length) throw new Stop(`${lost.map((j) => waitingFile(j.path, "conflict")).join(", ")} is not there any more. Run "update ${name}" to make it again. Nothing was written.`)
   const settled = (j) => j.info.state === "ready", mineNow = (j) => (project.has(j.path) ? project.read(j.path) : null)
   const accepted = (accept ?? "").split(",")
   if (choice !== "mine" && !interactive) {

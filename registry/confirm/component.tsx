@@ -215,11 +215,11 @@ interface Request {
   options: ConfirmOptions
   opener: Opener
   resolve: (confirmed: boolean) => void
-  /** `open` until somebody confirms or backs out. Only an open question may be asked again. */
-  state: "open" | "running" | "failed" | "answered"
 }
 
 let queue: readonly Request[] = []
+/** How far a question got. One that is not in here is open, and only an open one may be asked again. */
+const progress = new WeakMap<Request, "running" | "failed" | "answered">()
 let hosts: readonly object[] = []
 let lastId = 0
 const listeners = new Set<() => void>()
@@ -241,7 +241,7 @@ export function confirm(options: ConfirmOptions): Promise<boolean> {
   // Called from inside a showing confirmation: that one will be gone, so inherit its opener.
   if (opener.element?.closest("[data-holdfast-confirm]") && queue[0]) opener = queue[0].opener
   return new Promise((resolve) => {
-    queue = [...queue, { id: ++lastId, options, opener, resolve, state: "open" }]
+    queue = [...queue, { id: ++lastId, options, opener, resolve }]
     emit()
   })
 }
@@ -253,14 +253,14 @@ function Hosted({ request }: { request: Request }) {
   const [error, setError] = React.useState<string>()
 
   const settle = (confirmed: boolean) => {
-    request.state = "answered"
+    progress.set(request, "answered")
     request.resolve(confirmed)
     setOpen(false)
   }
 
   const run = async () => {
     if (!onConfirm) return settle(true)
-    request.state = "running"
+    progress.set(request, "running")
     setBusy(true)
     setError(undefined)
     try {
@@ -269,7 +269,7 @@ function Hosted({ request }: { request: Request }) {
     } catch (cause) {
       // The page this was asked on is gone, so nobody can read the reason or try again.
       if (!queue.includes(request)) return request.resolve(false)
-      request.state = "failed"
+      progress.set(request, "failed")
       const message = cause instanceof Error ? cause.message : typeof cause === "string" ? cause : ""
       // An empty message must still count as a failure.
       setError(message || " ")
@@ -305,8 +305,8 @@ export function ConfirmHost() {
       // This host goes, often because the answer led to another page. An open question
       // moves to the next host. One that was answered or is being carried out must not.
       if (hosts[0] === self) {
-        for (const request of queue) if (request.state === "failed") request.resolve(false)
-        queue = queue.filter((request) => request.state === "open")
+        for (const request of queue) if (progress.get(request) === "failed") request.resolve(false)
+        queue = queue.filter((request) => !progress.has(request))
       }
       hosts = hosts.filter((host) => host !== self)
       emit()

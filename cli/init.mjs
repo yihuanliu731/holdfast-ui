@@ -128,7 +128,8 @@ export async function init(project, { io, version, dryRun, yes, theme, accent, c
 
   if (!installed) steps.push({ say: `package.json: a development dependency on holdfast-ui, from GitHub, fixed to the commit of v${version}`, dependency: true })
   for (const f of skillFiles()) if (!project.has(f.path)) steps.push({ say: `+ ${f.path}`, write: f.path, text: f.text, kind: "file" })
-  if (!fs.existsSync(project.at(LINK))) steps.push({ say: `+ ${LINK} → ${SKILL}, so Claude Code finds it`, link: true })
+  // With one skills folder linked to the other, the Skill is already in both places.
+  if (!fs.existsSync(project.at(LINK)) && project.real(LINK) !== project.real(SKILL)) steps.push({ say: `+ ${LINK} → ${SKILL}, so Claude Code finds it`, link: true })
   for (const t of rulesTargets(project)) {
     const before = project.has(t.path) ? project.read(t.path) : null, text = withBlock(before, t.body)
     if (text !== before) steps.push({ say: `${before === null ? "+" : "~"} ${t.path}: ${t.body.startsWith("@") ? "a line that includes AGENTS.md" : "a short section with the rules"}, between two markers`, write: t.path, text, kind: before === null ? "created-block" : "block", body: t.body })
@@ -145,16 +146,27 @@ export async function init(project, { io, version, dryRun, yes, theme, accent, c
   if (!steps.length) { io.out("Everything is already in place."); return 0 }
   io.out("This will change:\n"); for (const s of steps) io.out(`  ${s.say}`)
   if (!theme && !own.theme) io.out("\nNot included: the theme (init --theme) and the check on pull requests (init --ci).")
+  // Everything that can say no does so before the first change.
+  for (const p of steps.flatMap((s) => [s.write, s.link && LINK, s.theme?.sheet, s.theme?.css, s.touch?.sheet, s.touch?.css]).filter(Boolean)) if (project.real(p) === null && !path.relative(project.cwd, project.at(p)).startsWith("..")) throw new Stop(`${p} leads outside this project through a link. Make it a file or folder of its own and try again. Nothing was changed.`)
   if (dryRun || !(await confirmed(io, yes))) return dryRun ? 0 : 1
 
   if (steps.some((s) => s.dependency)) {
-    const spec = latest(version), before = Object.fromEntries(["package.json", ...LOCKFILES].filter((f) => project.has(f)).map((f) => [f, project.read(f)]))
+    const fresh = !project.has(HOME), spec = latest(version), before = Object.fromEntries(["package.json", ...LOCKFILES].filter((f) => project.has(f)).map((f) => [f, project.read(f)]))
     for (const [f, text] of Object.entries(before)) project.commit([{ path: `${HOME}/backup/init/${f}`, text }])
-    project.install([spec], true)
+    try { project.install([spec], true) } catch (error) {
+      for (const f of ["package.json", ...LOCKFILES]) if (f in before) { if (project.read(f) !== before[f]) fs.writeFileSync(project.at(f), before[f]) } else fs.rmSync(project.at(f), { force: true })
+      fs.rmSync(project.at(fresh ? HOME : `${HOME}/backup/init`), { recursive: true, force: true })
+      throw error
+    }
     own.dependency = { spec, had: Object.keys(before), after: Object.fromEntries(["package.json", ...LOCKFILES].filter((f) => project.has(f)).map((f) => [f, sha(project.read(f))])) }
   }
   own.files ??= {}
+  // Noted after every step, so that uninit can clean up whatever happens in between.
+  // The mark on the stylesheet says "exactly as init left it", so it ends with the first change by anybody else.
+  const css = config?.tailwind.css, ours = !css || (!own.theme && !own.touch) || own.css === sha(project.read(css))
+  const note = () => { if (css && (own.theme || own.touch)) { if (ours) own.css = sha(project.read(css)); else delete own.css } project.saveLock() }
   for (const s of steps) {
+    note()
     if (s.write) { project.commit([{ path: s.write, text: s.text }, { path: ownBase(s.write), text: s.kind === "file" ? s.text : s.body }]); own.files[s.write] = { kind: s.kind, version } }
     if (s.link) {
       fs.mkdirSync(path.dirname(project.at(LINK)), { recursive: true })
@@ -169,7 +181,7 @@ export async function init(project, { io, version, dryRun, yes, theme, accent, c
     }
   }
   own.version = version
-  project.saveLock()
+  note()
   io.out("\nDone. From now on, ask your AI for a page in plain words. `npx --no-install holdfast-ui uninit` takes all of this out again.")
   if (theme) { const left = leftovers(project, own.theme.css); if (left.length) io.out(`\nLook at this: ${left.join(", ")} is still set somewhere after the theme, and wins over it.`); io.out("Build the site and look at a few pages: colours and corners changed everywhere.") }
   return 0
@@ -243,7 +255,7 @@ export function newer(version) {
   return best.commit ? { ...best, spec: latest(best.version), notes: `https://github.com/${REPO}/releases/tag/v${best.version}` } : null
 }
 
-const prune = (project, p) => { for (let d = path.dirname(p); d !== "." && d !== "/"; d = path.dirname(d)) { const dir = project.at(d); if (fs.existsSync(dir) && !fs.readdirSync(dir).length) fs.rmdirSync(dir); else break } }
+const prune = (project, p) => project.prune(p)
 
 export async function uninit(project, { io, dryRun, yes }) {
   const own = project.lock.own
@@ -285,7 +297,8 @@ export async function uninit(project, { io, dryRun, yes }) {
     if (at) at.text = next; else edits.push({ path: part.css, text: next })
   }
   // Exactly as it was, when nobody touched the stylesheet since.
-  for (const e of edits) { if (theirs.includes(e.path)) continue; const first = firstBackup(project, project.through(e.path)); if (first && (e.path.endsWith(".css") ? sameCss(first, e.text) : first.trimEnd() === e.text.trimEnd())) e.text = first }
+  const sheets = [own.theme?.css, own.touch?.css]
+  for (const e of edits) { if (theirs.includes(e.path)) continue; const first = firstBackup(project, project.through(e.path)); if (first && (sheets.includes(e.path) ? own.css === sha(project.read(e.path)) : first.trimEnd() === e.text.trimEnd())) e.text = first }
 
   io.out("This will take out:\n")
   for (const p of remove) io.out(`  - ${p}`)
@@ -334,8 +347,4 @@ function firstBackup(project, p) {
   if (!fs.existsSync(dir)) return null
   for (const d of fs.readdirSync(dir).filter((x) => x !== "init").sort()) { const f = path.join(dir, d, p); if (fs.existsSync(f)) return read(f) }
   return null
-}
-function sameCss(a, b) {
-  const flat = (t) => { const out = []; postcss.parse(t).walk((n) => { if (n.type === "decl") out.push(`${n.parent.selector ?? n.parent.name}|${n.prop}:${n.value}`); if (n.type === "atrule") out.push(`@${n.name} ${n.params}`) }); return out.sort().join("\n") }
-  return flat(a) === flat(b)
 }

@@ -174,11 +174,13 @@ function isBareWrapper(node) {
 export function fingerprint(text, name) {
   const { body } = splitHead(text.replace(/\r\n/g, "\n")), source = parse(body, name), imports = readImports(source), start = imports?.end ?? 0
   const classes = new Map(classStrings(source).map((s) => [s.start, words(s.text).sort().join(" ")])), out = [], one = (s) => s.replace(/\s+/g, " ").trim()
+  // Comments count wherever they stand, also in front of something that itself does not.
+  const notes = (from, to) => { for (const [comment] of source.text.slice(Math.max(from, start), to).matchAll(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g)) out.push(one(comment)) }
   const visit = (node, last) => {
     const at = node.getStart(source)
     // What a formatter puts in or takes out when lines get longer or shorter.
-    if (isBareWrapper(node)) return visit(node.expression, false)
-    if (ts.isJsxExpression(node) && node.expression && ts.isStringLiteralLike(node.expression) && !node.expression.text.trim() && !ts.isJsxAttribute(node.parent)) return out.push("space")
+    if (isBareWrapper(node)) { notes(node.pos, at); visit(node.expression, false); return notes(node.expression.end, node.end) }
+    if (ts.isJsxExpression(node) && node.expression && ts.isStringLiteralLike(node.expression) && !node.expression.text.trim() && !ts.isJsxAttribute(node.parent)) { notes(at, node.end); return out.push("space") }
     if (ts.isJsxText(node)) {
       const text = node.text
       if (/^[ \t]+\S/.test(text) || /^[ \t]+$/.test(text)) out.push("space")
@@ -186,16 +188,16 @@ export function fingerprint(text, name) {
       if (/\S[ \t]+$/.test(text)) out.push("space")
       return
     }
-    const children = node.getChildren(source).filter((c, k) => !isOptional(c, node, k))
+    const children = node.getChildren(source)
     if (!children.length) {
       if (node.end <= start) return
-      for (const [comment] of source.text.slice(Math.max(node.pos, start), at).matchAll(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g)) out.push(one(comment))
+      notes(node.pos, at)
       if (node.kind === ts.SyntaxKind.SemicolonToken || (node.kind === ts.SyntaxKind.CommaToken && last)) return
       const isName = ts.isPropertyAssignment(node.parent) && node.parent.name === node
       out.push(ts.isStringLiteralLike(node) && !isName ? `"${classes.get(at + 1) ?? node.text}"` : isName ? node.text : one(node.getText(source)))
       return
     }
-    children.forEach((c, k) => visit(c, node.kind === ts.SyntaxKind.SyntaxList && k === children.length - 1))
+    children.forEach((c, k) => (isOptional(c, node, k) ? notes(c.pos, c.getStart(source)) : visit(c, node.kind === ts.SyntaxKind.SyntaxList && k === children.length - 1)))
   }
   visit(source, false)
   const top = imports ? [...imports.mods].flatMap(([from, e]) => [...e.names].map(([n, i]) => `${n === "cn" ? "cn" : from}:${i.kind}:${i.imported ?? ""}:${n}${i.type ? ":type" : ""}`).concat(e.effect ? [`${from}:effect`] : [])).sort().join("\n") : ""

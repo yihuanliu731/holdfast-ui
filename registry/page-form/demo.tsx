@@ -102,6 +102,7 @@ function Worst() {
 export const demos: Record<string, () => React.ReactNode> = {
   normal: () => <Playground />,
   failingOnce: () => <NewProject outcome="once" delay={200} />,
+  quick: () => <NewProject delay={30} />,
   worst: () => <Worst />,
   empty: () => <NewProject />,
 }
