@@ -159,6 +159,6 @@ export function spread(text, name) {
   }
   visit(source)
   let out = "", at = 0
-  for (const b of [...breaks].sort((x, y) => x - y)) { const before = text.slice(at, b); out += /\n\s*$/.test(before) ? before : before.replace(/[ \t]*$/, "") + "\n"; at = b }
+  for (const b of [...breaks].sort((x, y) => x - y)) { const before = text.slice(at, b); out += before.replace(/\s*$/, "") + "\n"; at = b }
   return out + text.slice(at)
 }
