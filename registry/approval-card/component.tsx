@@ -320,7 +320,8 @@ export function ApprovalList({ requests, onDecide, labels, className }: Approval
   React.useEffect(() => {
     const fresh = known.current && requests.filter((request) => !known.current!.has(request.id))
     known.current = new Set(requests.map((request) => request.id))
-    if (fresh?.length) setNews(t.arrived(fresh[fresh.length - 1].title))
+    const newest = fresh?.at(-1)
+    if (newest) setNews(t.arrived(newest.title))
   }, [requests, t])
 
   React.useLayoutEffect(() => {

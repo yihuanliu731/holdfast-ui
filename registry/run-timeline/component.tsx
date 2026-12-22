@@ -84,13 +84,8 @@ const looks: Record<RunStepStatus, { Icon: typeof HandIcon; tone: string }> = {
 
 /** The step being worked on, or else the furthest one reached. */
 function currentStep(steps: RunStep[]) {
-  let reached: RunStep | undefined
-  for (let i = steps.length - 1; i >= 0; i--) {
-    const step = steps[i]
-    if (step.status === "running" || step.status === "waiting") return step.id
-    if (!reached && step.status !== "queued") reached = step
-  }
-  return reached?.id
+  const latest = steps.toReversed()
+  return (latest.find((step) => step.status === "running" || step.status === "waiting") ?? latest.find((step) => step.status !== "queued"))?.id
 }
 
 /** One message a second at most; failures and requests for help are never dropped. */
@@ -167,6 +162,7 @@ export function RunTimeline({ steps, onPause, onResume, paused = false, maxHeigh
     // The person has scrolled back but the scroll event has not arrived yet.
     if (list.scrollTop < lastTop.current - 1 && list.scrollTop < list.scrollHeight - list.clientHeight - 1) return setFollowing(false)
     showCurrent()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only news about the steps may move the list, not following again
   }, [steps])
 
   React.useLayoutEffect(() => {

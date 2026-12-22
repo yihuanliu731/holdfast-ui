@@ -210,14 +210,15 @@ function threeWay(project, base, mine, theirs) {
   } finally { fs.rmSync(dir, { recursive: true, force: true }) }
 }
 
+const parts = (v) => v.split(".").map(Number)
+export const isNewer = (a, b) => { const [x, y] = [parts(a), parts(b)], i = x.findIndex((n, k) => n !== y[k]); return i >= 0 && x[i] > y[i] }
+
 /** The newest release, when there is one newer than this. Silent without a connection. */
 export function newer(version) {
   const r = spawnSync("git", ["ls-remote", "--tags", "--refs", `https://github.com/${REPO}.git`], { encoding: "utf8", timeout: 8_000 })
-  const num = (v) => v.split(".").map(Number), tags = (r.stdout ?? "").split("\n").map((l) => /^([0-9a-f]{40})\trefs\/tags\/v(\d+\.\d+\.\d+)$/.exec(l)).filter(Boolean).map((m) => ({ commit: m[1], version: m[2] }))
-  const best = tags.sort((a, b) => { const [x, y] = [num(a.version), num(b.version)]; return y[0] - x[0] || y[1] - x[1] || y[2] - x[2] })[0]
-  if (!best) return null
-  const [x, y] = [num(best.version), num(version)]
-  return x[0] - y[0] || x[1] - y[1] || x[2] - y[2] > 0 ? (JSON.stringify(x) > JSON.stringify(y) ? { ...best, spec: `github:${REPO}#${best.commit}`, notes: `https://github.com/${REPO}/releases/tag/v${best.version}` } : null) : null
+  const tags = (r.stdout ?? "").split("\n").map((l) => /^([0-9a-f]{40})\trefs\/tags\/v(\d+\.\d+\.\d+)$/.exec(l)).filter(Boolean).map((m) => ({ commit: m[1], version: m[2] }))
+  const best = tags.reduce((a, b) => (isNewer(b.version, a.version) ? b : a), { version })
+  return best.commit ? { ...best, spec: latest(best.version), notes: `https://github.com/${REPO}/releases/tag/v${best.version}` } : null
 }
 
 const prune = (project, p) => { for (let d = path.dirname(p); d !== "." && d !== "/"; d = path.dirname(d)) { const dir = project.at(d); if (fs.existsSync(dir) && !fs.readdirSync(dir).length) fs.rmdirSync(dir); else break } }

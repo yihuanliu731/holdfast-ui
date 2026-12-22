@@ -1,7 +1,5 @@
 "use client"
 
-import * as React from "react"
-
 /**
  * Speaks `message` to screen readers when it changes. Keep it mounted: a region
  * that appears together with its first message is often not announced.

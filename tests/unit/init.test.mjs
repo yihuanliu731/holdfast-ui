@@ -55,6 +55,11 @@ describe("init and uninit", { concurrency: 3 }, () => {
   it("keeps what you changed when it leaves", async () => { const p = make(); await run(p, "init", "--yes"); p.put(SKILL, p.read(SKILL) + "\nOur own note.\n"); const r = await run(p, "uninit", "--yes"); assert.match(r.out, /stays: you changed it/); assert.ok(p.has(SKILL)) })
 })
 
+it("knows which version is newer", async () => {
+  const { isNewer } = await import("../../cli/init.mjs")
+  assert.deepEqual([["0.1.1", "0.1.0"], ["0.10.0", "0.9.9"], ["1.0.0", "0.9.0"], ["0.1.0", "0.1.0"], ["0.1.9", "0.2.0"], ["0.9.9", "0.10.0"]].map(([a, b]) => isNewer(a, b)), [true, true, true, false, false, false])
+})
+
 describe("a new version of ours", { concurrency: true }, () => {
   // An older install: every file and its original say something the current one does not.
   const age = (p) => { for (const f of [SKILL, `.holdfast-ui/base/own/dot-agents/skills/holdfast-ui/SKILL.md.base`]) p.put(f, p.read(f).replace("# Holdfast UI", "# Holdfast UI, the old title")); p.put("AGENTS.md", p.read("AGENTS.md").replace("Never run", "Do not ever run")); p.save() }

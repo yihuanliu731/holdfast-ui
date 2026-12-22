@@ -263,6 +263,7 @@ export function useAsyncData<T>(fetcher: (signal: AbortSignal) => Promise<T>, de
 
   React.useEffect(() => {
     void reload()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the list is the caller's, like the one of useEffect
   }, deps)
 
   // Known during render, before the effect runs, so no frame shows old data as current.

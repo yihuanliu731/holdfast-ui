@@ -1,0 +1,420 @@
+{
+ "date": "2026-12-23",
+ "model": "Claude Sonnet 5.6",
+ "runs": [
+  {
+   "run": "p01",
+   "request": "F1",
+   "skill": false,
+   "verdicts": {
+    "Loading fails: it says so, and can be retried": "passed",
+    "Saving fails: it says so, and can be retried": "passed",
+    "Shows that it is loading": "passed",
+    "Says when there is nothing": "passed",
+    "Asks before something is lost": "does not apply",
+    "Can be done with the keyboard alone": "passed",
+    "Fits 320 px": "passed"
+   },
+   "beforeTheTestsWereCorrected": {
+    "Loading fails: it says so, and can be retried": "passed",
+    "Saving fails: it says so, and can be retried": "passed",
+    "Shows that it is loading": "passed",
+    "Says when there is nothing": "passed",
+    "Asks before something is lost": "does not apply",
+    "Can be done with the keyboard alone": "passed",
+    "Fits 320 px": "passed"
+   }
+  },
+  {
+   "run": "p02",
+   "request": "F2",
+   "skill": false,
+   "verdicts": {
+    "Loading fails: it says so, and can be retried": "passed",
+    "Saving fails: it says so, and can be retried": "passed",
+    "Shows that it is loading": "passed",
+    "Says when there is nothing": "passed",
+    "Asks before something is lost": "passed",
+    "Can be done with the keyboard alone": "passed",
+    "Fits 320 px": "passed"
+   },
+   "beforeTheTestsWereCorrected": {
+    "Loading fails: it says so, and can be retried": "passed",
+    "Saving fails: it says so, and can be retried": "failed",
+    "Shows that it is loading": "passed",
+    "Says when there is nothing": "passed",
+    "Asks before something is lost": "passed",
+    "Can be done with the keyboard alone": "passed",
+    "Fits 320 px": "passed"
+   }
+  },
+  {
+   "run": "p03",
+   "request": "F2",
+   "skill": true,
+   "verdicts": {
+    "Loading fails: it says so, and can be retried": "passed",
+    "Saving fails: it says so, and can be retried": "passed",
+    "Shows that it is loading": "passed",
+    "Says when there is nothing": "passed",
+    "Asks before something is lost": "passed",
+    "Can be done with the keyboard alone": "passed",
+    "Fits 320 px": "passed"
+   },
+   "beforeTheTestsWereCorrected": {
+    "Loading fails: it says so, and can be retried": "failed",
+    "Saving fails: it says so, and can be retried": "passed",
+    "Shows that it is loading": "passed",
+    "Says when there is nothing": "passed",
+    "Asks before something is lost": "passed",
+    "Can be done with the keyboard alone": "passed",
+    "Fits 320 px": "passed"
+   }
+  },
+  {
+   "run": "p04",
+   "request": "F1",
+   "skill": false,
+   "verdicts": {
+    "Loading fails: it says so, and can be retried": "passed",
+    "Saving fails: it says so, and can be retried": "passed",
+    "Shows that it is loading": "passed",
+    "Says when there is nothing": "passed",
+    "Asks before something is lost": "does not apply",
+    "Can be done with the keyboard alone": "passed",
+    "Fits 320 px": "passed"
+   },
+   "beforeTheTestsWereCorrected": {
+    "Loading fails: it says so, and can be retried": "passed",
+    "Saving fails: it says so, and can be retried": "passed",
+    "Shows that it is loading": "passed",
+    "Says when there is nothing": "passed",
+    "Asks before something is lost": "does not apply",
+    "Can be done with the keyboard alone": "passed",
+    "Fits 320 px": "passed"
+   }
+  },
+  {
+   "run": "p05",
+   "request": "F3",
+   "skill": true,
+   "verdicts": {
+    "Loading fails: it says so, and can be retried": "passed",
+    "Saving fails: it says so, and can be retried": "passed",
+    "Shows that it is loading": "passed",
+    "Says when there is nothing": "passed",
+    "Asks before something is lost": "passed",
+    "Can be done with the keyboard alone": "passed",
+    "Fits 320 px": "passed"
+   },
+   "beforeTheTestsWereCorrected": {
+    "Loading fails: it says so, and can be retried": "failed",
+    "Saving fails: it says so, and can be retried": "passed",
+    "Shows that it is loading": "passed",
+    "Says when there is nothing": "passed",
+    "Asks before something is lost": "passed",
+    "Can be done with the keyboard alone": "passed",
+    "Fits 320 px": "passed"
+   }
+  },
+  {
+   "run": "p06",
+   "request": "F1",
+   "skill": true,
+   "verdicts": {
+    "Loading fails: it says so, and can be retried": "passed",
+    "Saving fails: it says so, and can be retried": "passed",
+    "Shows that it is loading": "passed",
+    "Says when there is nothing": "passed",
+    "Asks before something is lost": "does not apply",
+    "Can be done with the keyboard alone": "passed",
+    "Fits 320 px": "passed"
+   },
+   "beforeTheTestsWereCorrected": {
+    "Loading fails: it says so, and can be retried": "failed",
+    "Saving fails: it says so, and can be retried": "passed",
+    "Shows that it is loading": "passed",
+    "Says when there is nothing": "passed",
+    "Asks before something is lost": "does not apply",
+    "Can be done with the keyboard alone": "passed",
+    "Fits 320 px": "passed"
+   }
+  },
+  {
+   "run": "p07",
+   "request": "F2",
+   "skill": true,
+   "verdicts": {
+    "Loading fails: it says so, and can be retried": "passed",
+    "Saving fails: it says so, and can be retried": "passed",
+    "Shows that it is loading": "passed",
+    "Says when there is nothing": "passed",
+    "Asks before something is lost": "passed",
+    "Can be done with the keyboard alone": "passed",
+    "Fits 320 px": "passed"
+   },
+   "beforeTheTestsWereCorrected": {
+    "Loading fails: it says so, and can be retried": "failed",
+    "Saving fails: it says so, and can be retried": "passed",
+    "Shows that it is loading": "passed",
+    "Says when there is nothing": "passed",
+    "Asks before something is lost": "passed",
+    "Can be done with the keyboard alone": "passed",
+    "Fits 320 px": "passed"
+   }
+  },
+  {
+   "run": "p08",
+   "request": "F1",
+   "skill": false,
+   "verdicts": {
+    "Loading fails: it says so, and can be retried": "passed",
+    "Saving fails: it says so, and can be retried": "passed",
+    "Shows that it is loading": "passed",
+    "Says when there is nothing": "passed",
+    "Asks before something is lost": "does not apply",
+    "Can be done with the keyboard alone": "passed",
+    "Fits 320 px": "passed"
+   },
+   "beforeTheTestsWereCorrected": {
+    "Loading fails: it says so, and can be retried": "not found",
+    "Saving fails: it says so, and can be retried": "not found",
+    "Shows that it is loading": "not found",
+    "Says when there is nothing": "not found",
+    "Asks before something is lost": "not found",
+    "Can be done with the keyboard alone": "not found",
+    "Fits 320 px": "not found"
+   }
+  },
+  {
+   "run": "p09",
+   "request": "F3",
+   "skill": false,
+   "verdicts": {
+    "Loading fails: it says so, and can be retried": "passed",
+    "Saving fails: it says so, and can be retried": "passed",
+    "Shows that it is loading": "passed",
+    "Says when there is nothing": "passed",
+    "Asks before something is lost": "passed",
+    "Can be done with the keyboard alone": "passed",
+    "Fits 320 px": "passed"
+   },
+   "beforeTheTestsWereCorrected": {
+    "Loading fails: it says so, and can be retried": "passed",
+    "Saving fails: it says so, and can be retried": "passed",
+    "Shows that it is loading": "passed",
+    "Says when there is nothing": "passed",
+    "Asks before something is lost": "passed",
+    "Can be done with the keyboard alone": "passed",
+    "Fits 320 px": "passed"
+   }
+  },
+  {
+   "run": "p10",
+   "request": "F2",
+   "skill": false,
+   "verdicts": {
+    "Loading fails: it says so, and can be retried": "passed",
+    "Saving fails: it says so, and can be retried": "passed",
+    "Shows that it is loading": "passed",
+    "Says when there is nothing": "passed",
+    "Asks before something is lost": "passed",
+    "Can be done with the keyboard alone": "passed",
+    "Fits 320 px": "passed"
+   },
+   "beforeTheTestsWereCorrected": {
+    "Loading fails: it says so, and can be retried": "passed",
+    "Saving fails: it says so, and can be retried": "failed",
+    "Shows that it is loading": "passed",
+    "Says when there is nothing": "passed",
+    "Asks before something is lost": "passed",
+    "Can be done with the keyboard alone": "passed",
+    "Fits 320 px": "passed"
+   }
+  },
+  {
+   "run": "p11",
+   "request": "F3",
+   "skill": true,
+   "verdicts": {
+    "Loading fails: it says so, and can be retried": "passed",
+    "Saving fails: it says so, and can be retried": "passed",
+    "Shows that it is loading": "passed",
+    "Says when there is nothing": "passed",
+    "Asks before something is lost": "passed",
+    "Can be done with the keyboard alone": "passed",
+    "Fits 320 px": "passed"
+   },
+   "beforeTheTestsWereCorrected": {
+    "Loading fails: it says so, and can be retried": "failed",
+    "Saving fails: it says so, and can be retried": "passed",
+    "Shows that it is loading": "passed",
+    "Says when there is nothing": "passed",
+    "Asks before something is lost": "passed",
+    "Can be done with the keyboard alone": "passed",
+    "Fits 320 px": "passed"
+   }
+  },
+  {
+   "run": "p12",
+   "request": "F1",
+   "skill": true,
+   "verdicts": {
+    "Loading fails: it says so, and can be retried": "passed",
+    "Saving fails: it says so, and can be retried": "passed",
+    "Shows that it is loading": "passed",
+    "Says when there is nothing": "passed",
+    "Asks before something is lost": "does not apply",
+    "Can be done with the keyboard alone": "passed",
+    "Fits 320 px": "passed"
+   },
+   "beforeTheTestsWereCorrected": {
+    "Loading fails: it says so, and can be retried": "not found",
+    "Saving fails: it says so, and can be retried": "not found",
+    "Shows that it is loading": "not found",
+    "Says when there is nothing": "not found",
+    "Asks before something is lost": "not found",
+    "Can be done with the keyboard alone": "not found",
+    "Fits 320 px": "not found"
+   }
+  },
+  {
+   "run": "p13",
+   "request": "F3",
+   "skill": true,
+   "verdicts": {
+    "Loading fails: it says so, and can be retried": "passed",
+    "Saving fails: it says so, and can be retried": "passed",
+    "Shows that it is loading": "passed",
+    "Says when there is nothing": "passed",
+    "Asks before something is lost": "passed",
+    "Can be done with the keyboard alone": "passed",
+    "Fits 320 px": "passed"
+   },
+   "beforeTheTestsWereCorrected": {
+    "Loading fails: it says so, and can be retried": "failed",
+    "Saving fails: it says so, and can be retried": "failed",
+    "Shows that it is loading": "passed",
+    "Says when there is nothing": "passed",
+    "Asks before something is lost": "passed",
+    "Can be done with the keyboard alone": "passed",
+    "Fits 320 px": "passed"
+   }
+  },
+  {
+   "run": "p14",
+   "request": "F2",
+   "skill": false,
+   "verdicts": {
+    "Loading fails: it says so, and can be retried": "passed",
+    "Saving fails: it says so, and can be retried": "passed",
+    "Shows that it is loading": "passed",
+    "Says when there is nothing": "passed",
+    "Asks before something is lost": "passed",
+    "Can be done with the keyboard alone": "passed",
+    "Fits 320 px": "passed"
+   },
+   "beforeTheTestsWereCorrected": {
+    "Loading fails: it says so, and can be retried": "passed",
+    "Saving fails: it says so, and can be retried": "failed",
+    "Shows that it is loading": "passed",
+    "Says when there is nothing": "passed",
+    "Asks before something is lost": "passed",
+    "Can be done with the keyboard alone": "passed",
+    "Fits 320 px": "passed"
+   }
+  },
+  {
+   "run": "p15",
+   "request": "F2",
+   "skill": true,
+   "verdicts": {
+    "Loading fails: it says so, and can be retried": "passed",
+    "Saving fails: it says so, and can be retried": "passed",
+    "Shows that it is loading": "passed",
+    "Says when there is nothing": "passed",
+    "Asks before something is lost": "passed",
+    "Can be done with the keyboard alone": "passed",
+    "Fits 320 px": "passed"
+   },
+   "beforeTheTestsWereCorrected": {
+    "Loading fails: it says so, and can be retried": "failed",
+    "Saving fails: it says so, and can be retried": "passed",
+    "Shows that it is loading": "passed",
+    "Says when there is nothing": "passed",
+    "Asks before something is lost": "passed",
+    "Can be done with the keyboard alone": "passed",
+    "Fits 320 px": "passed"
+   }
+  },
+  {
+   "run": "p16",
+   "request": "F1",
+   "skill": true,
+   "verdicts": {
+    "Loading fails: it says so, and can be retried": "passed",
+    "Saving fails: it says so, and can be retried": "passed",
+    "Shows that it is loading": "passed",
+    "Says when there is nothing": "passed",
+    "Asks before something is lost": "does not apply",
+    "Can be done with the keyboard alone": "passed",
+    "Fits 320 px": "passed"
+   },
+   "beforeTheTestsWereCorrected": {
+    "Loading fails: it says so, and can be retried": "not found",
+    "Saving fails: it says so, and can be retried": "not found",
+    "Shows that it is loading": "not found",
+    "Says when there is nothing": "not found",
+    "Asks before something is lost": "not found",
+    "Can be done with the keyboard alone": "not found",
+    "Fits 320 px": "not found"
+   }
+  },
+  {
+   "run": "p17",
+   "request": "F3",
+   "skill": false,
+   "verdicts": {
+    "Loading fails: it says so, and can be retried": "passed",
+    "Saving fails: it says so, and can be retried": "passed",
+    "Shows that it is loading": "passed",
+    "Says when there is nothing": "passed",
+    "Asks before something is lost": "passed",
+    "Can be done with the keyboard alone": "passed",
+    "Fits 320 px": "passed"
+   },
+   "beforeTheTestsWereCorrected": {
+    "Loading fails: it says so, and can be retried": "passed",
+    "Saving fails: it says so, and can be retried": "passed",
+    "Shows that it is loading": "passed",
+    "Says when there is nothing": "passed",
+    "Asks before something is lost": "passed",
+    "Can be done with the keyboard alone": "passed",
+    "Fits 320 px": "passed"
+   }
+  },
+  {
+   "run": "p18",
+   "request": "F3",
+   "skill": false,
+   "verdicts": {
+    "Loading fails: it says so, and can be retried": "passed",
+    "Saving fails: it says so, and can be retried": "passed",
+    "Shows that it is loading": "passed",
+    "Says when there is nothing": "passed",
+    "Asks before something is lost": "passed",
+    "Can be done with the keyboard alone": "passed",
+    "Fits 320 px": "passed"
+   },
+   "beforeTheTestsWereCorrected": {
+    "Loading fails: it says so, and can be retried": "passed",
+    "Saving fails: it says so, and can be retried": "passed",
+    "Shows that it is loading": "passed",
+    "Says when there is nothing": "passed",
+    "Asks before something is lost": "passed",
+    "Can be done with the keyboard alone": "passed",
+    "Fits 320 px": "passed"
+   }
+  }
+ ]
+}

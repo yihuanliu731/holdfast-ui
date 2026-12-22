@@ -44,7 +44,7 @@ for (const name of wanted) {
     const pack = JSON.parse((await run(root, "npm", "pack", "--json", "--ignore-scripts", "--pack-destination", top)).out.replace(/^[^[]*/, ""))[0]
     if (k.app !== ".") { fs.writeFileSync(path.join(top, "package.json"), JSON.stringify({ name: "top", private: true }, null, 2)); fs.writeFileSync(path.join(top, "pnpm-workspace.yaml"), 'packages: ["apps/*"]\n') }
     put("package.json", JSON.stringify({ name: "web", private: true, type: "module", scripts: { build: "tsc -p . && vite build" }, dependencies: { react: "^19.0.0", "react-dom": "^19.0.0", "class-variance-authority": "^0.7.1", "lucide-react": "^1.0.0", clsx: "^2.1.1", "tailwind-merge": "^3.0.0", "tw-animate-css": "^1.4.0", ...k.deps }, devDependencies: { "@types/react": "^19.0.0", "@types/react-dom": "^19.0.0", "@vitejs/plugin-react": "^5.0.0", "@tailwindcss/vite": "^4.1.0", tailwindcss: "^4.1.0", typescript: "~5.9.0", vite: "^7.0.0" } }, null, 2) + "\n")
-    put("tsconfig.json", JSON.stringify({ compilerOptions: { target: "ES2022", lib: ["ES2023", "DOM", "DOM.Iterable"], module: "ESNext", moduleResolution: "bundler", jsx: "react-jsx", strict: true, noEmit: true, skipLibCheck: true, types: ["vite/client"], paths: { "@/*": ["./src/*"] } }, include: ["src"] }, null, 2))
+    put("tsconfig.json", JSON.stringify({ compilerOptions: { target: "ES2022", lib: ["ES2023", "DOM", "DOM.Iterable"], module: "ESNext", moduleResolution: "bundler", jsx: "react-jsx", strict: true, noUnusedLocals: true, noUnusedParameters: true, verbatimModuleSyntax: true, erasableSyntaxOnly: true, noFallthroughCasesInSwitch: true, noUncheckedIndexedAccess: true, noEmit: true, skipLibCheck: true, types: ["vite/client"], paths: { "@/*": ["./src/*"] } }, include: ["src"] }, null, 2))
     put("vite.config.ts", 'import react from "@vitejs/plugin-react"\nimport tailwind from "@tailwindcss/vite"\nimport path from "node:path"\nexport default { plugins: [react(), tailwind()], resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } } }\n')
     put("index.html", '<!doctype html><div id="root"></div><script type="module" src="/src/main.tsx"></script>\n')
     put("components.json", JSON.stringify({ $schema: "https://ui.shadcn.com/schema.json", style: k.style, rsc: false, tsx: true, tailwind: { config: "", css: "src/index.css", baseColor: "neutral", cssVariables: true, prefix: "" }, iconLibrary: "lucide", aliases: { components: "@/components", utils: "@/lib/utils", ui: "@/components/ui", lib: "@/lib", hooks: "@/hooks" } }, null, 2) + "\n")
@@ -70,13 +70,13 @@ for (const name of wanted) {
     step("the rules sit next to the app", { code: 0, out: "" }, fs.existsSync(path.join(cwd, "AGENTS.md")) && fs.existsSync(path.join(cwd, ".agents/skills/holdfast-ui/SKILL.md")))
     await save()
     const hf = (...a) => (k.manager === "npm" ? run(cwd, "npx", "--no-install", "holdfast-ui", ...a) : run(cwd, "pnpm", "exec", "holdfast-ui", ...a))
-    const tracked = step(`track finds all ${PARTS.length} originals`, await hf("track", ...PARTS)); step("originals are proven by git", tracked, (tracked.out.match(/original found/g) ?? []).length >= PARTS.length)
+    const { files } = JSON.parse(fs.readFileSync(path.join(cwd, "holdfast-ui.json"), "utf8")); step(`init found the originals of all ${PARTS.length} parts, and git proves them`, { code: 0, out: JSON.stringify(files, null, 1) }, PARTS.every((p) => files[`src/components/ui/${p}.tsx`]?.base === "exact"))
     await save()
     const up = await hf("update", "--install"); console.log(up.out.trim().split("\n").map((l) => `    ${l}`).join("\n")); step("update", up, up.code <= 1)
     const kept = PARTS.filter((p) => fs.readFileSync(path.join(cwd, `src/components/ui/${p}.tsx`), "utf8").includes("rounded-2xl")).length; step(`${kept} of ${edited} edits are still there`, up, kept === edited)
     await save()
     if (k.ours) {
-      step("adds one of ours", await hf("add", "@holdfast-ui/confirm", "@holdfast-ui/data-view"))
+      step("adds all of ours", await hf("add", ...fs.readdirSync(path.join(root, "registry")).filter((n) => n !== "lib").map((n) => `@holdfast-ui/${n}`)))
       put("src/main.tsx", `${uses}import { confirm, ConfirmHost } from "@/components/holdfast-ui/confirm"\nimport { DataView, useAsyncData } from "@/components/holdfast-ui/data-view"\n\nfunction App() {\n  const people = useAsyncData(async () => ["Ada"], [])\n  return <><Button onClick={() => void confirm({ title: "Delete?" })}>Delete</Button><Input aria-label="Name" /><DataView {...people}>{(list) => <p>{list.join()}</p>}</DataView><ConfirmHost /></>\n}\ncreateRoot(document.getElementById("root")!).render(<App />)\n`)
     } else { const r = await hf("add", "@holdfast-ui/confirm"); step("says why ours does not fit Radix", r, r.code === 2 && /needs shadcn\/ui on Base UI/.test(r.out)) }
     step("type checks and builds", await run(cwd, k.manager, "run", "build"))

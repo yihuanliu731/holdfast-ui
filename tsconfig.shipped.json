@@ -1,0 +1,10 @@
+{
+  // The files that land in other people's projects, under the strictest options
+  // those projects commonly use. The Vite and Next.js templates turn most of these on.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noUnusedLocals": true, "noUnusedParameters": true, "verbatimModuleSyntax": true, "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true, "moduleDetection": "force", "noUncheckedIndexedAccess": true, "noImplicitOverride": true
+  },
+  "include": ["registry/*/component.tsx", "registry/lib/*"]
+}
