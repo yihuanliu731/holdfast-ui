@@ -1,0 +1,91 @@
+{
+  "sections": [
+    { "id": "color", "title": { "en": "Colour", "zh": "颜色" }, "rules": [
+      { "id": "C1", "checkable": true, "text": { "en": "Use the named variables only: `bg-card`, `text-muted-foreground`, `border`, `text-destructive`. Never a hex value or a palette class such as `gray-500`.", "zh": "只用有名字的变量：`bg-card`、`text-muted-foreground`、`border`、`text-destructive`。不写十六进制，也不用 `gray-500` 这种色板类。" }, "good": "<p className=\"text-muted-foreground\">", "bad": "<p className=\"text-gray-500\">" },
+      { "id": "C2", "checkable": false, "text": { "en": "The accent (`primary`) is for the main action, the current selection, links and focus. Nothing else.", "zh": "强调色（`primary`）只给主要操作、当前选中、链接和焦点，别处不用。" } },
+      { "id": "C3", "checkable": false, "text": { "en": "One main button per screen. The rest are `outline`, `secondary` or `ghost`.", "zh": "一屏只有一个主按钮，其余用 `outline`、`secondary` 或 `ghost`。" } },
+      { "id": "C4", "checkable": false, "text": { "en": "Status is never colour alone. Use `status-tag`, or put an icon or a word next to it.", "zh": "状态不能只靠颜色区分。用 `status-tag`，或在旁边放图标或文字。" } }
+    ] },
+    { "id": "type", "title": { "en": "Type", "zh": "文字" }, "rules": [
+      { "id": "T1", "checkable": true, "text": { "en": "Six sizes: `text-xs` 12, `text-sm` 14, `text-base` 16, `text-xl` 20, `text-2xl` 24, `text-3xl` 30.", "zh": "六档字号：`text-xs` 12、`text-sm` 14、`text-base` 16、`text-xl` 20、`text-2xl` 24、`text-3xl` 30。" }, "good": "text-sm", "bad": "text-[13px]" },
+      { "id": "T2", "checkable": false, "text": { "en": "Page title `text-2xl font-semibold`. Section title `text-base font-semibold`. Card title `text-sm font-medium`. Body and controls `text-sm`. Notes `text-xs text-muted-foreground`.", "zh": "页面标题 `text-2xl font-semibold`；分区标题 `text-base font-semibold`；卡片标题 `text-sm font-medium`；正文和控件 `text-sm`；注释 `text-xs text-muted-foreground`。" } },
+      { "id": "T3", "checkable": false, "text": { "en": "Numbers that line up or change use `tabular-nums`, and are right-aligned in tables.", "zh": "要对齐或会变化的数字用 `tabular-nums`，在表格里右对齐。" } }
+    ] },
+    { "id": "space", "title": { "en": "Space and layout", "zh": "间距和版面" }, "rules": [
+      { "id": "S1", "checkable": true, "text": { "en": "Spacing comes from the scale: 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 16. No `p-[13px]`.", "zh": "间距从这几档里选：1、1.5、2、2.5、3、4、5、6、8、10、12、16。不写 `p-[13px]`。" }, "good": "gap-4 p-6", "bad": "gap-[15px] p-[22px]" },
+      { "id": "S2", "checkable": false, "text": { "en": "Page padding `p-4` on phones, `sm:p-6` from there, `lg:p-8` on wide screens. Sections `gap-6`, items inside a section `gap-3` or `gap-4`.", "zh": "页边距：手机 `p-4`，往上 `sm:p-6`，宽屏 `lg:p-8`。分区之间 `gap-6`，分区内部 `gap-3` 或 `gap-4`。" } },
+      { "id": "S3", "checkable": false, "text": { "en": "Width by purpose: forms `max-w-2xl`, details `max-w-4xl`, lists `max-w-6xl`.", "zh": "宽度看用途：表单 `max-w-2xl`，详情 `max-w-4xl`，列表 `max-w-6xl`。" } },
+      { "id": "S4", "checkable": false, "text": { "en": "Everything works at 320 px without sideways scrolling. Tables scroll inside their own box or become cards.", "zh": "320 像素宽也不横向滚动。表格在自己的框里滚，或者变成卡片。" } }
+    ] },
+    { "id": "shape", "title": { "en": "Shape and depth", "zh": "形状和层次" }, "rules": [
+      { "id": "P1", "checkable": true, "text": { "en": "Controls `rounded-lg`, cards and dialogs `rounded-xl`, `rounded-full` only for tags and avatars.", "zh": "控件 `rounded-lg`，卡片和弹窗 `rounded-xl`，`rounded-full` 只给标记和头像。" }, "good": "rounded-lg", "bad": "rounded-[7px]" },
+      { "id": "P2", "checkable": false, "text": { "en": "Only things that float (menus, dialogs, toasts) have a shadow. Cards have a border.", "zh": "只有浮在上面的东西（菜单、弹窗、提示）有阴影，卡片用边框。" } },
+      { "id": "P3", "checkable": false, "text": { "en": "Control heights: `h-7` compact, `h-8` normal, `h-9` large. On touch screens 44 px, which `holdfast-touch.css` takes care of.", "zh": "控件高度：紧凑 `h-7`，默认 `h-8`，大 `h-9`。触屏上 44 像素，由 `holdfast-touch.css` 处理。" } },
+      { "id": "P4", "checkable": false, "text": { "en": "Icons from lucide, 16 px inside controls, 20 px alone.", "zh": "图标用 lucide，控件里 16 像素，单独放 20 像素。" } }
+    ] },
+    { "id": "controls", "title": { "en": "Controls and access", "zh": "控件和操作" }, "rules": [
+      { "id": "A1", "checkable": true, "text": { "en": "Use the parts. No hand-made `<button>`, `<input>`, `<select>` or `<textarea>` in pages.", "zh": "用现成的件，页面里不手写 `<button>`、`<input>`、`<select>`、`<textarea>`。" }, "good": "<Button>Save</Button>", "bad": "<button className=\"rounded bg-blue-600\">Save</button>" },
+      { "id": "A2", "checkable": true, "text": { "en": "Never build an overlay. Dialog, sheet, popover, menu and `adaptive-dialog` handle focus and Escape.", "zh": "不自己写弹窗和遮罩。Dialog、Sheet、Popover、菜单和 `adaptive-dialog` 会管好焦点和 Esc。" }, "good": "<AdaptiveDialog>", "bad": "<div className=\"fixed inset-0\">" },
+      { "id": "A3", "checkable": true, "text": { "en": "No `window.confirm`, `alert` or `prompt`. Use `confirm`, a toast, or a dialog.", "zh": "不用浏览器自带的 `confirm`、`alert`、`prompt`，改用 `confirm` 组件、消息提示或对话框。" }, "good": "await confirm({ … })", "bad": "window.confirm(\"Sure?\")" },
+      { "id": "A4", "checkable": true, "text": { "en": "Anything that can be clicked is a button or a link, and has a name. Icon buttons need `aria-label`.", "zh": "能点的东西一定是按钮或链接，而且有名字。只有图标的按钮要写 `aria-label`。" }, "good": "<Button size=\"icon\" aria-label=\"Edit\">", "bad": "<div onClick={edit}>" },
+      { "id": "A5", "checkable": true, "text": { "en": "Keep the focus ring. If you remove the outline, add a `focus-visible` style.", "zh": "保留焦点框。去掉 outline 就要补 `focus-visible` 的样子。" }, "good": "outline-none focus-visible:ring-3", "bad": "outline-none" },
+      { "id": "A6", "checkable": false, "text": { "en": "The whole task can be done with the keyboard, and focus never falls back to the top of the page.", "zh": "只用键盘也能把事做完，焦点不会掉回页面开头。" } }
+    ] },
+    { "id": "states", "title": { "en": "States", "zh": "状态" }, "rules": [
+      { "id": "X1", "checkable": false, "text": { "en": "Everything that loads has four faces: loading, empty, failed with a retry, and ready. Use `data-view`.", "zh": "凡是要加载的东西都有四种样子：加载中、空、失败可重试、正常。用 `data-view`。" } },
+      { "id": "X2", "checkable": false, "text": { "en": "No placeholder in the first 400 ms. After 3 seconds, say what is being waited for.", "zh": "头 400 毫秒不出占位；超过 3 秒，说明在等什么。" } },
+      { "id": "X3", "checkable": false, "text": { "en": "Refreshing keeps the old data on screen. A failed refresh adds a note, it does not clear the page.", "zh": "刷新时旧数据留在屏幕上；刷新失败只加一条提示，不清空页面。" } },
+      { "id": "X4", "checkable": false, "text": { "en": "A button that starts work shows working, done and failed itself, and cannot run twice. Use `async-button`.", "zh": "点了要等的按钮，自己显示处理中、完成、失败，而且不会执行两次。用 `async-button`。" } },
+      { "id": "X5", "checkable": false, "text": { "en": "Before something is lost for good, ask, and list what will be lost. Use `confirm`.", "zh": "东西要永久没了之前先问，并列出会失去什么。用 `confirm`。" } },
+      { "id": "X6", "checkable": false, "text": { "en": "After an action that worked, say so once, where it happened or in a toast. Never both.", "zh": "操作成功后说一次就够：在原地说，或用消息提示，不要两处都说。" } }
+    ] },
+    { "id": "motion", "title": { "en": "Motion", "zh": "动效" }, "rules": [
+      { "id": "M1", "checkable": true, "text": { "en": "Press 100–160 ms, menus 150–250 ms, dialogs 200–500 ms. Nothing longer. Leaving is faster than arriving.", "zh": "按压 100–160 毫秒，菜单 150–250，弹窗 200–500，没有更长的。退场比进场快。" }, "good": "duration-150", "bad": "duration-1000" },
+      { "id": "M2", "checkable": true, "text": { "en": "Name what changes. No `transition-all`.", "zh": "写明变的是什么，不用 `transition-all`。" }, "good": "transition-colors", "bad": "transition-all" },
+      { "id": "M3", "checkable": false, "text": { "en": "Movement stops when the system asks for reduced motion. Add `motion-reduce:` to anything that moves.", "zh": "系统要求减少动画时，位移要停。会动的东西都加 `motion-reduce:`。" } }
+    ] },
+    { "id": "words", "title": { "en": "Words", "zh": "文案" }, "rules": [
+      { "id": "W1", "checkable": false, "text": { "en": "A button says what it does: “Delete project”, not “OK”.", "zh": "按钮写它做什么：「删除项目」，不写「确定」。" }, "good": "Delete project", "bad": "OK" },
+      { "id": "W2", "checkable": false, "text": { "en": "An error says what happened and what to do now, in the reader’s words.", "zh": "报错说清发生了什么、现在能怎么办，用看的人听得懂的话。" }, "good": "The list did not load. Try again.", "bad": "Error 500" },
+      { "id": "W3", "checkable": false, "text": { "en": "An empty page says what will appear here and offers the first step.", "zh": "空页面说明这里会出现什么，并给出第一步。" } },
+      { "id": "W4", "checkable": false, "text": { "en": "No exclamation marks, no “please”, no “successfully”.", "zh": "不用感叹号，不写「请」，不写「成功地」。" } }
+    ] }
+  ],
+  "layouts": [
+    { "name": "page-shell", "need": { "en": "The frame around every page: sidebar, top bar, content", "zh": "每一页外面的框：侧栏、顶栏、内容区" } },
+    { "name": "page-list", "need": { "en": "Many items: search, filter, page, open or remove one", "zh": "很多条东西：搜索、筛选、翻页、打开或删除一条" } },
+    { "name": "page-form", "need": { "en": "Create or edit one thing", "zh": "新建或编辑一样东西" } },
+    { "name": "page-settings", "need": { "en": "Many small settings, saved one group at a time", "zh": "很多小设置，一组一组保存" } },
+    { "name": "page-console", "need": { "en": "Watch work that is running and answer its questions", "zh": "盯着正在跑的事，回答它的问题" } }
+  ],
+  "needs": [
+    { "need": { "en": "Click and wait for a result", "zh": "点一下，等结果" }, "answer": { "kind": "ours", "name": "async-button", "note": { "en": "Save, send, export, retry.", "zh": "保存、发送、导出、重试。" } } },
+    { "need": { "en": "Any other button", "zh": "其他按钮" }, "answer": { "kind": "shadcn", "name": "button", "note": { "en": "`default` once per screen, then `outline`, `ghost`.", "zh": "`default` 一屏一个，其余 `outline`、`ghost`。" } } },
+    { "need": { "en": "Ask before deleting, paying, or anything that cannot be undone", "zh": "删除、付款，或者撤不回的事，先问一句" }, "answer": { "kind": "ours", "name": "confirm", "note": { "en": "List what will be lost in `consequences`.", "zh": "会失去什么写进 `consequences`。" } } },
+    { "need": { "en": "Load something: a list, a page, a card", "zh": "加载数据：列表、页面、卡片" }, "answer": { "kind": "ours", "name": "data-view", "note": { "en": "Loading, empty, no match, failed, refreshing.", "zh": "加载、空、没匹配、失败、刷新都管。" } } },
+    { "need": { "en": "Search and filter a list", "zh": "搜索和筛选列表" }, "answer": { "kind": "ours", "name": "filter-bar", "note": { "en": "Becomes one button with a draft on phones.", "zh": "手机上收成一个按钮，改完再生效。" } } },
+    { "need": { "en": "Page through a list, or load more", "zh": "翻页，或加载更多" }, "answer": { "kind": "ours", "name": "pager", "note": { "en": "Page numbers when the total is known, load more otherwise.", "zh": "知道总数用页码，不知道就加载更多。" } } },
+    { "need": { "en": "A field in a form", "zh": "表单里的一项" }, "answer": { "kind": "ours", "name": "form-row", "note": { "en": "Around Input, Textarea, Select, Checkbox or `search-select`.", "zh": "套在 Input、Textarea、Select、Checkbox 或 `search-select` 外面。" } } },
+    { "need": { "en": "Pick one from a long or remote list", "zh": "从很长的或远程的列表里选一个" }, "answer": { "kind": "ours", "name": "search-select", "note": { "en": "Under about eight options, use `select`.", "zh": "少于八项用 `select` 就行。" } } },
+    { "need": { "en": "Edit something without leaving the page", "zh": "不离开页面改点东西" }, "answer": { "kind": "ours", "name": "adaptive-dialog", "note": { "en": "`center` for a short task, `side` for a longer form next to its list. More than about eight fields: a page of its own.", "zh": "几下能办完用 `center`；要对着列表填的长一点的表单用 `side`；超过八项，单独开一页。" } } },
+    { "need": { "en": "Show a state: paid, failed, running", "zh": "显示状态：已付款、失败、进行中" }, "answer": { "kind": "ours", "name": "status-tag", "note": { "en": "For a plain label such as a category, use `badge`.", "zh": "分类这种普通标签用 `badge`。" } } },
+    { "need": { "en": "An agent asks for permission", "zh": "agent 停下来请求批准" }, "answer": { "kind": "ours", "name": "approval-card", "note": { "en": "Stays in the page, never a popup.", "zh": "放在页面里，不弹窗。" } } },
+    { "need": { "en": "Follow a long run step by step", "zh": "盯着一件长时间的事一步步走" }, "answer": { "kind": "ours", "name": "run-timeline", "note": { "en": "Pause and resume included.", "zh": "带暂停和继续。" } } },
+    { "need": { "en": "Review a plan before it runs", "zh": "执行前先审一遍计划" }, "answer": { "kind": "ours", "name": "plan-review", "note": { "en": "Approve or skip each step.", "zh": "逐条批准或跳过。" } } },
+    { "need": { "en": "Page frame and navigation", "zh": "页面外框和导航" }, "answer": { "kind": "shadcn", "name": "sidebar", "note": { "en": "`page-shell` puts it together. One frame for the whole site.", "zh": "`page-shell` 已经拼好。全站用同一个框。" } } },
+    { "need": { "en": "Where am I", "zh": "我在哪" }, "answer": { "kind": "shadcn", "name": "breadcrumb", "note": { "en": "From the second level down.", "zh": "从第二级页面开始用。" } } },
+    { "need": { "en": "Tabs inside a page", "zh": "页内分页签" }, "answer": { "kind": "shadcn", "name": "tabs", "note": { "en": "For views of the same thing. Two to five.", "zh": "同一样东西的几个侧面，两到五个。" } } },
+    { "need": { "en": "Rows and columns", "zh": "表格" }, "answer": { "kind": "shadcn", "name": "table", "note": { "en": "Numbers right-aligned. On phones, show cards instead, or let the table scroll inside its box.", "zh": "数字右对齐。手机上改成卡片，或让表格在自己的框里滚。" } } },
+    { "need": { "en": "Say that it worked", "zh": "告诉用户办成了" }, "answer": { "kind": "shadcn", "name": "toast", "note": { "en": "Only when the place where it happened is gone. Otherwise `async-button` already says it.", "zh": "只在操作的地方已经不见时用；还在的话 `async-button` 自己会说。" } } },
+    { "need": { "en": "A menu of actions", "zh": "一组操作" }, "answer": { "kind": "shadcn", "name": "dropdown-menu", "note": { "en": "Dangerous ones last, with `confirm`.", "zh": "危险的放最后，配 `confirm`。" } } },
+    { "need": { "en": "A short explanation on hover", "zh": "悬停说明" }, "answer": { "kind": "shadcn", "name": "tooltip", "note": { "en": "Never the only place where something important is said.", "zh": "重要的事不能只写在这里。" } } },
+    { "need": { "en": "On or off, takes effect at once", "zh": "开关，立即生效" }, "answer": { "kind": "shadcn", "name": "switch", "note": { "en": "If it only counts after saving, use `checkbox`.", "zh": "要保存才生效的用 `checkbox`。" } } },
+    { "need": { "en": "Pick a date", "zh": "选日期" }, "answer": { "kind": "shadcn", "name": "calendar", "note": { "en": "In a `popover`, inside a `form-row`. For a known date such as a birthday, an `Input type=\"date\"`.", "zh": "放在 `popover` 里，外面套 `form-row`。生日这种已知日期用 `Input type=\"date\"`。" } } },
+    { "need": { "en": "Upload a file", "zh": "上传文件" }, "answer": { "kind": "rules", "note": { "en": "A `Button` that opens a hidden file input, inside a `form-row`. List each file with its size, its progress and a remove button. Say the limits before, not after.", "zh": "用 `Button` 打开隐藏的文件输入框，外面套 `form-row`。每个文件列出大小、进度和移除按钮。限制要事先写明，不能等失败了才说。" } } },
+    { "need": { "en": "A chart", "zh": "图表" }, "answer": { "kind": "shadcn", "name": "chart", "note": { "en": "Colours from `chart-1` to `chart-5`. Give the main number as text as well.", "zh": "颜色用 `chart-1` 到 `chart-5`。最重要的数字同时用文字写出来。" } } },
+    { "need": { "en": "Long text with formatting", "zh": "带格式的长文字" }, "answer": { "kind": "rules", "note": { "en": "Body `text-base`, at most 72 characters wide, headings from the scale. Code in `font-mono` on `bg-muted`.", "zh": "正文 `text-base`，一行不超过 40 个汉字，标题用档位里的字号。代码用 `font-mono` 加 `bg-muted`。" } } },
+    { "need": { "en": "A person", "zh": "人" }, "answer": { "kind": "shadcn", "name": "avatar", "note": { "en": "Always with the name next to it, and initials when there is no picture.", "zh": "旁边一定有名字，没照片时显示首字。" } } },
+    { "need": { "en": "Sign in", "zh": "登录" }, "answer": { "kind": "rules", "note": { "en": "One centred card, `max-w-sm`: `form-row` twice, one `async-button`. Errors above the button, never as a popup.", "zh": "居中一张卡片，`max-w-sm`：两个 `form-row`，一个 `async-button`。报错写在按钮上方，不弹窗。" } } },
+    { "need": { "en": "Nothing here fits", "zh": "上面都不合适" }, "answer": { "kind": "rules", "note": { "en": "Build it from the closest shadcn/ui part, with variables and sizes from the scale only, and leave a comment at the top: `not covered by the standard`.", "zh": "用最接近的 shadcn/ui 件来拼，只用变量和档位里的数值，并在文件开头注明 `not covered by the standard`。" } } }
+  ]
+}
