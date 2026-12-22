@@ -1,0 +1,154 @@
+// Writes what people and their tools download: the registry, the Markdown pages,
+// llms.txt, DESIGN.md and the Skill's reference files.
+import fs from "node:fs"
+import path from "node:path"
+import { fileURLToPath } from "node:url"
+import ts from "typescript"
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
+const read = (p) => fs.readFileSync(path.join(root, p), "utf8")
+const write = (p, text) => { fs.mkdirSync(path.dirname(path.join(root, p)), { recursive: true }); fs.writeFileSync(path.join(root, p), text) }
+export const SITE = "https://yihuanliu731.github.io/holdfast-ui"
+// The files are the same for every Base UI style; only the shadcn/ui parts next to them differ.
+export const STYLES = ["nova", "vega", "maia", "lyra", "mira", "luma", "rhea", "sera"].map((s) => `base-${s}`)
+const { version } = JSON.parse(read("package.json"))
+const tokens = JSON.parse(read("design/tokens.json"))
+const REQUIRES = "Needs React 19, Tailwind CSS v4 and shadcn/ui with a Base UI style (base-*)."
+
+const evaluate = async (p) => (await import(`data:text/javascript,${encodeURIComponent(ts.transpileModule(read(p), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText)}`)).meta
+const names = fs.readdirSync(path.join(root, "registry")).filter((n) => n !== "lib" && fs.existsSync(path.join(root, "registry", n, "meta.ts"))).sort()
+export const metas = Object.fromEntries(await Promise.all(names.map(async (n) => [n, await evaluate(`registry/${n}/meta.ts`)])))
+const libs = fs.readdirSync(path.join(root, "registry/lib")).filter((f) => f !== "meta.ts").map((f) => ({ file: f, name: `lib-${f.replace(/\.tsx?$/, "")}` }))
+
+const states = ["success", "warning", "info"]
+const statusVars = (code) => {
+  const used = states.filter((s) => new RegExp(`-${s}\\b`).test(code))
+  if (!used.length) return {}
+  const pick = (mode) => Object.fromEntries(used.flatMap((s) => [[s, tokens[mode][s]], [`${s}-foreground`, tokens[mode][`${s}-foreground`]]]))
+  return { cssVars: { theme: Object.fromEntries(used.flatMap((s) => [[`color-${s}`, `var(--${s})`], [`color-${s}-foreground`, `var(--${s}-foreground)`]])), light: pick("light"), dark: pick("dark") } }
+}
+const imports = (code, re) => [...new Set([...code.matchAll(re)].map((m) => m[1]))]
+const ourUrl = (style, name) => `${SITE}/r/${style}/${name}.json`
+const packages = (code) => imports(code, /from "([^"@./][^"]*|@[^/"]+\/[^"]+)"/g).filter((p) => !p.startsWith("@/") && !/^react(\/|$|-dom)/.test(p)).map((p) => (p.startsWith("@") ? p.split("/").slice(0, 2).join("/") : p.split("/")[0])).filter((p, i, a) => a.indexOf(p) === i).sort()
+
+for (const style of STYLES) {
+  const deps = (code) => [...imports(code, /@\/registry\/base-nova\/ui\/([\w-]+)/g), ...imports(code, /holdfast-ui\/([\w-]+)"/g).map((n) => ourUrl(style, libs.some((l) => l.name === `lib-${n}`) ? `lib-${n}` : n))]
+  const items = []
+  const put = (item) => { items.push(item); write(`site/public/r/${style}/${item.name}.json`, JSON.stringify({ $schema: "https://ui.shadcn.com/schema/registry-item.json", ...item }, null, 2) + "\n") }
+  for (const { file, name } of libs) {
+    const code = read(`registry/lib/${file}`)
+    put({ name, type: "registry:lib", title: name, description: "Shared by the holdfast-ui components.", dependencies: packages(code), registryDependencies: deps(code), files: [{ path: `registry/base-nova/lib/holdfast-ui/${file}`, type: "registry:lib", content: code }], meta: { version } })
+  }
+  for (const name of names) {
+    const code = read(`registry/${name}/component.tsx`), m = metas[name]
+    put({ name, type: "registry:component", title: m.title.en, description: m.summary.en, dependencies: packages(code), registryDependencies: deps(code), ...statusVars(code), files: [{ path: `registry/base-nova/components/holdfast-ui/${name}.tsx`, type: "registry:component", content: code }], docs: `${REQUIRES} ${SITE}/c/${name}.md`, meta: { version } })
+  }
+  put({ name: "theme", type: "registry:theme", title: tokens.name, description: "The colours of the holdfast-ui design standard, light and dark.", cssVars: { theme: Object.fromEntries(states.flatMap((s) => [[`color-${s}`, `var(--${s})`], [`color-${s}-foreground`, `var(--${s}-foreground)`]])), light: { radius: tokens.radius, ...tokens.light }, dark: tokens.dark }, meta: { version } })
+  write(`site/public/r/${style}/registry.json`, JSON.stringify({ $schema: "https://ui.shadcn.com/schema/registry.json", name: "holdfast-ui", homepage: SITE, items: items.map(({ files, ...i }) => ({ ...i, files: files?.map(({ content, ...f }) => { void content; return f }) })) }, null, 2) + "\n")
+}
+
+// ---- Words -----------------------------------------------------------------
+const rules = JSON.parse(read("design/rules.json"))
+const table = (head, rows) => [`| ${head.join(" | ")} |`, `|${head.map(() => "---").join("|")}|`, ...rows.map((r) => `| ${r.map((c) => String(c ?? "").replaceAll("|", "\\|").replaceAll("\n", " ")).join(" | ")} |`)].join("\n")
+const T = {
+  en: { install: "Install", needs: REQUIRES, usage: "Use", when: "When to use it", not: "When to use something else", props: "Props", head: ["Name", "Type", "Default", "What it does"], keys: "Keyboard", keyHead: ["Key", "What happens"], motion: "Reduced motion", tested: "What was tested", testedText: "Automatically, in Chromium and WebKit: the main task by keyboard, where focus goes, axe in light and dark, reduced motion, 320 px. Not tested: listening with a real screen reader, touch on real phones, the on-screen keyboard of a real phone.", from: "Built on", source: "Source", log: "Changes" },
+  zh: { install: "安装", needs: "需要 React 19、Tailwind CSS v4，以及 shadcn/ui 的 Base UI 样式（base-*）。", usage: "用法", when: "什么时候用", not: "什么时候别用", props: "参数", head: ["名字", "类型", "默认", "作用"], keys: "键盘", keyHead: ["按键", "会怎样"], motion: "减少动画时", tested: "测过什么", testedText: "在 Chromium 和 WebKit 里自动测过：只用键盘走完主流程、焦点去向、axe 明暗两套、减少动画、320 像素宽。没测：用真的读屏软件听、真手机上的触摸、真手机的屏幕键盘。", from: "用到的上游组件", source: "源码", log: "更新记录" },
+}
+export function markdown(name, lang) {
+  const m = metas[name], t = T[lang], list = (xs) => xs.map((x) => `- ${x[lang]}`).join("\n")
+  return `# ${m.title[lang]} (\`${name}\`)
+
+${m.summary[lang]}
+
+## ${t.install}
+
+${t.needs}
+
+\`\`\`sh
+npx shadcn@latest registry add "@holdfast-ui=${SITE}/r/{style}/{name}.json"
+npx shadcn@latest add @holdfast-ui/${name}
+\`\`\`
+
+## ${t.usage}
+
+\`\`\`tsx
+${m.usage.trim()}
+\`\`\`
+
+## ${t.when}
+
+${list(m.whenToUse)}
+
+## ${t.not}
+
+${list(m.whenNotToUse)}
+
+## ${t.props}
+
+${m.props.map((p) => `### ${p.of}\n\n${table(t.head, p.items.map((i) => [`\`${i.name}\``, `\`${i.type}\``, i.default ? `\`${i.default}\`` : "", i.description[lang]]))}`).join("\n\n")}
+
+## ${t.keys}
+
+${table(t.keyHead, m.keyboard.map((k) => [k.keys, k.does[lang]]))}
+
+## ${t.motion}
+
+${m.reducedMotion[lang]}
+
+## ${t.tested}
+
+${t.testedText}
+
+## ${t.from}
+
+${[...m.requires.map((r) => `- shadcn/ui \`${r}\``), ...m.uses.map((r) => `- holdfast-ui \`${r}\``)].join("\n") || "-"}
+
+## ${t.log}
+
+${m.changelog.map((c) => `- ${c.version}, ${c.date}: ${c.note[lang]}`).join("\n")}
+
+## ${t.source}
+
+\`\`\`tsx
+${read(`registry/${name}/component.tsx`).trim()}
+\`\`\`
+`
+}
+for (const n of names) { write(`site/public/c/${n}.md`, markdown(n, "en")); write(`site/public/zh/c/${n}.md`, markdown(n, "zh")) }
+
+const install = (a) => (a.kind === "ours" ? `\`npx --no-install holdfast-ui add @holdfast-ui/${a.name}\`` : a.kind === "shadcn" ? `\`npx --no-install holdfast-ui add ${a.name}\`` : "")
+const needsTable = table(["You need", "Use", "Note", "Install"], rules.needs.filter((n) => n.answer.kind !== "ours" || metas[n.answer.name]).map(({ need, answer: a }) => [need.en, a.kind === "ours" ? `**${a.name}** (holdfast-ui)` : a.kind === "shadcn" ? `${a.name} (shadcn/ui)` : "your own, by the rules", a.note.en, install(a)]))
+const ruleText = rules.sections.map((s) => `## ${s.title.en}\n\n${s.rules.map((r) => `- **${r.id}**${r.checkable ? " (checked)" : ""} ${r.text.en}${r.good || r.bad ? `\n  ${[r.good && `Good: \`${r.good}\``, r.bad && `Bad: \`${r.bad}\``].filter(Boolean).join(" ")}` : ""}`).join("\n")}`).join("\n\n")
+const design = `# Design standard
+
+Generated from \`design/\`, version ${version}. Rules marked "checked" are counted by \`holdfast-ui audit\`. The others need eyes.
+
+${ruleText}
+
+## What to use for what
+
+${needsTable}
+`
+write("DESIGN.md", design)
+write("skills/holdfast-ui/references/standard.md", `# The standard\n\nVersion ${version}. Rules marked "checked" are counted by \`audit\`. The others need eyes.\n\n${ruleText}\n`)
+write("skills/holdfast-ui/references/what-to-use.md", `# What to use for what\n\nVersion ${version}. Look the need up here before writing any interface code.\n\n${needsTable}\n`)
+write("skills/holdfast-ui/references/components.md", `# The components\n\nVersion ${version}. Import from \`@/components/holdfast-ui/<name>\`. Use only the props listed here.\n\n${names.map((n) => { const m = metas[n]; return `## ${n}\n\n${m.summary.en}\n\nUse it for: ${m.whenToUse.map((x) => x.en).join(" ")}\nUse something else for: ${m.whenNotToUse.map((x) => x.en).join(" ")}\n\n\`\`\`tsx\n${m.usage.trim()}\n\`\`\`\n\n${m.props.map((p) => `${p.of}: ${p.items.map((i) => `\`${i.name}\` ${i.type.replaceAll("\n", " ")}${i.default ? ` = ${i.default}` : ""}`).join("; ")}`).join("\n\n")}` }).join("\n\n")}\n`)
+write("site/public/llms.txt", `# Holdfast UI
+
+> React components that finish the job, on top of shadcn/ui and Base UI. A design standard an AI can follow and a command that checks it. Updates that keep your edits.
+
+${REQUIRES}
+
+## Components
+
+${names.map((n) => `- [${n}](${SITE}/c/${n}.md): ${metas[n].summary.en}`).join("\n")}
+
+## The standard
+
+- [Design standard](${SITE}/DESIGN.md): colours, type, space, states, words, and what to use for what
+`)
+write("site/public/DESIGN.md", design)
+
+// What the site shows about where things come from.
+if (fs.existsSync(path.join(root, "originals"))) fs.cpSync(path.join(root, "originals"), path.join(root, "site/public/originals"), { recursive: true })
+console.log(`${names.length} components, ${libs.length} shared files, ${STYLES.length} styles`)

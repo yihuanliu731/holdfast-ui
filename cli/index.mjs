@@ -1,0 +1,72 @@
+#!/usr/bin/env node
+import fs from "node:fs"
+import path from "node:path"
+import { fileURLToPath } from "node:url"
+import { parseArgs } from "node:util"
+import { Project, Stop } from "./project.mjs"
+
+const HERE = path.dirname(fileURLToPath(import.meta.url))
+export const VERSION = JSON.parse(fs.readFileSync(path.join(HERE, "../package.json"), "utf8")).version
+const HELP = `holdfast-ui ${VERSION}
+
+Components
+  add <name…>             install, and keep the original so it can be updated later
+                          "button" is shadcn/ui, "@holdfast-ui/confirm" is ours
+  track <name…>           the same for components you already have
+      --from <commit>       the commit that has the untouched file
+  status                  what you changed, and what is new upstream
+  update [name…]          bring in what is new and keep what you changed
+      --dry-run             only show it
+      --install             also install new npm packages
+      --force               go ahead with uncommitted changes
+  resolve <name> --mine | --theirs | --edited | --merged
+
+Design standard
+  init                    put the Skill, the rules for your AI and the check into this project
+  uninit                  take all of it out again
+  audit [folder]          count what does not follow the standard
+      --max <n>             fail when there are more than n problems
+      --baseline <file>     only count what is new
+  theme <#hex>            a full light and dark theme from one colour
+      --check <file.css>    check the contrast of an existing one
+
+Everywhere: --cwd <folder>, --json, --help, --version`
+
+const io = { out: (s) => process.stdout.write(s + "\n"), err: (s) => process.stderr.write(s + "\n") }
+
+async function main(argv) {
+  const [command, ...rest] = argv
+  if (!command || command === "--help" || command === "help") return io.out(HELP), 0
+  if (command === "--version") return io.out(VERSION), 0
+  // These two read their own options.
+  const cwdAt = rest.indexOf("--cwd"), cwd = path.resolve(cwdAt >= 0 ? rest[cwdAt + 1] : process.cwd())
+  const own = cwdAt >= 0 ? rest.toSpliced(cwdAt, 2) : rest
+  if (command === "audit") return (await import("./audit.mjs")).runAudit(own, { cwd, ...io })
+  if (command === "theme") return (await import("./theme.mjs")).runTheme(own, { cwd, ...io })
+
+  const { values: v, positionals: names } = parseArgs({
+    args: own, allowPositionals: true,
+    options: { from: { type: "string" }, "dry-run": { type: "boolean" }, json: { type: "boolean" }, force: { type: "boolean" }, install: { type: "boolean" }, "no-install": { type: "boolean" }, mine: { type: "boolean" }, theirs: { type: "boolean" }, edited: { type: "boolean" }, merged: { type: "boolean" }, accept: { type: "string" }, yes: { type: "boolean" }, theme: { type: "boolean" }, ci: { type: "boolean" }, touch: { type: "boolean" } },
+  })
+  const project = new Project(cwd), c = await import("./components.mjs"), need = () => { if (!names.length) throw new Stop(`Which one? For example: ${command} button`) }
+  switch (command) {
+    case "add": need(); await c.add(project, names, { io, install: !v["no-install"] }); return 0
+    case "track": { need(); const r = await c.track(project, names, { io, from: v.from }); return r.some((x) => !x.kind) ? 1 : 0 }
+    case "status": await c.status(project, { io, json: v.json }); return 0
+    case "update": { const r = await c.update(project, names, { io, dryRun: v["dry-run"], force: v.force, install: v.install, json: v.json }); return r.waiting.length || r.failed.length ? 1 : 0 }
+    case "resolve": {
+      need()
+      const choice = ["mine", "theirs", "edited", "merged"].filter((k) => v[k])
+      if (choice.length !== 1) throw new Stop("Say how: --mine, --theirs, --edited or --merged.")
+      await c.resolve(project, names[0], choice[0], { io, accept: v.accept, interactive: Boolean(process.stdin.isTTY && process.stdout.isTTY) }); return 0
+    }
+    case "init": return (await import("./init.mjs")).init(project, { io, version: VERSION, dryRun: v["dry-run"], yes: v.yes, theme: v.theme, ci: v.ci, touch: v.touch })
+    case "uninit": return (await import("./init.mjs")).uninit(project, { io, dryRun: v["dry-run"], yes: v.yes })
+    default: throw new Stop(`There is no "${command}". Run with --help to see what there is.`)
+  }
+}
+
+main(process.argv.slice(2)).then((code) => { process.exitCode = code ?? 0 }, (error) => {
+  io.err(error instanceof Stop || error?.code?.startsWith("ERR_PARSE_ARGS") ? error.message : error.stack)
+  process.exitCode = 2
+})

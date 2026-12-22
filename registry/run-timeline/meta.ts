@@ -1,0 +1,49 @@
+import type { Meta } from "../lib/meta"
+
+export const meta: Meta = {
+  name: "run-timeline",
+  title: { en: "Run timeline", zh: "运行时间线" },
+  summary: {
+    en: "The steps of a long run in a box of fixed height that follows the current one, and stops following as soon as you scroll back.",
+    zh: "长任务的步骤放在限高的框里，自动跟着当前这一步；你往回翻，它就不跟了。",
+  },
+  group: "agent",
+  requires: ["badge", "button", "card"],
+  uses: [],
+  npm: ["cn", "lucide-react"],
+  whenToUse: [
+    { en: "An agent, a deploy or an import that goes through named steps while someone watches.", zh: "agent、部署、导入这类有步骤、有人盯着看的任务。" },
+  ],
+  whenNotToUse: [
+    { en: "One wait with no steps. Use `async-button`.", zh: "只是等一下、没有步骤的事，用 `async-button`。" },
+    { en: "Steps that still need a person’s yes. Use `plan-review` first.", zh: "步骤还要人逐条点头的，先用 `plan-review`。" },
+  ],
+  usage: `import { RunTimeline } from "@/components/holdfast-ui/run-timeline"
+
+<RunTimeline steps={run.steps} paused={run.paused} onPause={run.pause} onResume={run.resume} />`,
+  props: [{
+    of: "RunTimeline",
+    items: [
+      { name: "steps", type: "{ id, title, detail?, status }[]", description: { en: "`status` is queued, running, waiting, done, failed or skipped. List the steps to come as queued so their place is held.", zh: "`status` 有 queued、running、waiting、done、failed、skipped。还没走到的也先传进来占位。" } },
+      { name: "onPause", type: "() => void", description: { en: "Shows a pause button while the run is unfinished.", zh: "没跑完时显示暂停按钮。" } },
+      { name: "onResume", type: "() => void", description: { en: "Shows a resume button when `paused`.", zh: "`paused` 时显示继续按钮。" } },
+      { name: "paused", type: "boolean", default: "false", description: { en: "Whether the run is paused.", zh: "现在是不是暂停着。" } },
+      { name: "maxHeight", type: "number | string", default: "320", description: { en: "Height of the scrolling list.", zh: "步骤列表最高多少。" } },
+      { name: "title", type: "string", default: '"Run"', description: { en: "Heading of the card.", zh: "卡片标题。" } },
+      { name: "labels", type: "Partial<labels>", description: { en: "Replace any of the built-in texts.", zh: "换掉自带的文字。" } },
+      { name: "className", type: "string", description: { en: "Classes for the card.", zh: "给卡片加类名。" } },
+    ],
+  }],
+  keyboard: [
+    { keys: "Tab", does: { en: "To the list, then the buttons.", zh: "到步骤列表，再到按钮。" } },
+    { keys: "↑ ↓ PageUp PageDown Home End", does: { en: "Scroll the list. Scrolling back stops the following.", zh: "滚动列表。往回翻就停止跟随。" } },
+    { keys: "Enter / Space", does: { en: "On “Back to current step”, follows again.", zh: "按「回到当前」重新跟随。" } },
+  ],
+  reducedMotion: { en: "The spinner stands still. The list always jumps, it never glides.", zh: "转圈图标停住。列表本来就是直接跳到位，不做滑动。" },
+  knobs: [
+    { prop: "speed", kind: "range", min: 400, max: 4000, step: 200, unit: "ms", default: 1500, label: { en: "Time per step", zh: "每步耗时" } },
+    { prop: "maxHeight", kind: "range", min: 160, max: 520, step: 40, unit: "px", default: 320, label: { en: "Height", zh: "高度" } },
+  ],
+  credits: [{ name: "Inspora: rollback timeline", url: "https://www.inspora.design", note: { en: "The idea of a list that follows the running step.", zh: "列表跟着正在跑的那一步走，这个想法来自它。" } }],
+  changelog: [{ version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
+}

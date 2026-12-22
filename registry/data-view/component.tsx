@@ -1,0 +1,291 @@
+"use client"
+
+import * as React from "react"
+import { CircleAlertIcon, InboxIcon, LoaderCircleIcon, SearchXIcon, TriangleAlertIcon } from "lucide-react"
+import { cn } from "cn"
+
+import { Button } from "@/registry/base-nova/ui/button"
+import { Skeleton } from "@/registry/base-nova/ui/skeleton"
+import { useLabels, useLocale } from "@/registry/base-nova/lib/holdfast-ui/labels"
+import { LiveRegion } from "@/registry/base-nova/lib/holdfast-ui/live-region"
+import { touch } from "@/registry/base-nova/lib/holdfast-ui/motion"
+import { useLatestRequest } from "@/registry/base-nova/lib/holdfast-ui/use-latest-request"
+
+export const dataViewLabels = {
+  en: {
+    region: "Results",
+    loading: "Loading…",
+    slow: "Still loading. This is taking longer than usual.",
+    loaded: "Loaded",
+    refreshing: "Refreshing…",
+    recovered: "Up to date again",
+    failed: "Couldn’t load this.",
+    stale: "Couldn’t refresh. You’re seeing what loaded earlier.",
+    repeated: (attempt: number, time: string) => `Still failing: attempt ${attempt} failed${time && ` at ${time}`}.`,
+    retry: "Try again",
+    retrying: "Trying again…",
+    empty: "Nothing here yet",
+    noMatches: "Nothing matches these filters",
+    clearFilters: "Clear filters",
+  },
+  zh: {
+    region: "内容",
+    loading: "正在加载…",
+    slow: "还在加载，这次比平时久。",
+    loaded: "加载好了",
+    refreshing: "正在刷新…",
+    recovered: "已经更新到最新",
+    failed: "没加载出来。",
+    stale: "没刷新成功，现在看到的是之前的内容。",
+    repeated: (attempt: number, time: string) => `还是不行：第 ${attempt} 次也失败了${time && `（${time}）`}。`,
+    retry: "再试一次",
+    retrying: "正在重试…",
+    empty: "这里还没有内容",
+    noMatches: "没有符合筛选条件的内容",
+    clearFilters: "清除筛选",
+  },
+}
+
+export type DataViewStatus = "loading" | "ready" | "error"
+
+export interface DataViewProps<T> {
+  status: DataViewStatus
+  /** Once this is defined it stays on screen, whatever happens to later requests. */
+  data: T | undefined
+  children: (data: T) => React.ReactNode
+  /** Without it, an empty array counts as empty. */
+  isEmpty?: boolean | ((data: T) => boolean)
+  /** A filter or a search is narrowing the result. */
+  filtered?: boolean
+  onClearFilters?: () => void
+  /** A request is running that the reader should know about. Leave background polling out. */
+  refreshing?: boolean
+  error?: unknown
+  /** How many requests in a row have failed. */
+  attempt?: number
+  /** When the last one failed, in milliseconds since 1970. */
+  failedAt?: number
+  onRetry?: () => void
+  /** Stands in for the content during the first load. */
+  skeleton?: React.ReactNode
+  /** Replaces the built-in "nothing here yet", for example to offer the next step. */
+  empty?: React.ReactNode
+  labels?: Partial<(typeof dataViewLabels)["en"]>
+  className?: string
+}
+
+export function DataView<T>({ status, data, children, isEmpty, filtered = false, onClearFilters, refreshing = false, error, attempt = 0, failedAt, onRetry, skeleton, empty, labels, className }: DataViewProps<T>) {
+  const t = useLabels(dataViewLabels, labels)
+  const locale = useLocale()
+  const failed = status === "error" || (error !== undefined && error !== null && error !== false)
+  const waiting = data === undefined && !failed
+
+  // 0: show nothing yet, 1: placeholder, 2: also say what is going on.
+  const [stage, setStage] = React.useState(0)
+  React.useEffect(() => {
+    if (!waiting) return
+    const placeholder = setTimeout(() => setStage(1), 400)
+    const explain = setTimeout(() => setStage(2), 3000)
+    return () => {
+      clearTimeout(placeholder)
+      clearTimeout(explain)
+      setStage(0)
+    }
+  }, [waiting])
+
+  const nothing = data !== undefined && (typeof isEmpty === "function" ? isEmpty(data) : (isEmpty ?? (Array.isArray(data) && data.length === 0)))
+  // While a request runs, `data` still answers the previous question. Judge an empty
+  // result by the filters it was fetched with, or clearing them flashes "nothing yet".
+  const [answeredFiltered, setAnsweredFiltered] = React.useState(filtered)
+  if (!refreshing && answeredFiltered !== filtered) setAnsweredFiltered(filtered)
+  const narrowed = refreshing ? answeredFiltered : filtered
+
+  const time = failedAt ? new Date(failedAt).toLocaleTimeString(locale === "zh" ? "zh-CN" : "en-US") : ""
+  const problem = attempt > 1 ? t.repeated(attempt, time) : data === undefined ? t.failed : t.stale
+
+  const [past, setPast] = React.useState({ failed: false, waited: false })
+  if ((failed && !past.failed) || (stage > 0 && !past.waited)) setPast({ failed: past.failed || failed, waited: past.waited || stage > 0 })
+
+  const announcement = failed ? problem
+    : data === undefined ? (stage === 2 ? t.slow : "")
+    : nothing ? (narrowed ? t.noMatches : t.empty)
+    : past.failed ? t.recovered
+    : past.waited ? t.loaded
+    : ""
+  // An ordinary refresh says nothing: hold the last message until there is an outcome.
+  const [spoken, setSpoken] = React.useState(announcement)
+  if (!(refreshing && data !== undefined && !failed) && spoken !== announcement) setSpoken(announcement)
+
+  const root = React.useRef<HTMLDivElement>(null)
+  const focused = React.useRef<Element | null>(null)
+  // Retry and "clear filters" vanish when they work. Keep the keyboard here, not on <body>.
+  React.useLayoutEffect(() => {
+    if (!focused.current || focused.current.isConnected) return
+    focused.current = null
+    if (document.activeElement === document.body) root.current?.focus()
+  })
+
+  const retry = onRetry && (
+    <Button
+      variant="outline"
+      size="sm"
+      aria-disabled={refreshing || undefined}
+      className={cn(touch, "aria-disabled:cursor-progress aria-disabled:opacity-80")}
+      onClick={() => { if (!refreshing) onRetry() }}
+    >
+      {refreshing && <LoaderCircleIcon aria-hidden className="animate-spin motion-reduce:animate-none" />}
+      {refreshing ? t.retrying : t.retry}
+    </Button>
+  )
+  const Alarm = attempt > 1 ? CircleAlertIcon : TriangleAlertIcon
+  const alarm = <Alarm aria-hidden className={cn("size-4 shrink-0", attempt > 1 ? "text-destructive" : "text-warning")} />
+
+  let body: React.ReactNode
+  if (data === undefined && failed) {
+    body = (
+      <div data-slot="data-view-error" className={cn("flex flex-col items-center gap-3 rounded-xl border p-8 text-center text-sm", attempt > 1 && "border-destructive")}>
+        {alarm}
+        <p className="max-w-full wrap-anywhere">{problem}</p>
+        {retry}
+      </div>
+    )
+  } else if (data === undefined) {
+    body = stage > 0 && (
+      <div data-slot="data-view-loading" className="flex flex-col gap-3">
+        {stage === 2 && <p className="text-sm text-muted-foreground">{t.slow}</p>}
+        <div aria-hidden className="flex flex-col gap-3 **:data-[slot=skeleton]:motion-reduce:animate-none">
+          {skeleton ?? ["w-full", "w-5/6", "w-2/3"].map((width) => <Skeleton key={width} className={cn("h-9", width)} />)}
+        </div>
+        <span className="sr-only">{t.loading}</span>
+      </div>
+    )
+  } else {
+    const Blank = narrowed ? SearchXIcon : InboxIcon
+    body = (
+      <>
+        {failed ? (
+          <div data-slot="data-view-notice" className={cn("flex flex-wrap items-center gap-2 rounded-lg border bg-card p-3 text-sm text-card-foreground", attempt > 1 && "border-destructive")}>
+            {alarm}
+            <p className="min-w-40 flex-1 wrap-anywhere">{problem}</p>
+            {retry}
+          </div>
+        ) : (
+          // The line is always there, so the content does not jump when a refresh starts.
+          <div className="flex min-h-5 items-center justify-end gap-1.5 text-xs text-muted-foreground">
+            {refreshing && (
+              <>
+                <LoaderCircleIcon aria-hidden className="size-3 animate-spin motion-reduce:animate-none" />
+                {t.refreshing}
+              </>
+            )}
+          </div>
+        )}
+        {!nothing ? (
+          <div data-slot="data-view-content" className="min-w-0">{children(data)}</div>
+        ) : !narrowed && empty !== undefined ? (
+          empty
+        ) : (
+          <div data-slot="data-view-empty" className="flex flex-col items-center gap-3 rounded-xl border border-dashed p-8 text-center text-sm">
+            <Blank aria-hidden className="size-5 text-muted-foreground" />
+            <p className="max-w-full wrap-anywhere">{narrowed ? t.noMatches : t.empty}</p>
+            {narrowed && onClearFilters && (
+              <Button variant="outline" size="sm" className={touch} aria-disabled={refreshing || undefined} onClick={() => { if (!refreshing) onClearFilters() }}>
+                {t.clearFilters}
+              </Button>
+            )}
+          </div>
+        )}
+      </>
+    )
+  }
+
+  return (
+    <div
+      ref={root}
+      data-slot="data-view"
+      role="group"
+      aria-label={t.region}
+      aria-busy={refreshing || waiting || undefined}
+      tabIndex={-1}
+      className={cn("flex w-full min-w-0 flex-col gap-2 rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50", className)}
+      onFocus={(event) => { focused.current = event.target }}
+      onBlur={(event) => {
+        const left = event.target
+        // Removing a focused element also blurs it, so look again once the DOM has settled.
+        queueMicrotask(() => {
+          if (left.isConnected && !root.current?.contains(document.activeElement)) focused.current = null
+        })
+      }}
+    >
+      {body}
+      <LiveRegion message={spoken} />
+    </div>
+  )
+}
+
+interface AsyncState<T> {
+  deps: React.DependencyList
+  data?: T
+  error?: unknown
+  attempt: number
+  failedAt?: number
+  pending: boolean
+}
+
+const sameDeps = (a: React.DependencyList, b: React.DependencyList) => a.length === b.length && a.every((value, i) => Object.is(value, b[i]))
+
+/**
+ * Fetches on mount and whenever `deps` change, keeping the last answer while the
+ * next one is on its way. Spread the result into `<DataView>`.
+ *
+ * `reload({ background: true })` is for polling: it shows no sign of itself, a
+ * failure changes nothing, and it is skipped while another request is running.
+ */
+export function useAsyncData<T>(fetcher: (signal: AbortSignal) => Promise<T>, deps: React.DependencyList) {
+  const { run } = useLatestRequest()
+  const [state, setState] = React.useState<AsyncState<T>>({ deps, attempt: 0, pending: true })
+  const latest = React.useRef({ fetcher, deps })
+  React.useLayoutEffect(() => {
+    latest.current = { fetcher, deps }
+  })
+  const running = React.useRef(false)
+
+  const reload = React.useCallback(async (options?: { background?: boolean }) => {
+    const background = options?.background === true
+    if (background && running.current) return
+    const asked = latest.current.deps
+    running.current = true
+    if (!background) {
+      // A different question starts with a clean record; the same one keeps its error until it succeeds.
+      setState((s) => (sameDeps(s.deps, asked) ? { ...s, pending: true } : { deps: asked, data: s.data, attempt: 0, pending: true }))
+    }
+    try {
+      const answer = await run((signal) => latest.current.fetcher(signal))
+      if (!answer) return
+      running.current = false
+      setState({ deps: asked, data: answer.value, attempt: 0, pending: false })
+    } catch (error) {
+      running.current = false
+      if (!background) setState((s) => ({ ...s, error, attempt: s.attempt + 1, failedAt: Date.now(), pending: false }))
+    }
+  }, [run])
+
+  React.useEffect(() => {
+    void reload()
+  }, deps)
+
+  // Known during render, before the effect runs, so no frame shows old data as current.
+  const outdated = !sameDeps(state.deps, deps)
+  const error = outdated ? undefined : state.error
+  const status: DataViewStatus = state.data !== undefined ? "ready" : error !== undefined ? "error" : "loading"
+  return {
+    status,
+    data: state.data,
+    error,
+    attempt: outdated ? 0 : state.attempt,
+    failedAt: outdated ? undefined : state.failedAt,
+    refreshing: outdated || state.pending,
+    onRetry: () => void reload(),
+    reload,
+  }
+}

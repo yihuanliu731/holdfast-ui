@@ -42,3 +42,65 @@ export function mix(a, b, share) {
   const [x, y] = [parseHex(a), parseHex(b)]
   return toHex(x.map((c, i) => c * share + y[i] * (1 - share)))
 }
+
+const CHANNEL = String.raw`([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?(?:%|deg|turn|rad|grad)?|none)`
+const TRIPLE = new RegExp(`^${CHANNEL}(?:\\s*,\\s*|\\s+)${CHANNEL}(?:\\s*,\\s*|\\s+)${CHANNEL}(?:\\s*[,/]\\s*${CHANNEL})?$`, "i")
+
+/** A number, or a percentage of `whole`. */
+const amount = (text, whole = 1) => (text === "none" ? 0 : text.endsWith("%") ? (parseFloat(text) / 100) * whole : parseFloat(text))
+const degrees = (text) => (text === "none" ? 0 : parseFloat(text) * (text.endsWith("turn") ? 360 : text.endsWith("grad") ? 0.9 : text.endsWith("rad") ? 180 / Math.PI : 1))
+
+function hslToRgb(h, s, l) {
+  const channel = (n) => {
+    const k = (n + (((h % 360) + 360) % 360) / 30) % 12
+    return l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1))
+  }
+  return [channel(0), channel(8), channel(4)]
+}
+
+/**
+ * Reads the colour forms found in theme files: hex, rgb(), hsl(), oklch(),
+ * and the bare `222 47% 11%` triplet of older shadcn themes.
+ * Returns sRGB channels 0 to 1 and an alpha, or null for anything else.
+ */
+export function parseColor(input) {
+  const text = String(input).trim().toLowerCase()
+  if (text === "white") return { rgb: [1, 1, 1], alpha: 1 }
+  if (text === "black") return { rgb: [0, 0, 0], alpha: 1 }
+  if (text === "transparent") return { rgb: [0, 0, 0], alpha: 0 }
+  if (text.startsWith("#")) {
+    const m = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/.exec(text)
+    if (!m) return null
+    const full = m[1].length < 6 ? [...m[1]].map((x) => x + x).join("") : m[1]
+    const [r, g, b, a = 1] = full.match(/../g).map((x) => parseInt(x, 16) / 255)
+    return { rgb: [r, g, b], alpha: a }
+  }
+  const call = /^(rgba?|hsla?|oklch)\((.*)\)$/.exec(text)
+  const kind = call ? call[1].replace(/a$/, "") : "hsl"
+  const m = TRIPLE.exec(call ? call[2].trim() : text)
+  if (!m) return null
+  const [, x, y, z, a] = m
+  // Without a function name only the shadcn triplet counts: "4px 8px" or "1 2 3" are not colours.
+  if (!call && !(y.endsWith("%") && z.endsWith("%"))) return null
+  const alpha = a === undefined ? 1 : clamp(amount(a))
+  let rgb
+  if (kind === "rgb") rgb = [x, y, z].map((v) => amount(v, 255) / 255)
+  else if (kind === "hsl") rgb = hslToRgb(degrees(x), clamp(parseFloat(y) / 100 || 0), clamp(parseFloat(z) / 100 || 0))
+  else rgb = oklchToRgb({ l: amount(x), c: amount(y, 0.4), h: degrees(z) }).map((v) => toGamma(clamp(v)))
+  return { rgb: rgb.map(clamp), alpha }
+}
+
+/** What is seen when `top`, with its alpha, is painted over the opaque hex `under`. */
+export function composite(top, alpha, under) {
+  return mix(top, under, clamp(alpha))
+}
+
+/** Distance between two colours in OKLab: about 0.02 is just visible. */
+export function distance(a, b) {
+  const point = (hex) => {
+    const { l, c, h } = hexToOklch(hex)
+    return [l, c * Math.cos((h * Math.PI) / 180), c * Math.sin((h * Math.PI) / 180)]
+  }
+  const [x, y] = [point(a), point(b)]
+  return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2])
+}
