@@ -81,7 +81,7 @@ test("The three numbers count problems, allowed places and what was not checked"
   assert.equal(result.findings.find((f) => f.file.endsWith("page.tsx")).note, "ignored-without-reason")
   assert.ok(result.unchecked.some((u) => u.kind === "spliced-class" && u.line === 3))
   assert.match(formatReport(result), /problems: 3 {2}allowed: 1 {2}unchecked: 2$/)
-  assert.match(formatReport(result, "zh"), /问题 4 {2}放行 1 {2}未检查 2$/)
+  assert.match(formatReport(result, "zh"), /问题 3 {2}放行 1 {2}未检查 2$/)
 })
 
 test("Tests, stories and config files are not audited", () => {
