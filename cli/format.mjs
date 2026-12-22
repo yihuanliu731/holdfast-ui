@@ -4,7 +4,7 @@
 import { createRequire } from "node:module"
 import { pathToFileURL } from "node:url"
 import * as bundled from "prettier"
-import { merge } from "./merge.mjs"
+import { fingerprint, merge } from "./merge.mjs"
 import { spread } from "./syntax.mjs"
 
 const PLAIN = { semi: false, singleQuote: false, tabWidth: 2, trailingComma: "es5", printWidth: 80 } // How shadcn/ui publishes.
@@ -68,20 +68,34 @@ export async function styleOf(file, text) {
 }
 
 /**
- * Merges in the layout of the project. When the file is exactly as its formatter
- * writes it, the merge runs on a version with every piece on its own line, and
- * the formatter puts the result back together.
+ * Merges in the layout of the project. Where lines break says nothing about what
+ * somebody changed, so breaks may not cause a conflict: the merge runs on a version
+ * with every piece on its own line, and the formatter puts the result back together.
  */
 export async function mergeInStyle(original, yours, theirs, style, options) {
-  const settings = { ...options, semi: style.semi, quote: style.quote }
+  const settings = { ...options, semi: style.semi, quote: style.quote }, unix = yours.replace(/\r\n/g, "\n"), ends = (text) => (yours.includes("\r\n") ? text.replace(/\r?\n/g, "\r\n") : text)
   const [b, t] = [await style.format(original), await style.format(theirs)]
+  if (fingerprint(unix, options.name) === fingerprint(original, options.name)) return { how: "theirs", text: ends(t), conflicts: [], notes: [] }
   const plain = merge(b, yours, t, settings)
   if (plain.how !== "merged") return plain
-  const unix = yours.replace(/\r\n/g, "\n"), steady = async (text) => (await style.format(text).catch(() => "")) === unix
-  if (!(await steady(unix)) || !(await steady(spread(unix, options.name)))) return plain
-  const fine = merge(spread(b, options.name), spread(unix, options.name), spread(t, options.name), settings)
-  if (fine.conflicts.length) return plain.conflicts.length ? { ...plain, conflicts: fine.conflicts.length < plain.conflicts.length ? fine.conflicts : plain.conflicts } : plain
-  const text = await style.format(fine.text)
-  return { ...fine, text: yours.includes("\r\n") ? text.replace(/\n/g, "\r\n") : text }
+  const tidy = await style.format(unix).catch(() => null), wasTidy = tidy === unix
+  const spreads = tidy !== null && (await style.format(spread(tidy, options.name)).catch(() => null)) === tidy
+  const apart = () => merge(spread(b, options.name), spread(tidy, options.name), spread(t, options.name), settings)
+  if (wasTidy) {
+    const fine = spreads ? apart() : plain
+    if (fine.conflicts.length) return { ...plain, conflicts: plain.conflicts.length && fine.conflicts.length < plain.conflicts.length ? fine.conflicts : plain.conflicts }
+    return fine === plain ? plain : { ...fine, text: ends(await style.format(fine.text)) }
+  }
+  if (!plain.conflicts.length) return plain
+  // The files published before mid-2026 were never formatted. If yours is still
+  // laid out like that, compare it with the original as it was.
+  const raw = style.how === "as published" ? merge(original, yours, theirs, settings) : plain
+  if (!raw.conflicts.length) return raw
+  const best = (...all) => all.reduce((a, b) => (b.conflicts.length < a.conflicts.length ? b : a))
+  if (!spreads || fingerprint(tidy, options.name) !== fingerprint(unix, options.name)) return best(plain, raw)
+  const fine = apart()
+  if (!fine.conflicts.length) return { ...fine, text: ends(await style.format(fine.text)), notes: [...fine.notes, "The line breaks in this file were tidied up along the way, so the diff is longer than the change."] }
+  // Still stuck: offer the version with the fewest places to decide.
+  const shaped = merge(b, tidy, t, settings)
+  return best(plain, raw, { ...shaped, text: ends(shaped.text) })
 }
-

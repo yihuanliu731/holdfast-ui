@@ -48,15 +48,15 @@ npx --no-install holdfast-ui track button dialog   # 给已有的组件找回原
 npx --no-install holdfast-ui update                # 拿到新东西，留住你的改动
 ```
 
-效果怎么样？我们取了 shadcn/ui 在 2026 年 1 月 5 日的全部组件，用脚本改掉其中 37 个的圆角、高度和阴影，再更新到 12 月 18 日：
+效果怎么样？我们取了 shadcn/ui 2026 年初的全部组件里后来变过的那些（Base UI 样式，就是 `shadcn add` 装下来的那份），用脚本改掉圆角、高度和阴影，再更新到 2026 年 12 月：
 
 | | 自动合好 |
 |---|---|
-| `git merge-file` | 37 个里 1 个 |
-| [regpick](https://akariworks.dev/regpick/) 0.93 | 37 个里 2 个 |
-| holdfast-ui | 37 个里 36 个 |
+| `git merge-file` | 32 个里 1 个 |
+| [regpick](https://akariworks.dev/regpick/) 0.93 | 32 个里 1 个 |
+| holdfast-ui | 32 个里 29 个 |
 
-差别只在一个想法：组件的样子都写在一长行类名里，按行比较的合并一碰就冲突。这里按一个个类名来合，两边把同一件事改成不同的值才停下来问你。改动是脚本做的，真人的改动更乱；放了几年没动过的副本，也要你多费些心。想自己跑：`node tests/replay/run.mjs`。
+如果只是加一个参数、不碰类名，三家差不多。差别只在一个想法：组件的样子都写在一长行类名里，按行比较的合并一碰就冲突。这里按一个个类名来合，两边把同一件事改成不同的值才停下来问你。改动是脚本做的，真人的改动更乱；放了几年没动过的副本，也要你多费些心。想自己跑：`node tests/replay/run.mjs`。
 
 拿不准的时候，它什么都不写，只给你看。`shadcn-sync` 和 `wingo-ui` 解决了同一个问题的一部分，也值得看看。
 

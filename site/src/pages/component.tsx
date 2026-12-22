@@ -3,7 +3,7 @@ import * as React from "react"
 import dates from "virtual:upstream-dates"
 import { registryAdd, REPO_URL, cliAdd, shadcnAdd } from "../config"
 import { BASE, href, useT } from "../lib/i18n"
-import { components, type ComponentData } from "../lib/registry"
+import { layouts, parts, type ComponentData } from "../lib/registry"
 import { tested } from "../lib/tested"
 import { Code, Command, CopyButton } from "../parts/code"
 import { Example } from "../parts/example"
@@ -33,7 +33,7 @@ export default function Component({ data }: { data: ComponentData }) {
     <div className="grid gap-8 lg:grid-cols-[11rem_minmax(0,1fr)]">
       <nav aria-label={t("Components", "组件")} className="hidden lg:block">
         <ul className="sticky top-6 flex flex-col gap-0.5">
-          {components.map((c) => (
+          {(meta.group === "page" ? layouts : parts).map((c) => (
             <li key={c.name}>
               <a href={href(locale, `components/${c.name}/`)} aria-current={c.name === meta.name ? "page" : undefined} className="block rounded-lg px-2.5 py-1.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring aria-[current=page]:bg-accent aria-[current=page]:font-medium aria-[current=page]:text-accent-foreground">
                 {c.title[locale]}
@@ -42,7 +42,7 @@ export default function Component({ data }: { data: ComponentData }) {
           ))}
         </ul>
       </nav>
-      <article className="flex min-w-0 max-w-3xl flex-col gap-10">
+      <article className={`flex min-w-0 flex-col gap-10 ${meta.group === "page" ? "" : "max-w-3xl"}`}>
         <div className="flex flex-col gap-4">
           <PageHeader title={meta.title[locale]}><Rich>{meta.summary[locale]}</Rich></PageHeader>
           <Example data={data} />

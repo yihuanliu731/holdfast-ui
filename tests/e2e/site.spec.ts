@@ -8,7 +8,7 @@ import { expect, expectAxeClean, expectNoOverflow, test } from "../helpers"
 
 const root = path.resolve(import.meta.dirname, "../..")
 const base = "/holdfast-ui/"
-const components = fs.readdirSync(path.join(root, "registry")).filter((n) => !["lib", "pages"].includes(n) && fs.existsSync(path.join(root, "registry", n, "meta.ts")))
+const components = fs.readdirSync(path.join(root, "registry")).filter((n) => n !== "lib" && fs.existsSync(path.join(root, "registry", n, "meta.ts")))
 const paths = ["", "components/", ...components.flatMap((n) => [`components/${n}/`, `components/${n}/preview/`]), "standard/", "skill/", "updates/", "theme/", "layouts/"]
 const pages = [...paths, ...paths.map((p) => `zh/${p}`)]
 

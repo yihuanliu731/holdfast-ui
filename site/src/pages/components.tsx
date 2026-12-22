@@ -1,6 +1,6 @@
 import { useLocale } from "@/registry/base-nova/lib/holdfast-ui/labels"
 import { href, useT } from "../lib/i18n"
-import { components } from "../lib/registry"
+import { parts } from "../lib/registry"
 import { card, PageHeader, Rich, Section } from "../parts/rich"
 
 export default function Components() {
@@ -14,7 +14,7 @@ export default function Components() {
     <div className="flex flex-col gap-8">
       <PageHeader title={t("Components", "组件")}>{t("Each one handles the whole of a small job, including the ways it goes wrong.", "每个组件管好一件小事的全过程，出错的时候也算在内。")}</PageHeader>
       {groups.map(([group, title]) => {
-        const list = components.filter((c) => c.group === group)
+        const list = parts.filter((c) => c.group === group)
         if (!list.length) return null
         return (
           <Section key={group} id={group} title={title}>

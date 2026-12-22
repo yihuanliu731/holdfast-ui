@@ -1,17 +1,27 @@
 {
-  "source": "shadcn-ui/ui, apps/v4/registry/new-york-v4/ui",
-  "from": {
-    "commit": "b6d845f8a6655cd83e624b7fa9a71ea924437cc1",
-    "date": "2026-01-05"
+  "source": "shadcn-ui/ui",
+  "sets": {
+    "new-york-v4": {
+      "files": "apps/v4/registry/new-york-v4/ui",
+      "from": "2026-01-05",
+      "to": "2026-12-18",
+      "commits": [
+        "b6d845f8a6655cd83e624b7fa9a71ea924437cc1",
+        "b37b8de86abf8da35698ac8a0249118959330ed6"
+      ],
+      "components": 55
+    },
+    "base-nova": {
+      "files": "what `shadcn add` downloads",
+      "from": "2025-12-12",
+      "to": "2026-07-02",
+      "components": 54
+    }
   },
-  "to": {
-    "commit": "b37b8de86abf8da35698ac8a0249118959330ed6",
-    "date": "2026-12-18"
-  },
-  "components": 55,
   "note": "The edits are made by a script. Real edits are messier.",
   "rows": [
     {
+      "set": "new-york-v4",
       "writer": "as installed",
       "edit": "radius",
       "files": 30,
@@ -23,6 +33,7 @@
       ]
     },
     {
+      "set": "new-york-v4",
       "writer": "as installed",
       "edit": "radius, height and shadow",
       "files": 37,
@@ -34,6 +45,7 @@
       ]
     },
     {
+      "set": "new-york-v4",
       "writer": "as installed",
       "edit": "one new prop",
       "files": 46,
@@ -47,6 +59,7 @@
       ]
     },
     {
+      "set": "new-york-v4",
       "writer": "as installed",
       "edit": "all of these",
       "files": 50,
@@ -60,6 +73,7 @@
       ]
     },
     {
+      "set": "new-york-v4",
       "writer": "Prettier defaults",
       "edit": "radius",
       "files": 30,
@@ -71,6 +85,7 @@
       ]
     },
     {
+      "set": "new-york-v4",
       "writer": "Prettier defaults",
       "edit": "radius, height and shadow",
       "files": 37,
@@ -82,6 +97,7 @@
       ]
     },
     {
+      "set": "new-york-v4",
       "writer": "Prettier defaults",
       "edit": "one new prop",
       "files": 46,
@@ -95,6 +111,7 @@
       ]
     },
     {
+      "set": "new-york-v4",
       "writer": "Prettier defaults",
       "edit": "all of these",
       "files": 50,
@@ -108,6 +125,7 @@
       ]
     },
     {
+      "set": "new-york-v4",
       "writer": "single quotes, semicolons, 100 wide",
       "edit": "radius",
       "files": 30,
@@ -119,6 +137,7 @@
       ]
     },
     {
+      "set": "new-york-v4",
       "writer": "single quotes, semicolons, 100 wide",
       "edit": "radius, height and shadow",
       "files": 37,
@@ -130,6 +149,7 @@
       ]
     },
     {
+      "set": "new-york-v4",
       "writer": "single quotes, semicolons, 100 wide",
       "edit": "one new prop",
       "files": 46,
@@ -144,6 +164,7 @@
       ]
     },
     {
+      "set": "new-york-v4",
       "writer": "single quotes, semicolons, 100 wide",
       "edit": "all of these",
       "files": 50,
@@ -158,6 +179,7 @@
       ]
     },
     {
+      "set": "new-york-v4",
       "writer": "Windows line endings",
       "edit": "radius",
       "files": 30,
@@ -169,6 +191,7 @@
       ]
     },
     {
+      "set": "new-york-v4",
       "writer": "Windows line endings",
       "edit": "radius, height and shadow",
       "files": 37,
@@ -180,6 +203,7 @@
       ]
     },
     {
+      "set": "new-york-v4",
       "writer": "Windows line endings",
       "edit": "one new prop",
       "files": 46,
@@ -193,6 +217,7 @@
       ]
     },
     {
+      "set": "new-york-v4",
       "writer": "Windows line endings",
       "edit": "all of these",
       "files": 50,
@@ -203,6 +228,220 @@
         "avatar.tsx (1)",
         "switch.tsx (1)",
         "tabs.tsx (3)"
+      ]
+    },
+    {
+      "set": "base-nova",
+      "writer": "as installed",
+      "edit": "radius",
+      "files": 31,
+      "git": 1,
+      "regpick": 1,
+      "holdfast-ui": 28,
+      "stopped": [
+        "command.tsx (1)",
+        "dropdown-menu.tsx (1)",
+        "navigation-menu.tsx (1)"
+      ]
+    },
+    {
+      "set": "base-nova",
+      "writer": "as installed",
+      "edit": "radius, height and shadow",
+      "files": 32,
+      "git": 1,
+      "regpick": 1,
+      "holdfast-ui": 29,
+      "stopped": [
+        "command.tsx (1)",
+        "dropdown-menu.tsx (1)",
+        "navigation-menu.tsx (1)"
+      ]
+    },
+    {
+      "set": "base-nova",
+      "writer": "as installed",
+      "edit": "one new prop",
+      "files": 45,
+      "git": 45,
+      "regpick": 44,
+      "holdfast-ui": 45,
+      "stopped": []
+    },
+    {
+      "set": "base-nova",
+      "writer": "as installed",
+      "edit": "all of these",
+      "files": 48,
+      "git": 17,
+      "regpick": 17,
+      "holdfast-ui": 45,
+      "stopped": [
+        "command.tsx (1)",
+        "dropdown-menu.tsx (1)",
+        "navigation-menu.tsx (1)"
+      ]
+    },
+    {
+      "set": "base-nova",
+      "writer": "Prettier defaults",
+      "edit": "radius",
+      "files": 31,
+      "git": 1,
+      "regpick": 1,
+      "holdfast-ui": 28,
+      "stopped": [
+        "command.tsx (1)",
+        "dropdown-menu.tsx (1)",
+        "navigation-menu.tsx (1)"
+      ]
+    },
+    {
+      "set": "base-nova",
+      "writer": "Prettier defaults",
+      "edit": "radius, height and shadow",
+      "files": 32,
+      "git": 1,
+      "regpick": 1,
+      "holdfast-ui": 29,
+      "stopped": [
+        "command.tsx (1)",
+        "dropdown-menu.tsx (1)",
+        "navigation-menu.tsx (1)"
+      ]
+    },
+    {
+      "set": "base-nova",
+      "writer": "Prettier defaults",
+      "edit": "one new prop",
+      "files": 45,
+      "git": 44,
+      "regpick": 45,
+      "holdfast-ui": 45,
+      "stopped": []
+    },
+    {
+      "set": "base-nova",
+      "writer": "Prettier defaults",
+      "edit": "all of these",
+      "files": 48,
+      "git": 16,
+      "regpick": 17,
+      "holdfast-ui": 45,
+      "stopped": [
+        "command.tsx (1)",
+        "dropdown-menu.tsx (1)",
+        "navigation-menu.tsx (1)"
+      ]
+    },
+    {
+      "set": "base-nova",
+      "writer": "single quotes, semicolons, 100 wide",
+      "edit": "radius",
+      "files": 31,
+      "git": 1,
+      "regpick": 1,
+      "holdfast-ui": 28,
+      "stopped": [
+        "command.tsx (1)",
+        "dropdown-menu.tsx (1)",
+        "navigation-menu.tsx (1)"
+      ]
+    },
+    {
+      "set": "base-nova",
+      "writer": "single quotes, semicolons, 100 wide",
+      "edit": "radius, height and shadow",
+      "files": 32,
+      "git": 1,
+      "regpick": 1,
+      "holdfast-ui": 29,
+      "stopped": [
+        "command.tsx (1)",
+        "dropdown-menu.tsx (1)",
+        "navigation-menu.tsx (1)"
+      ]
+    },
+    {
+      "set": "base-nova",
+      "writer": "single quotes, semicolons, 100 wide",
+      "edit": "one new prop",
+      "files": 45,
+      "git": 42,
+      "regpick": 42,
+      "holdfast-ui": 42,
+      "stopped": [
+        "drawer.tsx (1)",
+        "navigation-menu.tsx (1)",
+        "resizable.tsx (1)"
+      ]
+    },
+    {
+      "set": "base-nova",
+      "writer": "single quotes, semicolons, 100 wide",
+      "edit": "all of these",
+      "files": 48,
+      "git": 16,
+      "regpick": 16,
+      "holdfast-ui": 43,
+      "stopped": [
+        "command.tsx (1)",
+        "drawer.tsx (1)",
+        "dropdown-menu.tsx (1)",
+        "navigation-menu.tsx (2)",
+        "resizable.tsx (1)"
+      ]
+    },
+    {
+      "set": "base-nova",
+      "writer": "Windows line endings",
+      "edit": "radius",
+      "files": 31,
+      "git": 1,
+      "regpick": 1,
+      "holdfast-ui": 28,
+      "stopped": [
+        "command.tsx (1)",
+        "dropdown-menu.tsx (1)",
+        "navigation-menu.tsx (1)"
+      ]
+    },
+    {
+      "set": "base-nova",
+      "writer": "Windows line endings",
+      "edit": "radius, height and shadow",
+      "files": 32,
+      "git": 1,
+      "regpick": 1,
+      "holdfast-ui": 29,
+      "stopped": [
+        "command.tsx (1)",
+        "dropdown-menu.tsx (1)",
+        "navigation-menu.tsx (1)"
+      ]
+    },
+    {
+      "set": "base-nova",
+      "writer": "Windows line endings",
+      "edit": "one new prop",
+      "files": 45,
+      "git": 20,
+      "regpick": 19,
+      "holdfast-ui": 45,
+      "stopped": []
+    },
+    {
+      "set": "base-nova",
+      "writer": "Windows line endings",
+      "edit": "all of these",
+      "files": 48,
+      "git": 9,
+      "regpick": 9,
+      "holdfast-ui": 45,
+      "stopped": [
+        "command.tsx (1)",
+        "dropdown-menu.tsx (1)",
+        "navigation-menu.tsx (1)"
       ]
     }
   ],

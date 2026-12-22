@@ -59,3 +59,9 @@ describe("one-sided changes", () => {
   it("gives the same answer when run again", () => { const m = b.replace("p-2", "p-3"), t = b.replace("flex", "flex gap-1"), once = merge(b, m, t).text; assert.equal(merge(t, once, t).text, once) })
   it("keeps Windows line endings", () => { const w = (s) => s.replace(/\n/g, "\r\n"); assert.equal(merge(b, w(b.replace("p-2", "p-3")), b.replace("flex", "flex gap-1")).text, w('import { cn } from "cn"\n\nexport const a = cn("p-3 flex gap-1")\n')) })
 })
+
+describe("what counts as unchanged", () => {
+  const a = 'import { cn } from "cn"\nconst x = cn("a b", c)\nexport const P = () => <p title="One, two">Stop, now</p>\n'
+  it("class order, line breaks, quotes and trailing commas do not matter", () => assert.equal(fingerprint(a, "x.tsx"), fingerprint("import { cn } from 'cn';\nconst x = cn(\n  'b a',\n  c,\n);\nexport const P = () => (<p title='One, two'>\n  Stop, now\n</p>);\n".replace("(<p", "<p").replace("</p>)", "</p>"), "x.tsx")))
+  for (const [what, b] of Object.entries({ "a comma in a sentence": a.replace("Stop, now", "Stop now"), "a comma in a label": a.replace("One, two", "One two"), "a comment": a.replace("const x", "// mine\nconst x"), "a class": a.replace("a b", "a c"), "brackets": a.replace("c)", "(c, d))") })) it(`${what} does`, () => assert.notEqual(fingerprint(a, "x.tsx"), fingerprint(b, "x.tsx")))
+})

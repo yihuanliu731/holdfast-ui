@@ -24,8 +24,8 @@ export default function Updates() {
     ["shadcn-sync", t("Covers single files from the official registry, with a plain git merge.", "只管官方源的单文件组件，用普通的 git 合并。")],
     ["holdfast-ui", t("Any registry in shadcn format, any style. Merges class by class inside a line.", "任何 shadcn 格式的源、任何样式。同一行里按类名合并。")],
   ]
-  const measured = replay.rows.filter((r) => r.writer === "as installed")
-  const components = Math.max(...measured.map((r) => r.files))
+  const { from, to } = replay.sets["base-nova"]
+  const measured = replay.rows.filter((r) => r.set === "base-nova" && r.writer === "as installed")
   const edits: Record<string, string> = {
     radius: t("Corners", "圆角"),
     "radius, height and shadow": t("Corners, heights and shadows", "圆角、高度、阴影"),
@@ -52,7 +52,7 @@ export default function Updates() {
           <li><Rich>{t("The result is checked: it must parse, and each of your edits must still be where you made it.", "合完复查：语法要对，你改过的每一处都要还在原来的位置。")}</Rich></li>
         </ol>
       </Section>
-      <Section id="measured" title={t("How often it works by itself", "多少能自动合好")} intro={t(`Every shadcn/ui component of ${replay.from.date}, edited by a script, then updated to ${replay.to.date}. ${components} of the ${replay.components} have something to change there.`, `取 shadcn/ui 在 ${replay.from.date} 的全部组件，用脚本改一遍，再更新到 ${replay.to.date}。${replay.components} 个里有 ${components} 个有东西可改。`)}>
+      <Section id="measured" title={t("How often it works by itself", "多少能自动合好")} intro={<Rich>{t(`Every shadcn/ui component that changed between ${from} and ${to}, in the Base UI style, exactly as \`shadcn add\` delivers it. A script edits it, then it is updated.`, `取 ${from} 到 ${to} 之间变过的全部 shadcn/ui 组件（Base UI 样式，就是官方命令装下来的那份），用脚本改一遍，再更新。`)}</Rich>}>
         <div className="overflow-x-auto rounded-xl border bg-card">
           <table className="w-full text-sm">
             <thead className="border-b text-left text-muted-foreground"><tr>{[t("What was edited", "改了什么"), "git merge-file", "regpick 0.93", "holdfast-ui"].map((h, i) => <th key={h} scope="col" className={`px-4 py-2 font-medium ${i ? "text-right" : ""}`}>{h}</th>)}</tr></thead>
@@ -66,7 +66,7 @@ export default function Updates() {
             </tbody>
           </table>
         </div>
-        <p className="text-sm text-muted-foreground"><Rich>{t("The edits come from a script, real ones are messier. git and regpick were given the same formatted files. Run it yourself: `node tests/replay/run.mjs`.", "改动是脚本做的，真人的改动更乱。git 和 regpick 拿到的是同样排好格式的文件。想自己跑：`node tests/replay/run.mjs`。")}</Rich></p>
+        <p className="text-sm text-muted-foreground"><Rich>{t("The edits come from a script, real ones are messier. Projects with their own formatting, Windows line endings, or the older Radix style give much the same numbers. git and regpick were given the same formatted files. Run it yourself: `node tests/replay/run.mjs`.", "改动是脚本做的，真人的改动更乱。项目有自己的排版、用 Windows 换行、或是老的 Radix 样式，数字都差不多。git 和 regpick 拿到的是同样排好格式的文件。想自己跑：`node tests/replay/run.mjs`。")}</Rich></p>
       </Section>
       <Section id="stops" title={t("When it stops and asks", "什么时候停下来问你")}>
         <ul className={list}>

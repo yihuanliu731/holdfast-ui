@@ -143,6 +143,8 @@ export function Example({ data }: { data: ComponentData }) {
             {/* A frame, not a narrow box: media queries answer to the window. */}
             <iframe key={preview} src={preview} title={t("Preview at 320 px", "320 像素宽的预览")} className="h-[28rem] w-80 shrink-0 rounded-lg border bg-background" />
           </div>
+        ) : data.meta.group === "page" ? (
+          <iframe key={preview} src={preview} title={t("Preview", "预览")} className="block h-[40rem] w-full bg-background" />
         ) : (
           <div data-testid="stage" className="flex min-h-44 min-w-0 flex-wrap items-center justify-center gap-3 bg-background p-4 sm:p-8">
             <Scene data={data} scene={state.scene} values={state.values} />

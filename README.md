@@ -48,15 +48,15 @@ npx --no-install holdfast-ui track button dialog   # find the originals of parts
 npx --no-install holdfast-ui update                # bring in what is new, keep what you changed
 ```
 
-How well does that work? We took every shadcn/ui component as it was on 5 January 2026, changed corners, heights and shadows with a script in the 37 that have them, and updated to 18 December 2026:
+How well does that work? We took every shadcn/ui component of early 2026 that has changed since, exactly as `shadcn add` delivers it in the Base UI style, changed its corners, heights and shadows with a script, and updated it to December 2026:
 
 | | merged without help |
 |---|---|
-| `git merge-file` | 1 of 37 |
-| [regpick](https://akariworks.dev/regpick/) 0.93 | 2 of 37 |
-| holdfast-ui | 36 of 37 |
+| `git merge-file` | 1 of 32 |
+| [regpick](https://akariworks.dev/regpick/) 0.93 | 1 of 32 |
+| holdfast-ui | 29 of 32 |
 
-The difference is one idea. A component's look sits in long lines of class names, so two unrelated edits collide in a merge that compares lines. This one merges class by class, and stops when both sides set the same thing differently. The edits were made by a script; real ones are messier, and copies that were left alone for years need more of your help. Run it yourself: `node tests/replay/run.mjs`.
+For an edit that leaves class names alone, such as one new prop, all three do equally well. The difference is one idea. A component's look sits in long lines of class names, so two unrelated edits collide in a merge that compares lines. This one merges class by class, and stops when both sides set the same thing differently. The edits were made by a script; real ones are messier, and copies that were left alone for years need more of your help. Run it yourself: `node tests/replay/run.mjs`.
 
 When it is not sure, it writes nothing and shows you. `shadcn-sync` and `wingo-ui` solve parts of the same problem and are worth a look.
 

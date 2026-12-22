@@ -10,6 +10,7 @@
 // out, and class names are merged one by one. Two edits collide only when they
 // set the same thing to different values.
 import { extendTailwindMerge, twMerge as plainMerge } from "tailwind-merge"
+import ts from "typescript"
 import { classStrings, findDamage, parse, printImports, readImports } from "./syntax.mjs"
 
 const HOLE = "\u0000"
@@ -138,14 +139,28 @@ const splitHead = (s) => ({ head: s.match(DIRECTIVE)?.[0] ?? "", body: s.replace
 const cnSource = (text) => /import\s*\{[^}]*\bcn\b[^}]*\}\s*from\s*["']([^"']+)["']/.exec(text)?.[1]
 const withCn = (text, source) => (source ? text.replace(/(import\s*\{\s*cn\s*\}\s*from\s*["'])[^"']+(["'])/, `$1${source}$2`) : text)
 
-/** The same content always gives the same string, whatever its class order, import order or spacing. */
+/**
+ * The same content always gives the same string, whatever its class order, import
+ * order, quotes or line breaks. Read token by token, so nothing somebody wrote is
+ * overlooked: words on the page, commas in a sentence and comments all count.
+ */
 export function fingerprint(text, name) {
-  const { body } = splitHead(text.replace(/\r\n/g, "\n")), source = parse(body, name), imports = readImports(source), strings = classStrings(source)
-  let out = "", at = imports?.end ?? 0
-  for (const s of strings.filter((s) => s.start >= at)) { out += body.slice(at, s.start - 1) + `"${words(s.text).sort().join(" ")}"`; at = s.end + 1 }
-  out += body.slice(at)
+  const { body } = splitHead(text.replace(/\r\n/g, "\n")), source = parse(body, name), imports = readImports(source), start = imports?.end ?? 0
+  const classes = new Map(classStrings(source).map((s) => [s.start, words(s.text).sort().join(" ")])), out = [], one = (s) => s.replace(/\s+/g, " ").trim()
+  const visit = (node, last) => {
+    const at = node.getStart(source), children = node.getChildren(source)
+    if (!children.length) {
+      if (node.end <= start) return
+      for (const [comment] of source.text.slice(Math.max(node.pos, start), at).matchAll(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g)) out.push(one(comment))
+      if (node.kind === ts.SyntaxKind.SemicolonToken || (node.kind === ts.SyntaxKind.CommaToken && last)) return
+      out.push(ts.isStringLiteralLike(node) ? `"${classes.get(at + 1) ?? node.text}"` : one(node.getText(source)))
+      return
+    }
+    children.forEach((c, k) => visit(c, node.kind === ts.SyntaxKind.SyntaxList && k === children.length - 1))
+  }
+  visit(source, false)
   const top = imports ? [...imports.mods].flatMap(([from, e]) => [...e.names].map(([n, i]) => `${n === "cn" ? "cn" : from}:${i.kind}:${i.imported ?? ""}:${n}`).concat(e.effect ? [`${from}:effect`] : [])).sort().join("\n") : ""
-  return top + "\n" + out.replace(/['`]/g, '"').replace(/[;,]?\s*\n\s*/g, " ").replace(/[;,](?=\s*[)\]}]|\s*$)/g, "").replace(/\s+/g, " ").replace(/\s*([(){}[\]<>=,:?&|])\s*/g, "$1").trim()
+  return top + "\n" + out.filter(Boolean).join("\n")
 }
 
 const places = (text, name) => {

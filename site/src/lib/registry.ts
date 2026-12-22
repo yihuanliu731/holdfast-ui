@@ -1,23 +1,18 @@
 // Everything about the components comes from the folders in registry/. A new
 // component shows up without a change here.
 import type { ComponentType, ReactNode } from "react"
-import type { Meta, Text } from "../../../registry/lib/meta"
+import type { Meta } from "../../../registry/lib/meta"
 
 export type { Meta }
 export interface Demo {
   Playground?: ComponentType<Record<string, unknown>>
   demos?: Record<string, () => ReactNode>
 }
-export interface PageMeta {
-  name: string
-  title: Text
-  summary?: Text
-}
 
 const folder = (path: string) => path.split("/").at(-2)!
 const byName = <T,>(files: Record<string, T>) => Object.fromEntries(Object.entries(files).map(([path, value]) => [folder(path), value])) as Record<string, T | undefined>
 
-const metas = import.meta.glob<Meta>(["../../../registry/*/meta.ts", "!../../../registry/{lib,pages}/meta.ts"], { eager: true, import: "meta" })
+const metas = import.meta.glob<Meta>(["../../../registry/*/meta.ts", "!../../../registry/lib/meta.ts"], { eager: true, import: "meta" })
 export const components: Meta[] = Object.entries(metas)
   .map(([, meta]) => meta)
   .sort((a, b) => a.group.localeCompare(b.group) * -1 || a.name.localeCompare(b.name))
@@ -47,5 +42,7 @@ export async function loadComponent(name: string): Promise<ComponentData | undef
   return { meta, demo, source: source && installed(source), demoSource, promises }
 }
 
-const layoutMetas = import.meta.glob<PageMeta>("../../../registry/pages/*/meta.ts", { eager: true, import: "meta" })
-export const layouts: PageMeta[] = Object.entries(layoutMetas).map(([path, meta]) => ({ ...meta, name: folder(path) }))
+/** The small parts, and the whole pages made of them. */
+export const parts = components.filter((c) => c.group !== "page")
+const order = ["page-shell", "page-list", "page-form", "page-settings", "page-console"]
+export const layouts = components.filter((c) => c.group === "page").sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name))
