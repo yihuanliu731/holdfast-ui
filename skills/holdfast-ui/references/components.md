@@ -190,6 +190,131 @@ FormRow: `label` ReactNode; `children` (control) => ReactNode; `hint` ReactNode;
 
 FormSummary: `errors` { id, label, message }[]; `attempt` number; `labels` { required, summary }
 
+## page-console
+
+A page for watching work that is running: questions waiting for you on top, the tasks on the left, and the plan and run of the selected one. One column on phones.
+
+Use it for: Agents, builds, imports: several long jobs that sometimes stop to ask.
+Use something else for: A history of finished jobs: use `page-list`. One job inside another page: put a `run-timeline` there.
+
+```tsx
+import { PageConsole } from "@/components/holdfast-ui/page-console"
+
+<PageConsole
+  title="Runs"
+  tasks={tasks}
+  selected={id}
+  onSelect={setId}
+  approvals={{ requests, onDecide: (request, decision, note) => api.decide(request, decision, note) }}
+  timeline={{ steps }}
+/>
+```
+
+PageConsole: `title` ReactNode; `description` ReactNode; `actions` ReactNode; `tasks` { status, data, error?, attempt?, failedAt?, refreshing?, onRetry? }; `selected` string; `onSelect` (id) => void; `approvals` ApprovalListProps; `plan` PlanReviewProps; `timeline` RunTimelineProps; `empty` ReactNode; `labels` { tasks }; `className` string
+
+## page-form
+
+A page for creating or editing one thing: your fields, a list of what to fix, a Save button that reports the outcome, and a question before unsaved changes are lost.
+
+Use it for: One thing to fill in, saved with one button.
+Use something else for: Unrelated settings saved separately: use `page-settings`. Fewer than about eight fields next to a list: use `adaptive-dialog`.
+
+```tsx
+import { PageForm } from "@/components/holdfast-ui/page-form"
+
+<PageForm
+  title="New project"
+  dirty={name !== ""}
+  validate={() => (name ? [] : [{ id: "name", label: "Name", message: "Enter a name." }])}
+  onSubmit={() => api.create({ name })}
+>
+  {(error) => (
+    <FormRow id="name" label="Name" error={error("name")}>
+      {(control) => <Input {...control} value={name} onChange={(e) => setName(e.target.value)} />}
+    </FormRow>
+  )}
+</PageForm>
+```
+
+PageForm: `title` ReactNode; `description` ReactNode; `children` (error: (id) => string | undefined) => ReactNode; `validate` () => FormSummaryError[]; `onSubmit` () => unknown; `dirty` boolean; `onCancel` () => void; `labels` { submit, pending, success, error, cancel, unsaved, failed }; `className` string
+
+## page-list
+
+A page of many things: search and filters, a table that becomes cards on phones, paging, a menu on every row, and every state from loading to failed refresh.
+
+Use it for: Projects, orders, members: things people search, open and remove one at a time.
+Use something else for: Editing many cells at once: use a data grid. Fewer than about five fixed entries: put them in `page-settings`.
+
+```tsx
+import { useAsyncData } from "@/components/holdfast-ui/data-view"
+import { PageList } from "@/components/holdfast-ui/page-list"
+
+const projects = useAsyncData((signal) => api.projects({ page, signal }), [page])
+
+<PageList
+  title="Projects"
+  list={{ ...projects, data: projects.data?.rows }}
+  onRefresh={() => void projects.reload()}
+  columns={[{ id: "name", header: "Name", cell: (p) => p.name }]}
+  rowKey={(p) => p.id}
+  rowName={(p) => p.name}
+  remove={{
+    label: "Delete project",
+    ask: (p) => ({ title: `Delete ${p.name}?`, confirmText: "Delete project" }),
+    run: async (p) => { await api.remove(p.id); await projects.reload() },
+  }}
+/>
+```
+
+PageList: `title` ReactNode; `description` ReactNode; `action` ReactNode; `list` { status, data, error?, attempt?, failedAt?, refreshing?, onRetry? }; `columns` { id, header, cell(row), align? }[]; `rowKey` (row) => string; `rowName` (row) => string; `rowActions` { label, icon?, onSelect(row) }[]; `remove` { label, ask(row), run(row) }; `filter` FilterBarProps; `pager` PagerProps; `onRefresh` () => void; `empty` ReactNode; `labels` { refresh, actions, actionsColumn, deleted }; `className` string
+
+## page-settings
+
+Settings in groups, each saved on its own, with a danger zone that asks first and a question before unsaved changes are lost.
+
+Use it for: Many small choices that have little to do with each other.
+Use something else for: Creating or editing one thing: use `page-form`. A single switch that applies at once: put it where it is used.
+
+```tsx
+import { PageSettings, SettingsGroup, DangerZone, DangerAction } from "@/components/holdfast-ui/page-settings"
+
+<PageSettings title="Settings">
+  <SettingsGroup title="Email" dirty={digest !== saved} onSave={() => api.save({ digest })}>
+    <FormRow label="Weekly digest">{(control) => <Switch {...control} checked={digest} onCheckedChange={setDigest} />}</FormRow>
+  </SettingsGroup>
+  <DangerZone>
+    <DangerAction title="Delete workspace" actionLabel="Delete workspace" ask={{ title: "Delete the workspace?" }} run={api.remove} />
+  </DangerZone>
+</PageSettings>
+```
+
+PageSettings: `title` ReactNode; `description` ReactNode; `children` ReactNode; `className` string
+
+SettingsGroup: `title` ReactNode; `description` ReactNode; `dirty` boolean; `onSave` () => unknown; `onReset` () => void; `children` ReactNode; `labels` { save, pending, success, error, discard, unsaved, failed }; `className` string
+
+DangerZone: `children` ReactNode; `labels` { danger }; `className` string
+
+DangerAction: `title` ReactNode; `description` ReactNode; `actionLabel` string; `ask` { title, description?, consequences?, confirmText? }; `run` () => unknown
+
+## page-shell
+
+The one frame around every page: a sidebar that becomes a drawer on phones, a top bar, a skip link and three content widths.
+
+Use it for: Once per site, around every signed-in page. The other layouts sit inside it.
+Use something else for: The project already has a frame. Keep that one and put the layouts inside it. A sign-in page or a landing page: they have no navigation.
+
+```tsx
+import { PageShell, PageHeader } from "@/components/holdfast-ui/page-shell"
+
+<PageShell brand="Kelp" nav={[{ items: [{ label: "Projects", href: "/projects" }] }]} current={pathname} width="list">
+  <PageHeader title="Projects" />
+</PageShell>
+```
+
+PageShell: `brand` ReactNode; `nav` { label?, items: { label, href, icon?, badge? }[] }[]; `current` string; `renderLink` (item) => ReactElement; `footer` ReactNode; `location` ReactNode; `actions` ReactNode; `width` "form" | "detail" | "list" = "detail"; `labels` { skip, navigation, menu, … }; `className` string
+
+PageHeader: `title` ReactNode; `description` ReactNode; `actions` ReactNode
+
 ## pager
 
 Page numbers or “load more”, with busy, failure and retry built in, and keyboard focus that stays put after the page turns.
