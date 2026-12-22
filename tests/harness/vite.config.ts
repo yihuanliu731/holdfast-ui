@@ -13,7 +13,7 @@ function packages() {
   const read = (dir: string): void => fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => {
     const file = path.join(dir, e.name)
     if (e.isDirectory()) read(file)
-    else if (/\.tsx?$/.test(e.name) && e.name !== "e2e.ts") for (const [, from] of fs.readFileSync(file, "utf8").matchAll(/^(?:import|export)\b[^"']*["']([^"'.][^"']*)["']/gm)) if (!from.startsWith("@/")) found.add(from)
+    else if (/\.tsx?$/.test(e.name) && e.name !== "e2e.ts") for (const [, from] of fs.readFileSync(file, "utf8").matchAll(/^(?:import|export)\b[^"';]*\bfrom\s+["']([^"'.][^"']*)["']/gm)) if (!from.startsWith("@/")) found.add(from)
   })
   read(path.join(root, "registry")); read(path.join(root, "site/src/components"))
   return [...found]

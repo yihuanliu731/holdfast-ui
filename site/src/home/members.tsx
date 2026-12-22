@@ -9,7 +9,7 @@ import { card } from "../parts/rich"
 const PEOPLE = [
   ["Ada", 0], ["Bashir", 1], ["Carmen", 1], ["Dmitri", 1], ["Elif", 0], ["Farid", 1], ["Grace", 1], ["Hana", 1], ["Ivo", 1], ["Jun", 0], ["Kaya", 1], ["Lucia", 1],
 ] as const
-const PER_PAGE = 4
+const PER_PAGE = 6
 
 type Person = (typeof PEOPLE)[number]
 
@@ -55,7 +55,7 @@ export function Members() {
       />
       <DataView {...members} filtered={Boolean(search || filters.role)} onClearFilters={() => { setSearch(""); setFilters({}) }}>
         {(list) => (
-          <ul className="flex min-h-40 flex-col divide-y">
+          <ul className="flex min-h-60 flex-col divide-y">
             {list.slice((current - 1) * PER_PAGE, current * PER_PAGE).map(([name, role]) => (
               <li key={name} className="flex h-10 items-center justify-between text-sm">
                 <span className="font-medium">{name}</span>

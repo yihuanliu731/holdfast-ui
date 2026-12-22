@@ -10,7 +10,7 @@ Generated from `design/`, version 0.1.0. Rules marked "checked" are counted by `
   Good: `<Button>Save</Button>, <a className="text-primary">`  Bad: `<Card className="bg-primary">`
 - **C3** One main button per screen. The rest are `outline`, `secondary` or `ghost`.
   Good: `<Button variant="outline">Cancel</Button> <Button>Save</Button>`  Bad: `<Button>Preview</Button> <Button>Share</Button> <Button>Save</Button>`
-- **C4** Status is never colour alone. Use `status-tag`, or put an icon or a word next to it.
+- **C4** Status is never colour alone. Use `status-tag`, or put an icon or a word next to it. A state keeps its tone on every page.
   Good: `<StatusTag tone="danger">Overdue</StatusTag>`  Bad: `<span className="size-2 rounded-full bg-destructive" />`
 
 ## Type
@@ -19,7 +19,7 @@ Generated from `design/`, version 0.1.0. Rules marked "checked" are counted by `
   Good: `text-sm`  Bad: `text-[13px]`
 - **T2** Page title `text-2xl font-semibold`. Section title `text-base font-semibold`. Card title `text-sm font-medium`. Body and controls `text-sm`. Notes `text-xs text-muted-foreground`.
   Good: `<h1 className="text-2xl font-semibold">`  Bad: `<h1 className="text-lg font-bold">`
-- **T3** Numbers that line up or change use `tabular-nums`, and are right-aligned in tables.
+- **T3** Numbers that line up or change use `tabular-nums`, and are right-aligned in tables. Dates and amounts go through the project’s one formatter.
   Good: `<TableCell className="text-right tabular-nums">1,284</TableCell>`  Bad: `<TableCell>1,284</TableCell>`
 
 ## Space and layout
@@ -43,6 +43,8 @@ Generated from `design/`, version 0.1.0. Rules marked "checked" are counted by `
   Good: `<Button size="sm">, <Button>, <Button size="lg">`  Bad: `<Button className="h-14">`
 - **P4** Icons from lucide, 16 px inside controls, 20 px alone.
   Good: `<Button><PlusIcon aria-hidden /> Add</Button>`  Bad: `<Button>➕ Add</Button>`
+- **P5** A table sits in a box of its own: `overflow-hidden rounded-xl border bg-card`, without padding around it.
+  Good: `<div className="overflow-hidden rounded-xl border bg-card"><Table /></div>`  Bad: `<Card className="p-6"><Table /></Card>`
 
 ## Controls and access
 

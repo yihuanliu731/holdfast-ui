@@ -10,7 +10,7 @@ A holdfast is what keeps seaweed on its rock while the water keeps moving. Compo
 
 **Twelve components** for the parts every product writes again and again: a button that waits for its result, a confirmation that says what will be lost, a list that can load, fail and be empty, filters that work on a phone. They sit on top of [shadcn/ui](https://ui.shadcn.com) and [Base UI](https://base-ui.com). Buttons, dialogs and menus stay shadcn/ui's own. Five page layouts put them together.
 
-**A design standard** with 34 numbered rules and a table of what to use for what. The rules that can be counted are counted by a command.
+**A design standard** with 35 numbered rules and a table of what to use for what. The rules that can be counted are counted by a command.
 
 **A Skill** that teaches both to Claude Code and other tools that read Skills. Put it in your project, commit it, and ask for pages in plain words.
 
@@ -48,7 +48,7 @@ npx --no-install holdfast-ui track button dialog   # find the originals of parts
 npx --no-install holdfast-ui update                # bring in what is new, keep what you changed
 ```
 
-How well does that work? We took every shadcn/ui component of early 2026 that has changed since, exactly as `shadcn add` delivers it in the Base UI style, changed its corners, heights and shadows with a script, and updated it to December 2026:
+How well does that work? We took every shadcn/ui component in the Base UI style as `shadcn add` first delivered it (from December 2025 on), changed its corners, heights and shadows with a script, and updated it to what it delivers now (22 December 2026):
 
 | | merged without help |
 |---|---|

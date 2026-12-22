@@ -4,6 +4,11 @@
  "license": "shadcn/ui, MIT License, Copyright (c) 2023 shadcn. The full text is in originals/LICENSE.",
  "versions": [
   {
+   "date": "2026-12-22",
+   "kind": "snapshot",
+   "text": "\"use client\"\n\nimport * as React from \"react\"\nimport { cn } from \"cn\"\n\nfunction Label({ className, ...props }: React.ComponentProps<\"label\">) {\n  return (\n    <label\n      data-slot=\"label\"\n      className={cn(\n        \"flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50\",\n        className\n      )}\n      {...props}\n    />\n  )\n}\n\nexport { Label }\n"
+  },
+  {
    "date": "2026-02-27",
    "commit": "0008c487e9",
    "kind": "published",

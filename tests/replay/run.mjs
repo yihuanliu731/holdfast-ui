@@ -20,11 +20,13 @@ import { readConfig, renderText } from "../../cli/render.mjs"
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const { from, to, old, now } = JSON.parse(gunzipSync(fs.readFileSync(path.join(here, "shadcn-2026.json.gz"))).toString())
+// Weekly snapshots keep arriving; this result is about the versions up to this day.
+const LAST = "2026-12-23"
 const published = { old: {}, now: {}, from: "9999", to: "0000" }
 async function readPublished() {
   const dir = path.join(here, "../../originals/base-nova"), config = await readConfig(path.join(here, "../.."))
   for (const f of fs.readdirSync(dir)) {
-    const versions = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")).versions.filter((v) => v.date <= "2026-12-18"), name = f.replace(".json", ".tsx")
+    const versions = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")).versions.filter((v) => v.date <= LAST), name = f.replace(".json", ".tsx")
     if (versions.length < 2) continue
     const [last, first] = [versions[0], versions.at(-1)], show = (v) => renderText({ path: `ui/${name}`, content: v.text }, config)
     published.old[name] = await show(first); published.now[name] = await show(last)

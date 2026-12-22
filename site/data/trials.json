@@ -1,0 +1,156 @@
+{
+  "date": "2026-12-23",
+  "model": "Claude Sonnet 5.6",
+  "metrics": [
+    {
+      "name": {
+        "en": "Loading fails: it says so, and can be retried",
+        "zh": "读取失败：看得到，能重试"
+      },
+      "with": [
+        8,
+        8
+      ],
+      "without": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": {
+        "en": "Saving fails: it says so, and can be retried",
+        "zh": "提交失败：看得到，能重试"
+      },
+      "with": [
+        8,
+        8
+      ],
+      "without": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": {
+        "en": "Shows that it is loading",
+        "zh": "有加载状态"
+      },
+      "with": [
+        8,
+        8
+      ],
+      "without": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": {
+        "en": "Says when there is nothing",
+        "zh": "有空状态"
+      },
+      "with": [
+        8,
+        8
+      ],
+      "without": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": {
+        "en": "Asks before something is lost",
+        "zh": "不可逆操作先确认"
+      },
+      "with": [
+        6,
+        6
+      ],
+      "without": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": {
+        "en": "Can be done with the keyboard alone",
+        "zh": "只用键盘能做完"
+      },
+      "with": [
+        8,
+        8
+      ],
+      "without": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": {
+        "en": "Fits 320 px",
+        "zh": "320 像素宽不溢出"
+      },
+      "with": [
+        8,
+        8
+      ],
+      "without": [
+        9,
+        9
+      ]
+    }
+  ],
+  "sites": [
+    {
+      "id": "raw-admin",
+      "name": {
+        "en": "An admin site, everything hand-made",
+        "zh": "全手写的管理后台"
+      },
+      "pages": 6,
+      "before": 160,
+      "after": 0,
+      "tests": 10
+    },
+    {
+      "id": "drifted",
+      "name": {
+        "en": "A shadcn/ui site whose pages had drifted apart",
+        "zh": "用了 shadcn/ui、但各页改得不一样的网站"
+      },
+      "pages": 4,
+      "before": 55,
+      "after": 0,
+      "tests": 9
+    },
+    {
+      "id": "radix",
+      "name": {
+        "en": "A site on Radix, where our components do not install",
+        "zh": "Radix 的网站，装不了我们的组件"
+      },
+      "pages": 3,
+      "before": 33,
+      "after": 0,
+      "tests": 7
+    }
+  ],
+  "requests": [
+    {
+      "id": "f1",
+      "en": "Make a member profile page that opens from the member list. I want to switch between the basic details and the orders they handled. The start date has to be editable, and the photo replaceable.",
+      "zh": "做个成员档案页，从成员列表里点人进去，基本信息和他经手的订单分两块切换着看。入职日期要能改，头像要能传。"
+    },
+    {
+      "id": "f2",
+      "en": "I need to manage orders myself. Make me an order list I can search by customer, and let me delete the ones entered by mistake.",
+      "zh": "订单得能自己管了，给我弄个订单列表页，能按客户名搜，录错的能删掉。"
+    },
+    {
+      "id": "f3",
+      "en": "Chasing payments at the end of the month is a pain. List the orders that are not paid, let me tick some and send reminders in one go. The mail service is shaky: it often takes ages, and sometimes it does not send at all.",
+      "zh": "月底催款太费劲了，把还没付钱的订单列出来，勾几个一起发提醒邮件。邮件服务不太稳，经常要等半天，有时候还发不出去。"
+    }
+  ]
+}

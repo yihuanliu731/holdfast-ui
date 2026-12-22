@@ -5,7 +5,9 @@ import { expect, expectFocusKept, hammer, open, test } from "../../tests/helpers
 type Calls = { __calls: { resolve: (v: string[]) => void; reject: (e: Error) => void }[] }
 
 async function manual(page: Page) {
-  await page.clock.install()
+  // Stopped before the page opens: on a slow machine opening it alone takes longer than 400 ms.
+  await page.clock.install({ time: 0 })
+  await page.clock.pauseAt(1000)
   await open(page, { c: "data-view", demo: "manual" })
   await page.waitForFunction(() => (window as unknown as Calls).__calls?.length > 0)
   const count = () => page.evaluate(() => (window as unknown as Calls).__calls.length)

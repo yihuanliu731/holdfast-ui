@@ -4,6 +4,11 @@
  "license": "shadcn/ui, MIT License, Copyright (c) 2023 shadcn. The full text is in originals/LICENSE.",
  "versions": [
   {
+   "date": "2026-12-22",
+   "kind": "snapshot",
+   "text": "import { cn } from \"cn\"\n\nfunction AspectRatio({\n  ratio,\n  className,\n  ...props\n}: React.ComponentProps<\"div\"> & { ratio: number }) {\n  return (\n    <div\n      data-slot=\"aspect-ratio\"\n      style={\n        {\n          \"--ratio\": ratio,\n        } as React.CSSProperties\n      }\n      className={cn(\"relative aspect-(--ratio)\", className)}\n      {...props}\n    />\n  )\n}\n\nexport { AspectRatio }\n"
+  },
+  {
    "date": "2026-01-20",
    "commit": "47c47eaed2",
    "kind": "published",
