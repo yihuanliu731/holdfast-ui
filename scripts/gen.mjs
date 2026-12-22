@@ -19,10 +19,11 @@ ${block(":root", tokens.light, `  --radius: ${tokens.radius};\n`)}
 ${block(".dark", tokens.dark)}`
 export const touchCss = `/* 44 px targets and 16 px inputs on touch screens, for the shadcn/ui parts. Generated. */
 @media (pointer: coarse) {
-  :is([data-slot="button"], [data-slot="select-trigger"], [data-slot="input"], [data-slot="input-group"], [data-slot="tabs-trigger"], [data-slot="toggle"]) {
+  /* A Button used as a trigger gets the trigger's data-slot, so buttons are found by their class. */
+  :is([class~="group/button"], [data-slot="select-trigger"], [data-slot="input"], [data-slot="input-group"], [data-slot="tabs-trigger"], [data-slot="toggle"], [data-slot="select-item"], [data-slot="combobox-item"], [data-slot^="dropdown-menu-"][role^="menuitem"]) {
     min-height: 2.75rem;
   }
-  :is([data-slot="button"], [data-slot="toggle"]) {
+  :is([class~="group/button"], [data-slot="toggle"]) {
     min-width: 2.75rem;
   }
   :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="range"]) {

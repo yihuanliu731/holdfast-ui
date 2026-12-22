@@ -1,0 +1,210 @@
+{
+  "source": "shadcn-ui/ui, apps/v4/registry/new-york-v4/ui",
+  "from": {
+    "commit": "b6d845f8a6655cd83e624b7fa9a71ea924437cc1",
+    "date": "2026-01-05"
+  },
+  "to": {
+    "commit": "b37b8de86abf8da35698ac8a0249118959330ed6",
+    "date": "2026-12-18"
+  },
+  "components": 55,
+  "note": "The edits are made by a script. Real edits are messier.",
+  "rows": [
+    {
+      "writer": "as installed",
+      "edit": "radius",
+      "files": 30,
+      "git": 1,
+      "regpick": 2,
+      "holdfast-ui": 29,
+      "stopped": [
+        "tabs.tsx (1)"
+      ]
+    },
+    {
+      "writer": "as installed",
+      "edit": "radius, height and shadow",
+      "files": 37,
+      "git": 1,
+      "regpick": 2,
+      "holdfast-ui": 36,
+      "stopped": [
+        "tabs.tsx (2)"
+      ]
+    },
+    {
+      "writer": "as installed",
+      "edit": "one new prop",
+      "files": 46,
+      "git": 42,
+      "regpick": 42,
+      "holdfast-ui": 43,
+      "stopped": [
+        "avatar.tsx (1)",
+        "switch.tsx (1)",
+        "tabs.tsx (1)"
+      ]
+    },
+    {
+      "writer": "as installed",
+      "edit": "all of these",
+      "files": 50,
+      "git": 12,
+      "regpick": 13,
+      "holdfast-ui": 47,
+      "stopped": [
+        "avatar.tsx (1)",
+        "switch.tsx (1)",
+        "tabs.tsx (3)"
+      ]
+    },
+    {
+      "writer": "Prettier defaults",
+      "edit": "radius",
+      "files": 30,
+      "git": 1,
+      "regpick": 2,
+      "holdfast-ui": 29,
+      "stopped": [
+        "tabs.tsx (1)"
+      ]
+    },
+    {
+      "writer": "Prettier defaults",
+      "edit": "radius, height and shadow",
+      "files": 37,
+      "git": 1,
+      "regpick": 2,
+      "holdfast-ui": 36,
+      "stopped": [
+        "tabs.tsx (2)"
+      ]
+    },
+    {
+      "writer": "Prettier defaults",
+      "edit": "one new prop",
+      "files": 46,
+      "git": 42,
+      "regpick": 42,
+      "holdfast-ui": 43,
+      "stopped": [
+        "avatar.tsx (1)",
+        "switch.tsx (1)",
+        "tabs.tsx (1)"
+      ]
+    },
+    {
+      "writer": "Prettier defaults",
+      "edit": "all of these",
+      "files": 50,
+      "git": 12,
+      "regpick": 13,
+      "holdfast-ui": 47,
+      "stopped": [
+        "avatar.tsx (1)",
+        "switch.tsx (1)",
+        "tabs.tsx (3)"
+      ]
+    },
+    {
+      "writer": "single quotes, semicolons, 100 wide",
+      "edit": "radius",
+      "files": 30,
+      "git": 1,
+      "regpick": 2,
+      "holdfast-ui": 29,
+      "stopped": [
+        "tabs.tsx (1)"
+      ]
+    },
+    {
+      "writer": "single quotes, semicolons, 100 wide",
+      "edit": "radius, height and shadow",
+      "files": 37,
+      "git": 1,
+      "regpick": 2,
+      "holdfast-ui": 36,
+      "stopped": [
+        "tabs.tsx (2)"
+      ]
+    },
+    {
+      "writer": "single quotes, semicolons, 100 wide",
+      "edit": "one new prop",
+      "files": 46,
+      "git": 41,
+      "regpick": 40,
+      "holdfast-ui": 42,
+      "stopped": [
+        "avatar.tsx (1)",
+        "resizable.tsx (1)",
+        "switch.tsx (1)",
+        "tabs.tsx (1)"
+      ]
+    },
+    {
+      "writer": "single quotes, semicolons, 100 wide",
+      "edit": "all of these",
+      "files": 50,
+      "git": 11,
+      "regpick": 12,
+      "holdfast-ui": 46,
+      "stopped": [
+        "avatar.tsx (1)",
+        "resizable.tsx (1)",
+        "switch.tsx (1)",
+        "tabs.tsx (3)"
+      ]
+    },
+    {
+      "writer": "Windows line endings",
+      "edit": "radius",
+      "files": 30,
+      "git": 1,
+      "regpick": 2,
+      "holdfast-ui": 29,
+      "stopped": [
+        "tabs.tsx (1)"
+      ]
+    },
+    {
+      "writer": "Windows line endings",
+      "edit": "radius, height and shadow",
+      "files": 37,
+      "git": 1,
+      "regpick": 2,
+      "holdfast-ui": 36,
+      "stopped": [
+        "tabs.tsx (2)"
+      ]
+    },
+    {
+      "writer": "Windows line endings",
+      "edit": "one new prop",
+      "files": 46,
+      "git": 42,
+      "regpick": 42,
+      "holdfast-ui": 43,
+      "stopped": [
+        "avatar.tsx (1)",
+        "switch.tsx (1)",
+        "tabs.tsx (1)"
+      ]
+    },
+    {
+      "writer": "Windows line endings",
+      "edit": "all of these",
+      "files": 50,
+      "git": 12,
+      "regpick": 13,
+      "holdfast-ui": 47,
+      "stopped": [
+        "avatar.tsx (1)",
+        "switch.tsx (1)",
+        "tabs.tsx (3)"
+      ]
+    }
+  ],
+  "lost": []
+}

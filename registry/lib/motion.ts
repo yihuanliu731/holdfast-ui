@@ -5,8 +5,8 @@
  */
 export const motion = {
   press: "transition-[transform,background-color,color] duration-120 active:not-aria-disabled:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100",
-  popup: "data-open:duration-180 data-closed:duration-130 motion-reduce:animate-none motion-reduce:transition-none",
-  dialog: "data-open:duration-240 data-closed:duration-160 motion-reduce:animate-none motion-reduce:transition-none",
+  popup: "data-open:duration-180 data-closed:duration-130 motion-reduce:data-open:animate-none motion-reduce:data-closed:animate-none motion-reduce:transition-none",
+  dialog: "data-open:duration-240 data-closed:duration-160 motion-reduce:data-open:animate-none motion-reduce:data-closed:animate-none motion-reduce:transition-none",
   fade: "transition-opacity duration-150 motion-reduce:transition-none",
 } as const
 
