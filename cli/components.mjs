@@ -9,6 +9,8 @@ import { findDamage } from "./syntax.mjs"
 
 const today = () => new Date().toISOString().slice(0, 10)
 const isCode = (file) => /\.[jt]sx?$/.test(file)
+/** Of the stored original, letter for letter: tells us when somebody or some tool changed it. */
+const seal = (text) => sha(text.replace(/\r\n/g, "\n"))
 const mark = (text, file) => (isCode(file) ? sha(fingerprint(text, file)) : sha(text.replace(/\r\n/g, "\n")))
 
 /** Names the project added to its Tailwind theme, so `shadow-card` is known to be a shadow. */
@@ -39,12 +41,12 @@ export async function add(project, names, { io, install = true }) {
     if (seen.has(f.path)) continue
     seen.add(f.path)
     const m = mark(f.content, f.path)
-    if (!project.has(f.path)) { project.commit([{ path: f.path, text: f.content }]); project.record(f.path, { item: f.item, text: f.content, kind: "installed", mark: m }); wrote.push(f.path) }
+    if (!project.has(f.path)) { project.commit([{ path: f.path, text: f.content }]); project.record(f.path, { item: f.item, text: f.content, kind: "installed", mark: seal(f.content) }); wrote.push(f.path) }
     else if (project.lock.files[f.path]) kept.push(f.path)
-    else if (mark(project.read(f.path), f.path) === m) { project.record(f.path, { item: f.item, text: f.content, kind: "exact", mark: m }); kept.push(f.path) }
+    else if (mark(project.read(f.path), f.path) === m) { project.record(f.path, { item: f.item, text: f.content, kind: "exact", mark: seal(f.content) }); kept.push(f.path) }
     else {
       const found = await findOriginal(project, config, f.path, f.item, f.content).catch((e) => (e instanceof Stop ? null : Promise.reject(e)))
-      if (found) { project.record(f.path, { item: f.item, text: found.text, kind: found.kind, mark: mark(found.text, f.path) }); kept.push(f.path) } else untracked.push(f.path)
+      if (found) { project.record(f.path, { item: f.item, text: found.text, kind: found.kind, mark: seal(found.text) }); kept.push(f.path) } else untracked.push(f.path)
     }
   }
   for (const r of results) {
@@ -121,7 +123,7 @@ export async function track(project, names, { io, from }) {
         if (text === null) throw new Stop(`${f.path} is not in commit ${from}.`)
         found = { text, kind: "exact", date: from }
       } else found = await findOriginal(project, config, f.path, f.item, f.content)
-      if (found) { project.record(f.path, { item: f.item, text: found.text, kind: found.kind, mark: mark(found.text, f.path) }); project.lock.items[f.item] ??= { since: today() } }
+      if (found) { project.record(f.path, { item: f.item, text: found.text, kind: found.kind, mark: seal(found.text) }); project.lock.items[f.item] ??= { since: today() } }
       out.push({ file: f.path, kind: found?.kind ?? null, date: found?.date, similarity: found?.similarity })
     }
   }
@@ -148,7 +150,7 @@ export async function trackExisting(project, parts) {
         const item = await fetchItem(part.name, config, project), f = item.files.find((x) => x.path === part.path)
         const original = f && (await findOriginal(project, config, part.path, part.name, f.content))
         if (!original) continue
-        project.record(part.path, { item: part.name, text: original.text, kind: original.kind, mark: mark(original.text, part.path) })
+        project.record(part.path, { item: part.name, text: original.text, kind: original.kind, mark: seal(original.text) })
         project.lock.items[part.name] ??= { since: today() }
         found.push(part.path)
       } catch (error) { if (!(error instanceof Stop)) throw error; offline ||= /Could not reach/.test(error.message) }
@@ -207,6 +209,7 @@ async function plan(project, only, io) {
       if (!now) { files.push({ path, how: "gone" }); continue }
       const mine = project.read(path), base = project.base(path)
       if (base === null) throw new Stop(`${project.basePath(path)} is missing. Restore it from git, or track ${name} again.`)
+      if (seal(base) !== entry.mark) throw new Stop(`${project.basePath(path)} is not what was stored there. Restore it from git, or track ${name} again. Formatters have to leave ${HOME}/ alone.`)
       if (!isCode(path)) { files.push({ path, how: mine === now.content ? "same" : mine === base ? "theirs" : now.content === base ? "yours" : "conflict", text: now.content, theirs: now.content, conflicts: mine === base || now.content === base ? [] : [{ check: "Both changed, and this is not a code file" }], notes: [], kind: entry.base }); continue }
       const changed = mark(mine, path) !== mark(base, path), newer = mark(now.content, path) !== mark(base, path)
       if (!newer) { files.push({ path, how: "yours", changed, text: mine, theirs: now.content, conflicts: [], notes: [], kind: entry.base }); continue }
@@ -254,7 +257,7 @@ export async function update(project, names, { io, dryRun = false, force = false
     const waitsFor = it.needs.filter((n) => held.has(n))
     if (waitsFor.length && (writes.length || active.some((f) => f.how === "conflict"))) { held.add(it.item); report.failed.push({ item: it.item, reason: `needs the new ${waitsFor.join(", ")} first, which is waiting for you.` }); continue }
     const guesses = writes.filter((f) => f.kind === "inferred"), stuck = active.filter((f) => f.how === "conflict")
-    if (!writes.length && !stuck.length) { report.kept.push(it.item); if (!dryRun) for (const f of active) if (f.theirs && project.base(f.path) !== f.theirs) project.record(f.path, { item: it.item, text: f.theirs, kind: f.kind === "inferred" ? "inferred" : "installed", mark: mark(f.theirs, f.path) }); continue }
+    if (!writes.length && !stuck.length) { report.kept.push(it.item); if (!dryRun) for (const f of active) if (f.theirs && project.base(f.path) !== f.theirs) project.record(f.path, { item: it.item, text: f.theirs, kind: f.kind === "inferred" ? "inferred" : "installed", mark: seal(f.theirs) }); continue }
 
     if (stuck.length || guesses.length) {
       const files = [...stuck, ...guesses].map((f) => ({ path: f.path, reasons: stuck.includes(f) ? f.conflicts.map(words) : [], losing: stuck.includes(f) ? undefined : wouldChange(project.read(f.path), f.text), accept: sha(f.text), kind: f.kind }))
@@ -272,7 +275,7 @@ export async function update(project, names, { io, dryRun = false, force = false
       const changes = writes.map((f) => ({ path: f.path, text: f.text })), css = config.tailwind.css
       if (css && project.has(css)) { const after = await renderCss(project.read(css), it, config); if (after !== project.read(css)) changes.push({ path: css, text: after }) }
       project.commit(changes)
-      for (const f of active) { project.record(f.path, { item: f.item ?? it.item, text: f.theirs, kind: "installed", mark: mark(f.theirs, f.path) }); project.lock.items[f.item ?? it.item] ??= { since: today() } }
+      for (const f of active) { project.record(f.path, { item: f.item ?? it.item, text: f.theirs, kind: "installed", mark: seal(f.theirs) }); project.lock.items[f.item ?? it.item] ??= { since: today() } }
     }
     report.updated.push({ item: it.item, files: writes.map((f) => ({ path: f.path, how: f.how })), notes: writes.flatMap((f) => f.notes) })
     if (it.note) io.out(it.note)
@@ -318,7 +321,7 @@ export async function resolve(project, name, choice, { io, accept, interactive }
   project.commit(changes)
   const { rmSync } = await import("node:fs")
   for (const j of jobs) {
-    project.record(j.path, { item: j.info.item, text: j.theirs, kind: "installed", mark: mark(j.theirs, j.path) })
+    project.record(j.path, { item: j.info.item, text: j.theirs, kind: "installed", mark: seal(j.theirs) })
     for (const ext of ["conflict", "theirs", "json"]) rmSync(project.at(`${HOME}/conflicts/${j.path}.${ext}`), { force: true })
   }
   project.saveLock()

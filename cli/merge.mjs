@@ -145,6 +145,22 @@ export function takeTheirs(original, yours, theirs) {
 const cnSource = (text) => /import\s*\{[^}]*\bcn\b[^}]*\}\s*from\s*["']([^"']+)["']/.exec(text)?.[1]
 const withCn = (text, source) => (source ? text.replace(/(import\s*\{\s*cn\s*\}\s*from\s*["'])[^"']+(["'])/, `$1${source}$2`) : text)
 
+/** `x => …` and `(x) => …`, `| "a" | "b"` and `"a" | "b"`. */
+function isOptional(token, node, index) {
+  const { OpenParenToken, CloseParenToken, BarToken, AmpersandToken, SyntaxList } = ts.SyntaxKind
+  if (node.kind === SyntaxList) return index === 0 && (token.kind === BarToken || token.kind === AmpersandToken)
+  if (!ts.isArrowFunction(node) || (token.kind !== OpenParenToken && token.kind !== CloseParenToken)) return false
+  const [p, ...more] = node.parameters
+  return !!p && !more.length && ts.isIdentifier(p.name) && !p.type && !p.initializer && !p.dotDotDotToken && !node.type && !node.typeParameters
+}
+
+/** Brackets around a whole value. They change nothing there, and formatters add them to wrap lines. */
+function isBareWrapper(node) {
+  if (!ts.isParenthesizedExpression(node) || ts.isObjectLiteralExpression(node.expression) || (ts.isBinaryExpression(node.expression) && node.expression.operatorToken.kind === ts.SyntaxKind.CommaToken)) return false
+  const p = node.parent
+  return ts.isJsxElement(node.expression) || ts.isJsxSelfClosingElement(node.expression) || ts.isJsxFragment(node.expression) || ts.isReturnStatement(p) || ts.isJsxExpression(p) || ts.isVariableDeclaration(p) || ts.isPropertyAssignment(p) || (ts.isArrowFunction(p) && p.body === node) || (ts.isConditionalExpression(p) && p.condition !== node) || (ts.isCallExpression(p) && p.arguments.includes(node))
+}
+
 /**
  * The same content always gives the same string, whatever its class order, import
  * order, quotes or line breaks. Read token by token, so nothing somebody wrote is
@@ -154,12 +170,24 @@ export function fingerprint(text, name) {
   const { body } = splitHead(text.replace(/\r\n/g, "\n")), source = parse(body, name), imports = readImports(source), start = imports?.end ?? 0
   const classes = new Map(classStrings(source).map((s) => [s.start, words(s.text).sort().join(" ")])), out = [], one = (s) => s.replace(/\s+/g, " ").trim()
   const visit = (node, last) => {
-    const at = node.getStart(source), children = node.getChildren(source)
+    const at = node.getStart(source)
+    // What a formatter puts in or takes out when lines get longer or shorter.
+    if (isBareWrapper(node)) return visit(node.expression, false)
+    if (ts.isJsxExpression(node) && node.expression && ts.isStringLiteralLike(node.expression) && !node.expression.text.trim() && !ts.isJsxAttribute(node.parent)) return out.push("space")
+    if (ts.isJsxText(node)) {
+      const text = node.text
+      if (/^[ \t]+\S/.test(text) || /^[ \t]+$/.test(text)) out.push("space")
+      out.push(one(text))
+      if (/\S[ \t]+$/.test(text)) out.push("space")
+      return
+    }
+    const children = node.getChildren(source).filter((c, k) => !isOptional(c, node, k))
     if (!children.length) {
       if (node.end <= start) return
       for (const [comment] of source.text.slice(Math.max(node.pos, start), at).matchAll(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g)) out.push(one(comment))
       if (node.kind === ts.SyntaxKind.SemicolonToken || (node.kind === ts.SyntaxKind.CommaToken && last)) return
-      out.push(ts.isStringLiteralLike(node) ? `"${classes.get(at + 1) ?? node.text}"` : one(node.getText(source)))
+      const isName = ts.isPropertyAssignment(node.parent) && node.parent.name === node
+      out.push(ts.isStringLiteralLike(node) && !isName ? `"${classes.get(at + 1) ?? node.text}"` : isName ? node.text : one(node.getText(source)))
       return
     }
     children.forEach((c, k) => visit(c, node.kind === ts.SyntaxKind.SyntaxList && k === children.length - 1))
@@ -171,7 +199,8 @@ export function fingerprint(text, name) {
 
 const places = (text, name) => {
   const map = new Map()
-  for (const s of classStrings(parse(text, name))) map.set(s.place, [...(map.get(s.place) ?? []), new Set(words(s.text))])
+  // `inside` is what else is in the element: it tells two alike elements apart.
+  for (const s of classStrings(parse(text, name))) map.set(s.place, [...(map.get(s.place) ?? []), Object.assign(new Set(words(s.text)), { inside: s.inside })])
   return map
 }
 /** Every class name you added is still where you put it, and every one you took out is still out. */
@@ -188,7 +217,9 @@ function checkYourEdits(original, yours, result, name) {
       const all = [...plus.map((x) => `+${x}`), ...less.map((x) => `-${x}`)]
       if (!now) return say("gone", all)
       if (!sameCount) return now.some((n) => plus.every((x) => n.has(x)) && !less.some((x) => n.has(x))) || say("moved", all)
-      if (now.length !== mine.length) return say("unclear", all)
+      // Two elements that looked the same to begin with: only their contents say which is which.
+      const twins = base.some((x, k) => k !== i && x.size === from.size && [...x].every((c) => from.has(c)))
+      if (now.length !== mine.length || (twins && now[i].inside !== set.inside)) return say("unclear", all)
       const wrong = [...plus.filter((x) => !now[i].has(x)).map((x) => `+${x}`), ...less.filter((x) => now[i].has(x)).map((x) => `-${x}`)]
       if (wrong.length) say("moved", wrong)
     })

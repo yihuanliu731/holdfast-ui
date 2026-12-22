@@ -5,8 +5,8 @@
 //   node tests/replay/run.mjs            writes tests/replay/result.json
 //
 // Compared with `git merge-file` and with the merge function of regpick, when
-// that is installed (npm i --no-save regpick@0.93.0). Both get the same help
-// with formatting that our own merge gets, so only the merging is compared.
+// that is installed (npm i --no-save regpick@0.93.0). Both get the same three
+// layouts that our own merge works with, so only the merging is compared.
 import { spawn, spawnSync } from "node:child_process"
 import fs from "node:fs"
 import os from "node:os"
@@ -17,6 +17,7 @@ import * as prettier from "prettier"
 import ts from "typescript"
 import { mergeInStyle, styleOf } from "../../cli/format.mjs"
 import { readConfig, renderText } from "../../cli/render.mjs"
+import { spread } from "../../cli/syntax.mjs"
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const { from, to, old, now } = JSON.parse(gunzipSync(fs.readFileSync(path.join(here, "shadcn-2026.json.gz"))).toString())
@@ -82,8 +83,10 @@ for (const [writer, write] of Object.entries(writers).filter(([w]) => w === only
   for (const f of files) {
     const mine = await write(change(data.old[f]))
     const style = await styleOf(path.join(tmp, f), mine), b0 = await style.format(data.old[f]), u0 = await style.format(data.now[f]), unix = mine.replace(/\r\n/g, "\n")
-    if (git(data.old[f], mine, data.now[f]) || git(b0, unix, u0)) row.git++
-    if (regpick && (regpick(data.old[f], mine, data.now[f]).content ?? regpick(b0, unix, u0).content) !== undefined) row.regpick++
+    // The others get every layout that ours gets, and one success is enough.
+    const layouts = [[data.old[f], mine, data.now[f]], [b0, unix, u0], [b0, unix, u0].map((x) => spread(x, f))]
+    if (layouts.some((l) => git(...l))) row.git++
+    if (regpick && layouts.some((l) => regpick(...l).content !== undefined)) row.regpick++
     const r = await mergeInStyle(data.old[f], mine, data.now[f], style, { name: f })
     if (r.conflicts.length) { row.stopped.push(`${f} (${r.conflicts.length})`); continue }
     row["holdfast-ui"]++

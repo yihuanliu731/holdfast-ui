@@ -49,13 +49,22 @@ function inClassPosition(node) {
   return false
 }
 
+/** The rest of the element a class string sits on, without its class names or line breaks. */
+function insideOf(node, source) {
+  let tag = node
+  while (tag && !ts.isJsxOpeningElement(tag) && !ts.isJsxSelfClosingElement(tag)) tag = tag.parent
+  if (!tag) return ""
+  const whole = ts.isJsxOpeningElement(tag) ? tag.parent : tag
+  return source.text.slice(whole.getStart(source), whole.end).replace(/className=(\{[^}]*\}|"[^"]*"|'[^']*')/g, "").replace(/\s+/g, "")
+}
+
 /** Every class string: where it starts and ends (inside the quotes) and what it belongs to. */
 export function classStrings(source) {
   const found = []
   const visit = (node) => {
     if (isText(node) && inClassPosition(node)) {
       const start = node.getStart(source) + 1, end = node.getEnd() - 1, text = source.text.slice(start, end)
-      if (!text.includes("\n")) found.push({ start, end, text, place: placeOf(node), quote: source.text[start - 1] })
+      if (!text.includes("\n")) found.push({ start, end, text, place: placeOf(node), quote: source.text[start - 1], get inside() { return insideOf(node, source) } })
     }
     ts.forEachChild(node, visit)
   }

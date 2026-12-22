@@ -19,6 +19,15 @@ it("no known version was changed or removed", { skip: git("rev-parse", "HEAD").s
     for (const v of JSON.parse(before.stdout).versions) assert.ok(now.has(`${v.date} ${v.text}`), `${f}: the version of ${v.date} was changed`)
   }
 })
+it("no formatter makes a part look changed", async () => {
+  const prettier = await import("prettier"), { fingerprint } = await import("../../cli/merge.mjs"), wrong = []
+  const styles = { "80": {}, "60": { printWidth: 60 }, "100": { printWidth: 100 }, "120, single quotes": { printWidth: 120, singleQuote: true, jsxSingleQuote: true }, "140, no semicolons": { printWidth: 140, semi: false, trailingComma: "none", arrowParens: "avoid" }, tabs: { useTabs: true, bracketSameLine: true, singleAttributePerLine: true } }
+  for (const f of fs.readdirSync(path.join(root, "originals/base-nova"))) {
+    const text = JSON.parse(fs.readFileSync(path.join(root, "originals/base-nova", f), "utf8")).versions[0].text, before = fingerprint(text, "x.tsx")
+    for (const [name, o] of Object.entries(styles)) if (fingerprint(await prettier.format(text, { parser: "typescript", ...o }), "x.tsx") !== before) wrong.push(`${f} ${name}`)
+  }
+  assert.deepEqual(wrong, [])
+})
 it("carries the licence", () => assert.match(fs.readFileSync(path.join(root, "originals/LICENSE"), "utf8"), /Copyright \(c\) 2023 shadcn/))
 
 it("nobody is blamed for a part that is exactly as shadcn/ui published it", async () => {

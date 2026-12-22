@@ -60,6 +60,12 @@ describe("one-sided changes", () => {
   it("keeps Windows line endings", () => { const w = (s) => s.replace(/\n/g, "\r\n"); assert.equal(merge(b, w(b.replace("p-2", "p-3")), b.replace("flex", "flex gap-1")).text, w('import { cn } from "cn"\n\nexport const a = cn("p-3 flex gap-1")\n')) })
 })
 
+describe("two elements that look the same", () => {
+  const two = (a, b) => `function C() {\n  return (\n    <div>\n      <span className="${a[0]}">{${a[1]}}</span>\n      <span className="${b[0]}">{${b[1]}}</span>\n    </div>\n  )\n}\n`
+  it("stops when upstream swapped them, instead of changing the wrong one", () => stops(two(["text-sm p-2", "label"], ["text-sm p-2", "hint"]), two(["text-sm p-9", "label"], ["text-sm p-2", "hint"]), two(["p-2 text-sm flex", "hint"], ["p-2 text-sm flex", "label"])))
+  it("goes on when they stayed where they were", () => { const r = merge(two(["text-sm p-2", "label"], ["text-sm p-2", "hint"]), two(["text-sm p-9", "label"], ["text-sm p-2", "hint"]), two(["p-2 text-sm flex", "label"], ["p-2 text-sm flex", "hint"])); assert.deepEqual(r.conflicts, []); assert.match(r.text, /p-9[^>]*>\{label/) })
+})
+
 describe("an element more or less", () => {
   const card = (...ps) => `function C() {\n  return (\n    <div>\n${ps.map((c, i) => `      <p className="${c}">\n        {t${i}}\n      </p>`).join("\n")}\n    </div>\n  )\n}\n`
   it("keeps the one you added, and your change next to it", () => { const r = merge(card("text-sm p-2", "text-xs p-4"), card("text-sm p-2", "text-xs p-9", "mine-only font-bold"), card("text-sm p-2 flex", "text-xs p-4")); assert.deepEqual(r.conflicts, []); assert.match(r.text, /text-sm p-2 flex/); assert.match(r.text, /p-9/); assert.match(r.text, /mine-only/) })

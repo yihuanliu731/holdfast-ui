@@ -264,7 +264,7 @@
       "edit": "one new prop",
       "files": 49,
       "git": 49,
-      "regpick": 46,
+      "regpick": 48,
       "holdfast-ui": 49,
       "stopped": []
     },
@@ -274,7 +274,7 @@
       "edit": "all of these",
       "files": 52,
       "git": 21,
-      "regpick": 18,
+      "regpick": 20,
       "holdfast-ui": 49,
       "stopped": [
         "command.tsx (1)",
@@ -425,8 +425,8 @@
       "writer": "Windows line endings",
       "edit": "one new prop",
       "files": 49,
-      "git": 24,
-      "regpick": 22,
+      "git": 42,
+      "regpick": 40,
       "holdfast-ui": 49,
       "stopped": []
     },
@@ -435,8 +435,8 @@
       "writer": "Windows line endings",
       "edit": "all of these",
       "files": 52,
-      "git": 13,
-      "regpick": 12,
+      "git": 19,
+      "regpick": 18,
       "holdfast-ui": 49,
       "stopped": [
         "command.tsx (1)",

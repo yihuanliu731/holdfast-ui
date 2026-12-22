@@ -38,11 +38,11 @@ jobs:
         env: { HF_WORKERS: 2 }
       - id: patch
         run: |
-          mkdir -p ../out && mv report.md ../out/ && rm -rf test-results .holdfast-ui/backup
-          git add -A && git diff --cached --binary > ../out/upstream.patch
-          if [ -s ../out/upstream.patch ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+          mkdir -p "$RUNNER_TEMP/out" && mv report.md "$RUNNER_TEMP/out/" && rm -rf test-results .holdfast-ui/backup
+          git add -A && git diff --cached --binary > "$RUNNER_TEMP/out/upstream.patch"
+          if [ -s "$RUNNER_TEMP/out/upstream.patch" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: { name: upstream, path: ../out, retention-days: 14 }
+        with: { name: upstream, path: "${{ runner.temp }}/out", retention-days: 14 }
 
   propose:
     needs: try
@@ -52,17 +52,17 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with: { name: upstream, path: ../in }
+        with: { name: upstream, path: "${{ runner.temp }}/in" }
       - name: Only components, originals and what is generated from them
         run: |
-          git apply --numstat ../in/upstream.patch | cut -f3 > ../files.txt
-          if grep -vE '^(originals/|\.holdfast-ui/|holdfast-ui\.json$|site/src/(components|hooks|lib)/|site/src/index\.css$|DESIGN\.md$|skills/holdfast-ui/references/|design/.*\.css$)' ../files.txt; then echo "::error::The patch touches files it should not"; exit 1; fi
+          git apply --numstat "$RUNNER_TEMP/in/upstream.patch" | cut -f3 > "$RUNNER_TEMP/files.txt"
+          if grep -vE '^(originals/|\.holdfast-ui/|holdfast-ui\.json$|site/src/(components|hooks|lib)/|site/src/index\.css$|DESIGN\.md$|skills/holdfast-ui/references/|design/.*\.css$)' "$RUNNER_TEMP/files.txt"; then echo "::error::The patch touches files it should not"; exit 1; fi
       - run: |
-          git apply ../in/upstream.patch
+          git apply "$RUNNER_TEMP/in/upstream.patch"
           branch="upstream-$(date +%F)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$branch" && git add -A && git commit -qm "Update from shadcn/ui, $(date +%F)"
           git push -f origin "$branch"
-          gh pr view "$branch" --json state --jq .state 2>/dev/null | grep -q OPEN && gh pr edit "$branch" --body-file ../in/report.md || gh pr create --head "$branch" --title "Update from shadcn/ui, $(date +%F)" --body-file ../in/report.md
+          gh pr view "$branch" --json state --jq .state 2>/dev/null | grep -q OPEN && gh pr edit "$branch" --body-file "$RUNNER_TEMP/in/report.md" || gh pr create --head "$branch" --title "Update from shadcn/ui, $(date +%F)" --body-file "$RUNNER_TEMP/in/report.md"
         env: { GH_TOKEN: "${{ github.token }}" }
