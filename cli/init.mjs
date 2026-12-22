@@ -244,7 +244,7 @@ export async function uninit(project, { io, dryRun, yes }) {
     if (at) at.text = next; else edits.push({ path: part.css, text: next })
   }
   // Exactly as it was, when nobody touched the stylesheet since.
-  for (const e of edits) { const first = firstBackup(project, e.path); if (first && sameCss(first, e.text)) e.text = first }
+  for (const e of edits) { const first = firstBackup(project, e.path); if (first && (e.path.endsWith(".css") ? sameCss(first, e.text) : first.trimEnd() === e.text.trimEnd())) e.text = first }
 
   io.out("This will take out:\n")
   for (const p of remove) io.out(`  - ${p}`)
@@ -256,8 +256,8 @@ export async function uninit(project, { io, dryRun, yes }) {
   if (dryRun || !(await confirmed(io, yes))) return dryRun ? 0 : 1
 
   project.commit(edits)
+  if (own.link) { own.link === "link" ? fs.unlinkSync(project.at(LINK)) : fs.rmSync(project.at(LINK), { recursive: true, force: true }); prune(project, LINK) }
   for (const p of remove) { fs.rmSync(project.at(p), { force: true }); prune(project, p) }
-  if (own.link) { fs.rmSync(project.at(LINK), { recursive: true, force: true }); prune(project, LINK) }
   if (own.dependency) {
     const untouched = Object.entries(own.dependency.after).every(([f, mark]) => project.has(f) && sha(project.read(f)) === mark)
     if (untouched) { for (const f of Object.keys(own.dependency.after)) { const b = `${HOME}/backup/init/${f}`; project.has(b) ? fs.writeFileSync(project.at(f), project.read(b)) : fs.rmSync(project.at(f)) } io.out("package.json and the lock file are back to what they were. Run your install once to clean node_modules.") }

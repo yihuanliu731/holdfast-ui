@@ -46,8 +46,9 @@ function likeness(a, b) {
   if (a.line === b.line) return a.line.trim().length > 2 ? 1 : 0.3
   if (a.shape !== b.shape || !a.strings.length) return 0
   const same = a.strings.reduce((n, s, i) => n + overlap(s.text, b.strings[i].text), 0) / a.strings.length
-  // `icon: "…"` is the same line whatever its classes. A bare `"…",` is not.
-  if (/[\w-]+["']?\s*[:=]/.test(a.shape)) return 0.35 + 0.65 * same
+  // `icon: "…"` is the same line whatever its classes, and so is a string that
+  // belongs to the same element. checkYourEdits() catches it if that was wrong.
+  if (/[\w-]+["']?\s*[:=]/.test(a.shape) || (a.strings[0].place && a.strings[0].place === b.strings[0].place)) return 0.35 + 0.65 * same
   return same >= 0.3 ? same : 0
 }
 /** Best overall pairing of the lines of two versions, keeping their order. */

@@ -1,6 +1,6 @@
 // add, track, status, update and resolve.
-import { styleOf } from "./format.mjs"
-import { fingerprint, makeRivals, merge } from "./merge.mjs"
+import { mergeInStyle, styleOf } from "./format.mjs"
+import { fingerprint, makeRivals } from "./merge.mjs"
 import { git, HOME, sha, Stop } from "./project.mjs"
 import { renderCss, renderText, styleName } from "./render.mjs"
 import { fetchItem, loadConfig, originalsOf, OURS, snapshot } from "./source.mjs"
@@ -150,10 +150,9 @@ async function plan(project, only, io) {
       const changed = mark(mine, path) !== mark(base, path), newer = mark(now.content, path) !== mark(base, path)
       if (!newer) { files.push({ path, how: "yours", changed, text: mine, theirs: now.content, conflicts: [], notes: [], kind: entry.base }); continue }
       const style = await styleOf(project.at(path), mine)
-      if (!style.known) { files.push({ path, how: "conflict", changed, text: mine, theirs: now.content, conflicts: [{ check: `Could not work out how this file is formatted (${Math.round(style.distance * 100)}% of the lines differ from every guess). Format it with Prettier and try again.` }], notes: [], kind: entry.base }); continue }
-      const [b, t] = [await style.format(base), await style.format(now.content)]
-      const m = merge(b, mine, t, { name: path, rivals, semi: style.semi, quote: style.quote })
-      files.push({ path, changed, theirs: now.content, kind: entry.base, base: b, ...m, how: m.conflicts.length ? "conflict" : m.how })
+      if (!style.known) { files.push({ path, how: "conflict", changed, text: mine, theirs: now.content, conflicts: [{ check: style.broken ? `This file has a syntax error (${style.broken}). Fix it and try again.` : `Could not work out how this file is formatted (${Math.round(style.distance * 100)}% of the lines differ from every guess). Format it with Prettier and try again.` }], notes: [], kind: entry.base }); continue }
+      const m = await mergeInStyle(base, mine, now.content, style, { name: path, rivals })
+      files.push({ path, changed, theirs: now.content, kind: entry.base, ...m, how: m.conflicts.length ? "conflict" : m.how })
     }
     for (const [path, f] of theirs) if (!lock.files[path]) files.push({ path, how: project.has(path) ? "untracked" : "new", text: f.content, theirs: f.content, conflicts: [], notes: [] })
     out.push({ item: name, files, dependencies: r.dependencies, cssVars: r.cssVars, css: r.css, note: r.note })
