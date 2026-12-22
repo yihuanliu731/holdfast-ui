@@ -43,9 +43,9 @@ jobs:
   audit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { persist-credentials: false }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: { node-version: 22 }
       - run: ${{ npm: "npm ci", pnpm: "corepack enable && pnpm install --frozen-lockfile", yarn: "corepack enable && yarn install --immutable", bun: "npm i -g bun && bun install --frozen-lockfile" }[manager]}
       - run: npx --no-install holdfast-ui audit --max 0

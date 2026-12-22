@@ -4,7 +4,10 @@ updates:
     directory: /
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
-    groups: { everything-small: { update-types: [minor, patch] } }
+    # New major versions change how things look or build, so a person starts those.
+    ignore: [{ dependency-name: "*", update-types: ["version-update:semver-major"] }]
+    groups: { packages: { patterns: ["*"] } }
   - package-ecosystem: github-actions
     directory: /
-    schedule: { interval: weekly }
+    schedule: { interval: monthly }
+    groups: { actions: { patterns: ["*"] } }
