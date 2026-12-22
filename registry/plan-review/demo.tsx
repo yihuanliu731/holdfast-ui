@@ -1,12 +1,19 @@
 import * as React from "react"
 
 import { Button } from "@/registry/base-nova/ui/button"
+import { useLocale } from "@/registry/base-nova/lib/holdfast-ui/labels"
 import { PlanReview, type PlanDecisions, type PlanStep, type PlanStepStatus } from "@/registry/base-nova/components/holdfast-ui/plan-review"
 
-const plan: PlanStep[] = [
-  { id: "schema", title: "Add a due date to orders", detail: "One new column and a migration." },
-  { id: "form", title: "Show the date field in the form" },
-  { id: "mail", title: "Send a reminder the day before", detail: "Uses the existing mail queue." },
+/** The demo's own words, in the language of the page. */
+function useT() {
+  const zh = useLocale() === "zh"
+  return (en: string, cn: string) => (zh ? cn : en)
+}
+
+const planFor = (t: (en: string, cn: string) => string): PlanStep[] => [
+  { id: "schema", title: t("Add a due date to orders", "给订单加上到期日期"), detail: t("One new column and a migration.", "新增一列，加一次迁移。") },
+  { id: "form", title: t("Show the date field in the form", "在表单里显示日期字段") },
+  { id: "mail", title: t("Send a reminder the day before", "提前一天发送提醒"), detail: t("Uses the existing mail queue.", "沿用现有的邮件队列。") },
 ]
 
 /** The live example on the component page. Knob values arrive as props. */
@@ -14,6 +21,7 @@ export function Playground({ speed = 900 }: { speed?: number }) {
   const [running, setRunning] = React.useState(false)
   const [status, setStatus] = React.useState<Record<string, PlanStepStatus>>({})
   const [queue, setQueue] = React.useState<string[]>([])
+  const plan = planFor(useT())
   React.useEffect(() => {
     if (!running) return
     const next = queue.find((id) => status[id] !== "done")
@@ -36,6 +44,7 @@ function Driven() {
   const [status, setStatus] = React.useState<Record<string, PlanStepStatus>>({})
   const [calls, setCalls] = React.useState<string[]>([])
   const [decisions, setDecisions] = React.useState<PlanDecisions>({})
+  const plan = planFor(useT())
   return (
     <div className="flex w-full max-w-xl flex-col gap-3">
       <div className="flex flex-wrap gap-2">
@@ -56,24 +65,25 @@ function Driven() {
   )
 }
 
-/** Fixed scenes for the tests and for the normal / worst / empty switch. */
-export const demos: Record<string, () => React.ReactNode> = {
-  normal: () => <Playground />,
-  worst: () => (
+function Worst() {
+  const t = useT()
+  return (
     <PlanReview
       className="max-w-xl"
-      title={"Refactor_".repeat(12)}
+      title={t("Refactor_".repeat(12), "重构订单模块".repeat(10))}
       onRun={() => {}}
       steps={Array.from({ length: 100 }, (_, i) => ({
         id: `s${i}`,
-        title: i === 0 ? "x".repeat(160) : `Step ${i + 1}: update the module and every place that imports it`,
-        detail: i === 1 ? "This touches the public interface, so the documentation, the examples and the change log all need the same edit. ".repeat(4) : undefined,
+        title: i === 0 ? t("x".repeat(160), "这一步的标题写得特别长".repeat(10)) : t(`Step ${i + 1}: update the module and every place that imports it`, `第 ${i + 1} 步：更新模块，以及所有引用它的地方`),
+        detail: i === 1 ? t("This touches the public interface, so the documentation, the examples and the change log all need the same edit. ", "这一步会改到公开接口，所以文档、示例和更新日志都要一起改。").repeat(4) : undefined,
       }))}
     />
-  ),
-  empty: () => <PlanReview className="max-w-xl" steps={[]} onRun={() => {}} />,
-  driven: () => <Driven />,
-  finished: () => (
+  )
+}
+
+function Finished() {
+  const plan = planFor(useT())
+  return (
     <PlanReview
       className="max-w-xl"
       running
@@ -81,5 +91,14 @@ export const demos: Record<string, () => React.ReactNode> = {
       steps={plan.map((step, i) => ({ ...step, status: i === 0 ? "done" : i === 2 ? "running" : undefined }))}
       onRun={() => {}}
     />
-  ),
+  )
+}
+
+/** Fixed scenes for the tests and for the normal / worst / empty switch. */
+export const demos: Record<string, () => React.ReactNode> = {
+  normal: () => <Playground />,
+  worst: () => <Worst />,
+  empty: () => <PlanReview className="max-w-xl" steps={[]} onRun={() => {}} />,
+  driven: () => <Driven />,
+  finished: () => <Finished />,
 }

@@ -3,17 +3,26 @@ import * as React from "react"
 import { Button } from "@/registry/base-nova/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/registry/base-nova/ui/dropdown-menu"
 import { Input } from "@/registry/base-nova/ui/input"
+import { useLocale } from "@/registry/base-nova/lib/holdfast-ui/labels"
 import { AdaptiveDialog } from "@/registry/base-nova/components/holdfast-ui/adaptive-dialog"
 import { confirm, ConfirmDialog, ConfirmHost, type ConfirmOptions } from "@/registry/base-nova/components/holdfast-ui/confirm"
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 
-const removal: ConfirmOptions = {
-  title: "Delete this project?",
-  description: "This cannot be undone.",
-  consequences: ["12 pages and their history", "Access for 4 teammates", "The public share link"],
-  confirmText: "Delete project",
-  tone: "danger",
+/** The demo's own words, in the language of the page. */
+function useT() {
+  const zh = useLocale() === "zh"
+  return (en: string, cn: string) => (zh ? cn : en)
+}
+
+function removalFor(t: (en: string, cn: string) => string): ConfirmOptions {
+  return {
+    title: t("Delete this project?", "删除这个项目？"),
+    description: t("This cannot be undone.", "删除后无法恢复。"),
+    consequences: [t("12 pages and their history", "12 个页面及其历史记录"), t("Access for 4 teammates", "4 位成员的访问权限"), t("The public share link", "公开分享链接")],
+    confirmText: t("Delete project", "删除项目"),
+    tone: "danger",
+  }
 }
 
 function useAnswers() {
@@ -29,18 +38,38 @@ function useAnswers() {
 export function Playground({ tone = "danger", outcome = "success", delay = 800 }: { tone?: ConfirmOptions["tone"]; outcome?: string; delay?: number }) {
   const { ask, shown } = useAnswers()
   const tries = React.useRef(0)
+  const t = useT()
   const onConfirm = async () => {
     await wait(delay)
-    if (outcome === "failure" || (outcome === "once" && tries.current++ === 0)) throw new Error("The server did not answer.")
+    if (outcome === "failure" || (outcome === "once" && tries.current++ === 0)) throw new Error(t("The server did not answer.", "服务器没有响应。"))
   }
   return (
     <>
-      <Button variant="outline" onClick={() => ask({ ...removal, tone, onConfirm })}>
-        Delete project
+      <Button variant="outline" onClick={() => ask({ ...removalFor(t), tone, onConfirm })}>
+        {t("Delete project", "删除项目")}
       </Button>
       {shown}
       <ConfirmHost />
     </>
+  )
+}
+
+function Worst() {
+  const t = useT()
+  const [open, setOpen] = React.useState(true)
+  return (
+    <ConfirmDialog
+      open={open}
+      onOpenChange={setOpen}
+      onConfirm={() => {}}
+      tone="danger"
+      title={t(`Delete ${"averyveryverylongprojectname".repeat(3)}?`, `删除${"名字特别特别长的项目".repeat(5)}？`)}
+      description={t("Somebody wrote a whole paragraph here, explaining at length what is about to happen and why it might be worth a second thought.", "有人在这里写了整整一段话，详细解释接下来会发生什么，以及为什么动手之前值得再想一想。")}
+      consequences={Array.from({ length: 30 }, (_, i) => t(`Thing number ${i + 1}, and everything that hangs off it`, `第 ${i + 1} 项内容，以及挂在它下面的所有东西`))}
+      confirmText={t("Delete the project and everything in it", "删除项目和里面的全部内容")}
+      cancelText={t("Keep the project as it is", "保留项目，什么都不改")}
+      error={t(`Request failed: ${"x".repeat(200)}`, `请求失败：${"服务器返回了很长的错误信息".repeat(10)}`)}
+    />
   )
 }
 
@@ -189,21 +218,5 @@ export const demos: Record<string, () => React.ReactNode> = {
       </>
     )
   },
-  worst: () => {
-    const [open, setOpen] = React.useState(true)
-    return (
-      <ConfirmDialog
-        open={open}
-        onOpenChange={setOpen}
-        onConfirm={() => {}}
-        tone="danger"
-        title={`Delete ${"averyveryverylongprojectname".repeat(3)}?`}
-        description="Somebody wrote a whole paragraph here, explaining at length what is about to happen and why it might be worth a second thought."
-        consequences={Array.from({ length: 30 }, (_, i) => `Thing number ${i + 1}, and everything that hangs off it`)}
-        confirmText="Delete the project and everything in it"
-        cancelText="Keep the project as it is"
-        error={`Request failed: ${"x".repeat(200)}`}
-      />
-    )
-  },
+  worst: () => <Worst />,
 }
