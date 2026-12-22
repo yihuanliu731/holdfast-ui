@@ -4,3 +4,10 @@ test-results
 playwright-report
 .DS_Store
 *.log
+# Written by scripts/gen.mjs before every build.
+site/public/r
+site/public/c
+site/public/zh
+site/public/originals
+site/public/llms.txt
+site/public/DESIGN.md

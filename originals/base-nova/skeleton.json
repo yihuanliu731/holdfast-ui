@@ -1,0 +1,31 @@
+{
+ "component": "skeleton",
+ "style": "base-nova",
+ "license": "shadcn/ui, MIT License, Copyright (c) 2023 shadcn. The full text is in originals/LICENSE.",
+ "versions": [
+  {
+   "date": "2026-03-02",
+   "commit": "f31ed81983",
+   "kind": "published",
+   "text": "import { cn } from \"@/registry/base-nova/lib/utils\"\n\nfunction Skeleton({ className, ...props }: React.ComponentProps<\"div\">) {\n  return (\n    <div\n      data-slot=\"skeleton\"\n      className={cn(\"animate-pulse rounded-md bg-muted\", className)}\n      {...props}\n    />\n  )\n}\n\nexport { Skeleton }\n"
+  },
+  {
+   "date": "2026-02-27",
+   "commit": "0008c487e9",
+   "kind": "published",
+   "text": "import { cn } from \"@/registry/base-nova/lib/utils\"\n\nfunction Skeleton({ className, ...props }: React.ComponentProps<\"div\">) {\n  return (\n    <div\n      data-slot=\"skeleton\"\n      className={cn(\"bg-muted animate-pulse rounded-md\", className)}\n      {...props}\n    />\n  )\n}\n\nexport { Skeleton }\n"
+  },
+  {
+   "date": "2026-01-20",
+   "commit": "47c47eaed2",
+   "kind": "published",
+   "text": "import { cn } from \"@/registry/base-nova/lib/utils\"\n\nfunction Skeleton({ className, ...props }: React.ComponentProps<\"div\">) {\n  return (\n    <div\n      data-slot=\"skeleton\"\n      className={cn(\"bg-muted rounded-md animate-pulse\", className)}\n      {...props}\n    />\n  )\n}\n\nexport { Skeleton }\n"
+  },
+  {
+   "date": "2025-12-12",
+   "commit": "86d9b00084",
+   "kind": "published",
+   "text": "import { cn } from \"@/registry/bases/base/lib/utils\"\n\nfunction Skeleton({ className, ...props }: React.ComponentProps<\"div\">) {\n  return (\n    <div\n      data-slot=\"skeleton\"\n      className={cn(\"bg-muted rounded-md animate-pulse\", className)}\n      {...props}\n    />\n  )\n}\n\nexport { Skeleton }\n"
+  }
+ ]
+}

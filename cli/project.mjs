@@ -1,0 +1,95 @@
+// The project on disk: what we recorded, what we may write, and undoing it.
+import { spawnSync } from "node:child_process"
+import { createHash } from "node:crypto"
+import fs from "node:fs"
+import path from "node:path"
+
+export const HOME = ".holdfast-ui"
+export const LOCK = "holdfast-ui.json"
+export class Stop extends Error {}
+export const sha = (text) => createHash("sha256").update(text).digest("hex").slice(0, 12)
+const posix = (p) => p.split(path.sep).join("/")
+
+export function git(cwd, ...args) {
+  const r = spawnSync("git", args, { cwd, encoding: "utf8", maxBuffer: 1 << 28 })
+  return r.status === 0 ? r.stdout : null
+}
+
+export class Project {
+  constructor(cwd) {
+    this.cwd = fs.realpathSync(cwd)
+    this.lock = this.has(LOCK) ? JSON.parse(this.read(LOCK)) : { version: 1, items: {}, files: {}, own: {} }
+  }
+  at(p) { return path.join(this.cwd, p) }
+  has(p) { return fs.existsSync(this.at(p)) }
+  read(p) { return fs.readFileSync(this.at(p), "utf8") }
+  get packageJson() { return this.has("package.json") ? JSON.parse(this.read("package.json")) : {} }
+
+  /** Paths a component source may ask for: inside the project, not hidden, nothing that runs by itself. */
+  allow(p) {
+    const file = posix(path.normalize(p)), parts = file.split("/")
+    if (path.isAbsolute(p) || parts.includes("..")) throw new Stop(`Refused: ${p} is outside the project.`)
+    if (parts.some((x) => x.startsWith(".")) || parts.includes("node_modules") || /^(package(-lock)?\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|.*\.config\.[cm]?[jt]s|tsconfig.*\.json)$/.test(parts.at(-1))) throw new Stop(`Refused: a component may not write ${p}.`)
+    // A link inside the project can still point out of it.
+    let dir = this.at(path.dirname(file))
+    while (!fs.existsSync(dir)) dir = path.dirname(dir)
+    const real = fs.realpathSync(dir)
+    if (real !== this.cwd && !real.startsWith(this.cwd + path.sep)) throw new Stop(`Refused: ${p} leads outside the project through a link.`)
+    if (fs.existsSync(this.at(file)) && fs.lstatSync(this.at(file)).isSymbolicLink()) throw new Stop(`Refused: ${p} is a link.`)
+    return file
+  }
+
+  basePath(file) { return `${HOME}/base/${file}.base` }
+  base(file) { return this.has(this.basePath(file)) ? this.read(this.basePath(file)) : null }
+
+  /** Writes all of `changes` or none of them, and keeps the old versions in backup/. */
+  commit(changes) {
+    const stamp = new Date().toISOString().replace(/[:.]/g, "-"), done = []
+    const staged = changes.filter((c) => !this.has(c.path) || this.read(c.path) !== c.text)
+    try {
+      for (const c of staged) { fs.mkdirSync(path.dirname(this.at(c.path)), { recursive: true }); fs.writeFileSync(this.at(c.path) + ".holdfast-tmp", c.text) }
+      for (const c of staged) {
+        const old = this.has(c.path) ? this.read(c.path) : null
+        if (old !== null && !c.path.startsWith(`${HOME}/`) && c.path !== LOCK) { const b = this.at(`${HOME}/backup/${stamp}/${c.path}`); fs.mkdirSync(path.dirname(b), { recursive: true }); fs.writeFileSync(b, old) }
+        done.push({ path: c.path, old })
+        fs.renameSync(this.at(c.path) + ".holdfast-tmp", this.at(c.path))
+      }
+    } catch (error) {
+      for (const d of done) d.old === null ? fs.rmSync(this.at(d.path), { force: true }) : fs.writeFileSync(this.at(d.path), d.old)
+      for (const c of staged) fs.rmSync(this.at(c.path) + ".holdfast-tmp", { force: true })
+      throw error
+    }
+    return staged.map((c) => c.path)
+  }
+  saveLock() {
+    if (!Object.keys(this.lock.files).length && !Object.keys(this.lock.own).length && !this.has(LOCK)) return
+    const sort = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1)))
+    fs.writeFileSync(this.at(LOCK), JSON.stringify({ ...this.lock, items: sort(this.lock.items), files: sort(this.lock.files) }, null, 2) + "\n")
+    // The backups are for you, not for the repository.
+    const ignore = this.at(`${HOME}/.gitignore`)
+    if (!fs.existsSync(ignore)) { fs.mkdirSync(path.dirname(ignore), { recursive: true }); fs.writeFileSync(ignore, "backup/\n") }
+  }
+  record(file, { item, text, kind, mark }) {
+    this.commit([{ path: this.basePath(file), text }])
+    this.lock.files[file] = { item, base: kind, mark }
+  }
+
+  get isGit() { return git(this.cwd, "rev-parse", "--is-inside-work-tree") !== null }
+  dirty(files) { return files.length ? (git(this.cwd, "status", "--porcelain", "--", ...files) ?? "").split("\n").filter(Boolean).map((l) => l.slice(3)) : [] }
+
+  get manager() {
+    for (let dir = this.cwd; ; dir = path.dirname(dir)) {
+      for (const [file, name] of [["pnpm-lock.yaml", "pnpm"], ["yarn.lock", "yarn"], ["bun.lock", "bun"], ["bun.lockb", "bun"], ["package-lock.json", "npm"]]) if (fs.existsSync(path.join(dir, file))) return name
+      if (path.dirname(dir) === dir) return "npm"
+    }
+  }
+  missing(packages) {
+    const { dependencies = {}, devDependencies = {}, peerDependencies = {} } = this.packageJson, have = { ...dependencies, ...devDependencies, ...peerDependencies }
+    return [...new Set(packages)].filter((p) => !(p.replace(/(?!^)@.*$/, "") in have))
+  }
+  installCommand(packages, dev = false) { return this.manager === "npm" ? ["npm", "install", ...(dev ? ["-D"] : []), ...packages] : [this.manager, "add", ...(dev ? ["-D"] : []), ...packages] }
+  install(packages, dev = false) {
+    const [cmd, ...args] = this.installCommand(packages, dev), r = spawnSync(cmd, args, { cwd: this.cwd, stdio: "inherit" })
+    if (r.status !== 0) throw new Stop(`"${[cmd, ...args].join(" ")}" failed. Nothing was changed.`)
+  }
+}
