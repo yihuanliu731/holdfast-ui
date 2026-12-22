@@ -1,0 +1,12 @@
+/* 44 px targets and 16 px inputs on touch screens, for the shadcn/ui parts. Generated. */
+@media (pointer: coarse) {
+  :is([data-slot="button"], [data-slot="select-trigger"], [data-slot="input"], [data-slot="input-group"], [data-slot="tabs-trigger"], [data-slot="toggle"]) {
+    min-height: 2.75rem;
+  }
+  :is([data-slot="button"], [data-slot="toggle"]) {
+    min-width: 2.75rem;
+  }
+  :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="range"]) {
+    font-size: 1rem;
+  }
+}

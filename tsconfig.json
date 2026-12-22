@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "es2022", "lib": ["es2023", "dom", "dom.iterable"], "jsx": "react-jsx", "module": "esnext", "moduleResolution": "bundler",
+    "strict": true, "noEmit": true, "skipLibCheck": true, "resolveJsonModule": true, "allowJs": true, "checkJs": false, "types": ["vite/client", "node"],
+    "paths": {
+      "@/registry/base-nova/ui/*": ["./site/src/components/ui/*"],
+      "@/registry/base-nova/components/holdfast-ui/*": ["./registry/*/component.tsx"],
+      "@/registry/base-nova/lib/holdfast-ui/*": ["./registry/lib/*"],
+      "@/*": ["./site/src/*"]
+    }
+  },
+  "include": ["registry", "site/src", "site/vite.config.ts", "tests", "playwright.config.ts"],
+  "exclude": ["node_modules", "tests/fixtures", "tests/sites"]
+}

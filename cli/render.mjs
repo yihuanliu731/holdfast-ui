@@ -1,0 +1,62 @@
+// Renders registry items exactly as `shadcn add` would write them into this
+// project, in memory. Nothing is installed and nothing is written.
+//
+// The flow follows packages/shadcn/src/utils/dry-run.ts in shadcn-ui/ui
+// (MIT, (c) 2023 shadcn). It uses internal modules of @shadcn/registry, so the
+// version is pinned and tests/unit/render.test.mjs compares the result with a
+// real `shadcn add`.
+import { existsSync } from "node:fs"
+import path from "node:path"
+
+const load = (name) => import(`@shadcn/registry/internal/${name}`)
+let modules
+async function internals() {
+  if (modules) return modules
+  const [env, fonts, config, info, api, defaults, resolver, tf, ...rest] = await Promise.all([
+    load("env-helpers"), load("font-markers"), load("get-config"), load("get-project-info"), load("registry/api"), load("registry/config"), load("registry/resolver"), load("transformers/index"),
+    load("transformers/transform-import"), load("transformers/transform-rsc"), load("transformers/transform-css-vars"), load("transformers/transform-tw-prefix"), load("transformers/transform-icons"), load("transformers/transform-menu"), load("transformers/transform-aschild"), load("transformers/transform-rtl"), load("transformers/transform-font"), load("transformers/transform-cleanup"),
+    load("updaters/update-files"),
+  ])
+  const files = rest.pop()
+  const [i, r, c, p, ic, m, a, rtl, f, cl] = rest
+  const steps = [i.transformImport, r.transformRsc, c.transformCssVars, p.transformTwPrefixes, ic.transformIcons, m.transformMenu, a.transformAsChild, rtl.transformRtl, f.transformFont, cl.transformCleanup]
+  modules = { ...env, ...fonts, ...config, ...info, ...api, ...defaults, ...resolver, transform: tf.transform, steps, ...files }
+  return modules
+}
+
+export async function readConfig(cwd) {
+  const m = await internals()
+  return m.getConfig(cwd)
+}
+
+/** @returns {Promise<{files: {path: string, content: string, type: string}[], dependencies: string[], devDependencies: string[], cssVars: object, css: object, envVars: object}>} */
+export async function render(items, config) {
+  const m = await internals()
+  const cwd = config.resolvedPaths.cwd
+  const tree = await m.resolveRegistryTree(items, m.configWithDefaults(config))
+  if (!tree) throw new Error(`Nothing found for ${items.join(", ")}`)
+  const files = tree.files ?? []
+  const [projectInfo, baseColor] = await Promise.all([m.getProjectInfo(cwd), config.tailwind.baseColor ? m.getRegistryBaseColor(config.tailwind.baseColor) : undefined])
+  const { loadConfig } = await import("tsconfig-paths")
+  let tsConfig
+  try { tsConfig = loadConfig(cwd) } catch { tsConfig = { resultType: "failed" } }
+  const place = { isSrcDir: projectInfo?.isSrcDir, framework: projectInfo?.framework.name }
+  const planned = m.getPlannedFilePaths(files, config, place)
+  const markers = m.getSupportedFontMarkers([tree])
+  const out = []
+  for (let index = 0; index < files.length; index++) {
+    const file = files[index]
+    if (!file.content) continue
+    let target = m.resolveFilePath(file, config, { ...place, commonRoot: m.findCommonRoot(files.map((f) => f.path), file.path), fileIndex: index })
+    if (!target) continue
+    if (!config.tsx) target = target.replace(/\.tsx?$/, (x) => (x === ".tsx" ? ".jsx" : ".js"))
+    const verbatim = m.isEnvFile(target) || file.type === "registry:file" || file.type === "registry:item"
+    let content = file.content
+    if (!verbatim) {
+      content = await m.transform({ filename: file.path, raw: file.content, config, baseColor, transformJsx: !config.tsx, isRemote: false, supportedFontMarkers: markers }, m.steps)
+      content = await m.rewriteResolvedImportsInContent({ config, content, filePaths: planned, projectInfo, resolvedPath: target, tsConfig })
+    }
+    out.push({ path: path.relative(cwd, target).split(path.sep).join("/"), content, type: file.type ?? "registry:ui", exists: existsSync(target) })
+  }
+  return { files: out, dependencies: [...new Set(tree.dependencies ?? [])], devDependencies: [...new Set(tree.devDependencies ?? [])], cssVars: tree.cssVars ?? {}, css: tree.css ?? {}, envVars: tree.envVars ?? {} }
+}

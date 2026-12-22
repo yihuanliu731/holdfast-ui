@@ -1,0 +1,73 @@
+import AxeBuilder from "@axe-core/playwright"
+import { expect, test, type Locator, type Page } from "@playwright/test"
+
+export { expect, test }
+export interface Scene { c: string; demo?: string; dark?: boolean; accent?: string; locale?: "en" | "zh"; width?: number; height?: number; reduced?: boolean }
+
+/** Opens one scene of one component in the test bench. */
+export async function open(page: Page, { c, demo = "normal", dark, accent, locale, width, height, reduced }: Scene) {
+  if (width || height) await page.setViewportSize({ width: width ?? 1200, height: height ?? 800 })
+  if (reduced) await page.emulateMedia({ reducedMotion: "reduce" })
+  const query = new URLSearchParams({ c, demo, ...(dark && { dark: "1" }), ...(accent && { accent }), ...(locale && { locale }) })
+  await page.goto(`/?${query}`)
+  await page.locator("main").waitFor()
+}
+
+/** The keyboard user is still somewhere, not back at the top of the page. */
+export async function expectFocusKept(page: Page) {
+  await expect.poll(() => page.evaluate(() => document.activeElement?.tagName ?? "BODY")).not.toBe("BODY")
+}
+
+export async function expectNoOverflow(page: Page) {
+  const wide = await page.evaluate(() => {
+    const limit = document.documentElement.clientWidth
+    if (document.documentElement.scrollWidth <= limit) return []
+    return [...document.querySelectorAll("body *")].filter((e) => e.getBoundingClientRect().right > limit + 1).slice(-3).map((e) => e.outerHTML.slice(0, 120))
+  })
+  expect(wide).toEqual([])
+}
+
+export async function expectAxeClean(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).disableRules(["region", "page-has-heading-one"]).analyze()
+  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ") + " " + (n.any[0]?.message ?? "")).slice(0, 3).join(" | ")}`)).toEqual([])
+}
+
+/** Everything that can be pressed is at least 44 by 44, counting a label around it. */
+export async function expectBigTargets(page: Page) {
+  const small = await page.evaluate(() => {
+    const seen = [...document.querySelectorAll<HTMLElement>("button, a[href], input:not([type=hidden]), select, textarea, [role=button], [role=option], [role=menuitem], [role=tab]")]
+    return seen.filter((e) => {
+      const box = (e.closest("label") ?? e).getBoundingClientRect(), style = getComputedStyle(e)
+      if (!box.width || style.visibility === "hidden" || e.closest("[inert], .sr-only, [aria-hidden=true]") || box.width <= 1) return false
+      const after = getComputedStyle(e, "::after"), grown = after.content !== "none" && after.position === "absolute" ? Math.max(0, -parseFloat(after.top) || 0) * 2 : 0
+      return box.height + grown < 43.5 || (e.matches("button, [role=button]") && box.width + grown < 43.5)
+    }).map((e) => `${e.outerHTML.slice(0, 90)} ${Math.round(e.getBoundingClientRect().width)}x${Math.round(e.getBoundingClientRect().height)}`)
+  })
+  expect(small).toEqual([])
+}
+
+/** Longest running time, in ms, of anything that moves or scales right now. */
+export async function movingTime(target: Page | Locator) {
+  const read = () => {
+    let longest = 0
+    for (const animation of document.getAnimations()) {
+      const effect = animation.effect as KeyframeEffect | null
+      const moves = effect?.getKeyframes().some((k) => ["transform", "translate", "scale", "rotate", "height", "width", "top", "left"].some((p) => p in k))
+      if (moves) longest = Math.max(longest, Number(effect!.getComputedTiming().duration) || 0)
+    }
+    return longest
+  }
+  return "goto" in target ? target.evaluate(read) : target.evaluate(read)
+}
+
+/**
+ * Presses the same spot several times as fast as a hand can. `locator.click()`
+ * waits until a button is enabled again, which hides double submits.
+ */
+export async function hammer(page: Page, target: Locator, times = 5) {
+  const box = (await target.boundingBox())!
+  for (let i = 0; i < times; i++) await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+}
+
+/** The accessible name, description and state, as assistive technology gets them. */
+export const spoken = (target: Locator) => target.ariaSnapshot()
