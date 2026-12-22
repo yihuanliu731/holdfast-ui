@@ -1,6 +1,6 @@
 # The components
 
-Version 0.1.0. Import from `@/components/holdfast-ui/<name>`. Use only the props listed here.
+Version 0.1.1. Import from `@/components/holdfast-ui/<name>`. Use only the props listed here.
 
 The built-in texts ("Loading…", "Try again", "Required") are in English and Chinese. They follow the page once the app is wrapped:
 

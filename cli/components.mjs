@@ -263,7 +263,7 @@ async function plan(project, only, io) {
       if (!isCode(path)) { files.push({ path, how: mine === now.content ? "same" : mine === base ? "theirs" : now.content === base ? "yours" : "conflict", text: now.content, theirs: now.content, conflicts: mine === base || now.content === base ? [] : [{ check: "Both changed, and this is not a code file" }], notes: [], kind: entry.base }); continue }
       const differ = (a, b) => mark(a, path) !== mark(b, path) || (config.rsc && isClient(a) !== isClient(b)), changed = differ(mine, base), newer = differ(now.content, base)
       if (!newer) { files.push({ path, how: "yours", changed, text: mine, theirs: now.content, conflicts: [], notes: [], kind: entry.base }); continue }
-      const style = await styleOf(project.at(path), mine)
+      const style = await styleOf(project.at(path), mine, base)
       if (!style.known) { files.push({ path, how: "conflict", changed, text: mine, theirs: now.content, conflicts: [{ check: style.broken ? `This file has a syntax error (${style.broken}). Fix it and try again.` : `Could not work out how this file is formatted (${Math.round(style.distance * 100)}% of the lines differ from every guess). Format it with Prettier and try again.` }], notes: [], kind: entry.base }); continue }
       const m = await mergeInStyle(base, mine, now.content, style, { name: path, rivals })
       files.push({ path, changed, theirs: now.content, kind: entry.base, ...m, how: m.conflicts.length ? "conflict" : m.how })

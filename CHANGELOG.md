@@ -1,7 +1,9 @@
 # Changes
 
-## Unreleased
+## 0.1.1 – 2026-12-23
 
+- `update`: two elements at the same place that upstream swapped are told apart by their contents, also when their class names only look alike. Before, your change could end up on the other one.
+- `update`: a file that still looks the way it was published, never formatted, is merged and not turned away.
 - `audit` names the command that finds the original of a part it could not compare.
 
 ## 0.1.0 – 2026-12-23

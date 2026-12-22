@@ -79,6 +79,11 @@ describe("update and resolve", { concurrency: 4 }, () => {
     registry.publishRaw("a-nav", (style) => ({ name: "a-nav", type: "registry:component", dependencies: [], files: [{ path: `x/${style}/a-nav.tsx`, type: "registry:component", content: V1 }, { path: "x/use-mobile.ts", type: "registry:hook", content: "export function usePhone() {\n  return true\n}\n" }] })); registry.publishRaw("use-mobile", { name: "use-mobile", type: "registry:hook", files: [{ path: "hooks/use-mobile.ts", type: "registry:hook", content: "export function useIsMobile() {\n  return true\n}\n" }] })
     const p = make({ registries: { "@acme": `${registry.at}/evil/{style}/{name}.json` } }); const a = await run(p, "add", "@acme/a-nav"); assert.equal(a.code, 0, a.out); p.save(); const r = await run(p, "update"); assert.equal(r.code, 0, r.out); assert.match(p.read("src/hooks/use-mobile.ts"), /usePhone/)
   })
+  it("a file still laid out the way it was published, never formatted, is not turned away", async () => {
+    const versions = JSON.parse(fs.readFileSync(new URL("../../originals/base-nova/button.json", import.meta.url), "utf8")).versions, old = versions.at(-1).text, now = versions[0].text
+    registry.publish("l-raw", old); const p = make(); await run(p, "add", "l-raw"); const f = ui("l-raw"); p.put(f, p.read(f).replaceAll("rounded-lg", "rounded-xl").replaceAll("rounded-md", "rounded-xl")); p.save(); registry.publish("l-raw", now)
+    const r = await run(p, "update"); assert.doesNotMatch(r.out, /Could not work out/); assert.equal(r.code, 0, r.out); assert.match(p.read(f), /rounded-xl/)
+  })
   it("a decision nobody needs any more is cleared away", async () => {
     const p = await clash("l-moot"); p.put(ui("l-moot"), p.read(ui("l-moot")).replace("h-11", "h-8 gap-2")); p.save(); const r = await run(p, "update"); assert.equal(r.code, 0, r.out); assert.ok(!p.has(conflict("l-moot"))); assert.match((await run(p, "resolve", "l-moot", "--mine")).out, /Nothing is waiting/)
   })

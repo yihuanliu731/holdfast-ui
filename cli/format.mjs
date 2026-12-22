@@ -45,9 +45,11 @@ function guess(text) {
 
 /**
  * Works out how a file is written, and returns a function that writes others the same way.
+ * What shadcn/ui published before mid-2026 was never formatted, so no formatter's
+ * settings fit it. `original` tells such a file apart: most of its lines are still there.
  * @returns {Promise<{format: (text: string) => Promise<string>, how: string, distance: number, semi: boolean, quote: string}>}
  */
-export async function styleOf(file, text) {
+export async function styleOf(file, text, original) {
   const unix = text.replace(/\r\n/g, "\n"), base = { filepath: file, endOfLine: "lf" }
   const { tool, config, own } = await projectPrettier(file)
   const tries = []
@@ -63,6 +65,7 @@ export async function styleOf(file, text) {
     if (!best || d < best.d - 0.005) best = { ...t, d }
     if (best.d < 0.01) break
   }
+  if (best.d > 0.12 && original && distance(unix, original.replace(/\r\n/g, "\n")) < 0.34) best = { how: "as published", tool: bundled, options: { ...PLAIN, ...base }, d: 0 }
   const quote = best.options.singleQuote ? "'" : '"'
   return { format: (s) => run(best.tool, s.replace(/\r\n/g, "\n"), best.options), how: best.how, distance: best.d, semi: best.options.semi ?? true, quote, known: best.d <= 0.12 }
 }

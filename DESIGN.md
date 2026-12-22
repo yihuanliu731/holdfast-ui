@@ -1,6 +1,6 @@
 # Design standard
 
-Generated from `design/`, version 0.1.0. Rules marked "checked" are counted by `holdfast-ui audit`. The others need eyes.
+Generated from `design/`, version 0.1.1. Rules marked "checked" are counted by `holdfast-ui audit`. The others need eyes.
 
 ## Colour
 

@@ -82,11 +82,13 @@ for (const [writer, write] of Object.entries(writers).filter(([w]) => w === only
   const files = names.filter((f) => change(data.old[f]) !== data.old[f]), row = { set, writer, edit, files: files.length, git: 0, ...(regpick && { regpick: 0 }), "holdfast-ui": 0, stopped: [] }
   for (const f of files) {
     const mine = await write(change(data.old[f]))
-    const style = await styleOf(path.join(tmp, f), mine), b0 = await style.format(data.old[f]), u0 = await style.format(data.now[f]), unix = mine.replace(/\r\n/g, "\n")
+    const style = await styleOf(path.join(tmp, f), mine, data.old[f]), b0 = await style.format(data.old[f]), u0 = await style.format(data.now[f]), unix = mine.replace(/\r\n/g, "\n")
     // The others get every layout that ours gets, and one success is enough.
     const layouts = [[data.old[f], mine, data.now[f]], [b0, unix, u0], [b0, unix, u0].map((x) => spread(x, f))]
     if (layouts.some((l) => git(...l))) row.git++
     if (regpick && layouts.some((l) => regpick(...l).content !== undefined)) row.regpick++
+    // The same gate as in the update command: a layout it cannot work out is not merged.
+    if (!style.known) { row.stopped.push(`${f} (layout)`); continue }
     const r = await mergeInStyle(data.old[f], mine, data.now[f], style, { name: f })
     if (r.conflicts.length) { row.stopped.push(`${f} (${r.conflicts.length})`); continue }
     row["holdfast-ui"]++

@@ -141,7 +141,7 @@ for (const [locale, button] of [["", "Delete project"], ["zh/", "删除项目"]]
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(url(locale))
     const action = page.getByRole("button", { name: button })
-    for (const target of [page.locator("h1"), page.getByText("npx github:yihuanliu731/holdfast-ui#v0.1.0 init"), page.getByRole("link", { name: locale ? "看全部组件" : "See the components" })]) await expect(target).toBeInViewport({ ratio: 1 })
+    for (const target of [page.locator("h1"), page.getByText(/^npx github:yihuanliu731\/holdfast-ui#v[\d.]+ init$/), page.getByRole("link", { name: locale ? "看全部组件" : "See the components" })]) await expect(target).toBeInViewport({ ratio: 1 })
     await action.click()
     await expect(page.getByRole("alertdialog")).toBeVisible()
   })

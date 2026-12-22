@@ -228,7 +228,8 @@ function checkYourEdits(original, yours, result, name) {
       if (!sameCount) return now.some((n) => plus.every((x) => n.has(x)) && !less.some((x) => n.has(x))) || say("moved", all)
       // Two elements that looked the same to begin with: only their contents say which is which.
       const twins = base.some((x, k) => k !== i && x.size === from.size && [...x].every((c) => from.has(c)))
-      if (now.length !== mine.length || (twins && now[i].inside !== set.inside)) return say("unclear", all)
+      const swapped = now.length === mine.length && now[i].inside !== set.inside && now.some((n) => n.inside === set.inside)
+      if (now.length !== mine.length || swapped || (twins && now[i].inside !== set.inside)) return say("unclear", all)
       const wrong = [...plus.filter((x) => !now[i].has(x)).map((x) => `+${x}`), ...less.filter((x) => now[i].has(x)).map((x) => `-${x}`)]
       if (wrong.length) say("moved", wrong)
     })

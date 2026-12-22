@@ -52,7 +52,7 @@ When in doubt, stop and ask the person. An update that did not happen is a nuisa
 
 # Releasing
 
-1. Set the version in `package.json`, `skills/holdfast-ui/SKILL.md` and `site/src/config.ts`, and write the changelog.
+1. Set the version in `package.json`, `package-lock.json`, `skills/holdfast-ui/SKILL.md`, `site/src/config.ts` and the two READMEs, and write the changelog. A test compares them.
 2. Push to `main` and wait for CI.
 3. Tag `v<version>` and publish a release. Tags are protected: a released version never changes, because `init` pins projects to its commit.
 4. From an empty folder, run the commands the website shows.

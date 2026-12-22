@@ -63,6 +63,11 @@ describe("one-sided changes", () => {
 describe("two elements that look the same", () => {
   const two = (a, b) => `function C() {\n  return (\n    <div>\n      <span className="${a[0]}">{${a[1]}}</span>\n      <span className="${b[0]}">{${b[1]}}</span>\n    </div>\n  )\n}\n`
   it("stops when upstream swapped them, instead of changing the wrong one", () => stops(two(["text-sm p-2", "label"], ["text-sm p-2", "hint"]), two(["text-sm p-9", "label"], ["text-sm p-2", "hint"]), two(["p-2 text-sm flex", "hint"], ["p-2 text-sm flex", "label"])))
+  it("also when they only look much the same", () => stops(two(["text-sm p-2 mr-1", "label"], ["text-sm p-2 ml-1", "hint"]), two(["text-sm p-2 mr-1 font-bold", "label"], ["text-sm p-2 ml-1", "hint"]), two(["text-sm p-2 ml-1", "hint"], ["text-sm p-2 mr-1", "label"])))
+  it("but not when upstream only changed what is inside", () => {
+    const tall = (a, b) => two([a[0], "X"], [b[0], "Y"]).replace("{X}</span>", `\n        {${a[1]}}\n      </span>`).replace("{Y}</span>", `\n        {${b[1]}}\n      </span>`)
+    const r = merge(tall(["text-sm p-2 mr-1", "label"], ["text-sm p-2 ml-1", "hint"]), tall(["text-sm p-2 mr-1 font-bold", "label"], ["text-sm p-2 ml-1", "hint"]), tall(["text-sm p-2 mr-1", "newLabel"], ["text-sm p-2 ml-1", "hint"])); assert.deepEqual(r.conflicts, []); assert.match(r.text, /font-bold[^>]*>\s*\{newLabel/)
+  })
   it("goes on when they stayed where they were", () => { const r = merge(two(["text-sm p-2", "label"], ["text-sm p-2", "hint"]), two(["text-sm p-9", "label"], ["text-sm p-2", "hint"]), two(["p-2 text-sm flex", "label"], ["p-2 text-sm flex", "hint"])); assert.deepEqual(r.conflicts, []); assert.match(r.text, /p-9[^>]*>\{label/) })
 })
 

@@ -1,5 +1,5 @@
 /** Every address and version the site prints. Change them here. */
-export const VERSION = "0.1.0"
+export const VERSION = "0.1.1"
 export const REPO = "yihuanliu731/holdfast-ui"
 export const REPO_URL = `https://github.com/${REPO}`
 export const REGISTRY_URL = "https://yihuanliu731.github.io/holdfast-ui/r/{style}/{name}.json"
