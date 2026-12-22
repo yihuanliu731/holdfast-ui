@@ -5,6 +5,7 @@
 @import "../../design/holdfast-ui.css";
 @import "../../design/holdfast-touch.css";
 
+@source "./components";
 @source "../../registry";
 @source "../../tests/harness";
 

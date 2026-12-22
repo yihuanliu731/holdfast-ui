@@ -1,0 +1,247 @@
+// Three-way merge for components that were copied into a project.
+//
+//   original  what was installed, exactly as the source published it
+//   yours     the file in the project now
+//   theirs    what the source publishes today
+//
+// A plain line merge fails on these files: a component's whole look sits in one
+// long line of class names, so two unrelated edits always collide. Here a class
+// string is a set. Lines are matched by their shape with the class names left
+// out, and class names are merged one by one. Two edits collide only when they
+// set the same thing to different values.
+import { extendTailwindMerge, twMerge as plainMerge } from "tailwind-merge"
+import { classStrings, findDamage, parse, printImports, readImports } from "./syntax.mjs"
+
+const HOLE = "\u0000"
+const words = (s) => s.split(/\s+/).filter(Boolean)
+const lineOf = (x) => x.map((l) => l.line)
+
+/** Lines of a file, each with the class strings on it taken out. */
+function toLines(text, from, strings) {
+  const lines = []
+  let at = from, i = strings.findIndex((s) => s.start >= from)
+  if (i < 0) i = strings.length
+  for (const line of text.slice(from).split("\n")) {
+    const end = at + line.length, here = []
+    let shape = "", cursor = at
+    for (; i < strings.length && strings[i].start <= end; i++) {
+      shape += text.slice(cursor, strings[i].start - 1) + `"${HOLE}"`
+      cursor = strings[i].end + 1
+      here.push(strings[i])
+    }
+    lines.push({ line, shape: shape + text.slice(cursor, end), strings: here })
+    at = end + 1
+  }
+  return lines
+}
+
+const overlap = (a, b) => {
+  const A = new Set(words(a)), B = new Set(words(b))
+  let n = 0
+  for (const x of A) if (B.has(x)) n++
+  return A.size || B.size ? n / (A.size + B.size - n) : 1
+}
+/** How surely two lines are the same line, 0 to 1. */
+function likeness(a, b) {
+  if (a.line === b.line) return a.line.trim().length > 2 ? 1 : 0.3
+  if (a.shape !== b.shape || !a.strings.length) return 0
+  const same = a.strings.reduce((n, s, i) => n + overlap(s.text, b.strings[i].text), 0) / a.strings.length
+  // `icon: "…"` is the same line whatever its classes. A bare `"…",` is not.
+  if (/[\w-]+["']?\s*[:=]/.test(a.shape)) return 0.35 + 0.65 * same
+  return same >= 0.3 ? same : 0
+}
+/** Best overall pairing of the lines of two versions, keeping their order. */
+function pair(a, b) {
+  const n = a.length, m = b.length, w = m + 1, best = new Float64Array((n + 1) * w)
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) {
+    const s = likeness(a[i], b[j])
+    best[i * w + j] = Math.max(best[(i + 1) * w + j], best[i * w + j + 1], s ? s + best[(i + 1) * w + j + 1] : 0)
+  }
+  const pairs = new Map()
+  for (let i = 0, j = 0; i < n && j < m; ) {
+    const s = likeness(a[i], b[j])
+    if (s && Math.abs(best[i * w + j] - (s + best[(i + 1) * w + j + 1])) < 1e-9) pairs.set(i++, j++)
+    else if (best[(i + 1) * w + j] >= best[i * w + j + 1]) i++
+    else j++
+  }
+  return pairs
+}
+
+/** Knows which class names set the same thing, including names from the project's own theme. */
+export function makeRivals(theme = {}, prefix) {
+  const merge = Object.keys(theme).length || prefix ? extendTailwindMerge({ ...(prefix && { prefix }), extend: { theme } }) : plainMerge
+  const cache = new Map()
+  return (a, b) => {
+    if (a === b) return false
+    const key = `${a} ${b}`
+    // Asked both ways: "p-3 px-4" keeps both, "px-4 p-3" keeps one.
+    if (!cache.has(key)) cache.set(key, words(merge(key)).length === 1 || words(merge(`${b} ${a}`)).length === 1)
+    return cache.get(key)
+  }
+}
+
+export function mergeClasses(original, yours, theirs, rivals) {
+  if (yours === original || yours === theirs) return { text: theirs, clashes: [] }
+  if (theirs === original) return { text: yours, clashes: [] }
+  const [b, m, t] = [original, yours, theirs].map((s) => new Set(words(s)))
+  const minus = (x, y) => [...x].filter((v) => !y.has(v))
+  const added = minus(m, b), removed = minus(b, m), theirAdded = minus(t, b), theirRemoved = minus(b, t)
+  const clashes = []
+  for (const a of added) for (const c of theirAdded) if (rivals(a, c)) clashes.push({ original: removed.find((x) => rivals(x, a)) ?? "", yours: a, theirs: c })
+  for (const x of removed) if (theirRemoved.includes(x)) {
+    const a = added.find((v) => rivals(v, x)), c = theirAdded.find((v) => rivals(v, x))
+    if (!a !== !c) clashes.push({ original: x, yours: a ?? "", theirs: c ?? "" })
+  }
+  const order = words(theirs), mine = words(yours), out = order.filter((x) => !removed.includes(x))
+  for (const a of added) {
+    if (out.includes(a)) continue
+    const replaced = order.indexOf(removed.find((x) => rivals(x, a)))
+    const before = replaced >= 0 ? order.slice(0, replaced) : mine.slice(0, mine.indexOf(a))
+    const anchor = before.reverse().find((x) => out.includes(x))
+    out.splice(anchor ? out.indexOf(anchor) + 1 : replaced >= 0 ? 0 : out.length, 0, a)
+  }
+  return { text: theirs.match(/^\s*/)[0] + out.join(" ") + (words(theirs).length ? theirs.match(/\s*$/)[0] : ""), clashes }
+}
+
+/** One side only added lines next to a line the other side changed. */
+function besides(x, y, z) {
+  const starts = (a, p) => p.length > 0 && p.length < a.length && p.every((l, i) => a[i].line === l.line)
+  const ends = (a, p) => p.length > 0 && p.length < a.length && p.every((l, i) => a[a.length - p.length + i].line === l.line)
+  const blank = (a) => a.every((l) => !l.line.trim())
+  if (blank(x) && blank(y)) return lineOf(z)
+  if (blank(x) && blank(z)) return lineOf(y)
+  if (starts(z, x)) return [...lineOf(y), ...lineOf(z.slice(x.length))]
+  if (ends(z, x)) return [...lineOf(z.slice(0, -x.length)), ...lineOf(y)]
+  if (starts(y, x)) return [...lineOf(z), ...lineOf(y.slice(x.length))]
+  if (ends(y, x)) return [...lineOf(y.slice(0, -x.length)), ...lineOf(z)]
+  return null
+}
+
+function mergeImports(b, m, t) {
+  const out = new Map()
+  for (const from of new Set([...t.keys(), ...m.keys()])) {
+    const [B, M, T] = [b, m, t].map((x) => x.get(from)?.names ?? new Map())
+    const names = new Map([...T].filter(([n]) => M.has(n) || !B.has(n)).concat([...M].filter(([n]) => !B.has(n) && !T.has(n))))
+    const [be, me, te] = [b, m, t].map((x) => x.get(from)?.effect ?? false), effect = (te && (me || !be)) || (me && !be)
+    if (names.size || effect) out.set(from, { names, effect })
+  }
+  return out
+}
+
+// `shadcn add` leaves this line on every second file it writes in one go
+// (transform-rsc.ts says so itself), so it says nothing about who changed what.
+const DIRECTIVE = /^\s*(["'])use client\1;?[ \t]*\r?\n(\r?\n)?/
+const splitHead = (s) => ({ head: s.match(DIRECTIVE)?.[0] ?? "", body: s.replace(DIRECTIVE, "") })
+
+/** Where `cn` comes from: newer parts use the package, older projects their own file. */
+const cnSource = (text) => /import\s*\{[^}]*\bcn\b[^}]*\}\s*from\s*["']([^"']+)["']/.exec(text)?.[1]
+const withCn = (text, source) => (source ? text.replace(/(import\s*\{\s*cn\s*\}\s*from\s*["'])[^"']+(["'])/, `$1${source}$2`) : text)
+
+/** The same content always gives the same string, whatever its class order, import order or spacing. */
+export function fingerprint(text, name) {
+  const { body } = splitHead(text.replace(/\r\n/g, "\n")), source = parse(body, name), imports = readImports(source), strings = classStrings(source)
+  let out = "", at = imports?.end ?? 0
+  for (const s of strings.filter((s) => s.start >= at)) { out += body.slice(at, s.start - 1) + `"${words(s.text).sort().join(" ")}"`; at = s.end + 1 }
+  out += body.slice(at)
+  const top = imports ? [...imports.mods].flatMap(([from, e]) => [...e.names].map(([n, i]) => `${n === "cn" ? "cn" : from}:${i.kind}:${i.imported ?? ""}:${n}`).concat(e.effect ? [`${from}:effect`] : [])).sort().join("\n") : ""
+  return top + "\n" + out.replace(/['`]/g, '"').replace(/[;,]?\s*\n\s*/g, " ").replace(/[;,](?=\s*[)\]}]|\s*$)/g, "").replace(/\s+/g, " ").replace(/\s*([(){}[\]<>=,:?&|])\s*/g, "$1").trim()
+}
+
+const places = (text, name) => {
+  const map = new Map()
+  for (const s of classStrings(parse(text, name))) map.set(s.place, [...(map.get(s.place) ?? []), new Set(words(s.text))])
+  return map
+}
+/** Every class name you added is still where you put it, and every one you took out is still out. */
+function checkYourEdits(original, yours, result, name) {
+  const [b, m, r] = [original, yours, result].map((x) => places(x, name)), lost = []
+  for (const [place, mine] of m) {
+    const base = b.get(place), now = r.get(place)
+    if (!base || base.length !== mine.length) continue
+    mine.forEach((set, i) => {
+      const plus = [...set].filter((x) => !base[i].has(x)), less = [...base[i]].filter((x) => !set.has(x))
+      if (!plus.length && !less.length) return
+      if (!now) return lost.push({ place, reason: "gone", yours: [...plus.map((x) => `+${x}`), ...less.map((x) => `-${x}`)] })
+      if (now.length !== mine.length) return lost.push({ place, reason: "unclear", yours: [...plus.map((x) => `+${x}`), ...less.map((x) => `-${x}`)] })
+      const wrong = [...plus.filter((x) => !now[i].has(x)).map((x) => `+${x}`), ...less.filter((x) => now[i].has(x)).map((x) => `-${x}`)]
+      if (wrong.length) lost.push({ place, reason: "moved", yours: wrong })
+    })
+  }
+  return lost
+}
+/** A size you set on the base can be overruled by one they added to a variant. Not a conflict, worth a look. */
+function findOverrules(original, yours, theirs, name, rivals) {
+  const [b, m, t] = [original, yours, theirs].map((x) => places(x, name)), notes = []
+  for (const [place, mine] of m) {
+    if (!place.endsWith("› base") || !b.get(place)) continue
+    const plus = [...mine[0]].filter((x) => !b.get(place)[0].has(x)), owner = place.slice(0, -"base".length)
+    for (const [other, sets] of t) if (other !== place && other.startsWith(owner)) for (const x of sets[0]) if (!b.get(other)?.[0].has(x)) for (const a of plus) if (rivals(a, x)) notes.push(`You set ${a} on ${owner.replace(/ › $/, "")}. The new ${x} in ${other.slice(owner.length)} overrules it there.`)
+  }
+  return notes
+}
+
+/**
+ * @returns {{text: string, how: "same"|"theirs"|"yours"|"merged", conflicts: object[], notes: string[]}}
+ * With conflicts, `text` carries markers and must not be written over the file.
+ */
+export function merge(original, yours, theirs, { name = "file.tsx", rivals = makeRivals(), semi, quote } = {}) {
+  const eol = yours.includes("\r\n") ? "\r\n" : "\n", unix = (s) => s.replace(/\r\n/g, "\n"), done = (r) => ({ notes: [], ...r, text: eol === "\n" ? r.text : r.text.replace(/\n/g, eol) })
+  const M = splitHead(unix(yours)), cn = cnSource(M.body)
+  const B = splitHead(withCn(unix(original), cn)), T = splitHead(withCn(unix(theirs), cn))
+  const mark = [B.body, M.body, T.body].map((x) => fingerprint(x, name))
+  if (mark[2] === mark[0] || mark[1] === mark[2]) return { text: yours, how: mark[1] === mark[2] ? "same" : "yours", conflicts: [], notes: [] }
+  if (mark[1] === mark[0]) return done({ text: (B.head && !M.head ? "" : M.head || (B.head ? "" : T.head)) + T.body, how: "theirs", conflicts: [] })
+
+  const sources = [B.body, M.body, T.body].map((x) => parse(x, name)), heads = sources.map(readImports), asSets = heads.every(Boolean)
+  const imports = asSets ? mergeImports(heads[0].mods, heads[1].mods, heads[2].mods) : null
+  const [b, m, t] = sources.map((s, i) => {
+    let from = asSets ? heads[i].end : 0
+    while (asSets && s.text[from] === "\n") from++
+    return toLines(s.text, from, classStrings(s).filter((x) => x.start >= from))
+  })
+  const before = asSets ? M.body.slice(0, heads[1].start) : ""
+  const bm = pair(b, m), bt = pair(b, t), out = [], conflicts = []
+  const show = (x, y, z, extra) => {
+    conflicts.push({ original: lineOf(x).join("\n"), yours: lineOf(y).join("\n"), theirs: lineOf(z).join("\n"), ...extra })
+    out.push("<<<<<<< yours", ...lineOf(y), "||||||| original", ...lineOf(x), "=======", ...lineOf(z), ">>>>>>> upstream")
+  }
+  const equal = (x, y) => x.length === y.length && x.every((l, n) => l.line === y[n].line)
+  let i = 0, j = 0, k = 0
+  const between = (i2, j2, k2) => {
+    const x = b.slice(i, i2), y = m.slice(j, j2), z = t.slice(k, k2)
+    if (equal(y, x) || equal(y, z)) return out.push(...lineOf(z))
+    if (equal(z, x)) return out.push(...lineOf(y))
+    const both = besides(x, y, z)
+    if (both) out.push(...both)
+    else show(x, y, z)
+  }
+  for (let p = 0; p < b.length; p++) {
+    if (!bm.has(p) || !bt.has(p)) continue
+    const q = bm.get(p), r = bt.get(p)
+    between(p, q, r)
+    const x = b[p], y = m[q], z = t[r]
+    if (y.line === x.line || y.line === z.line) out.push(z.line)
+    else if (z.line === x.line) out.push(y.line)
+    else {
+      const parts = x.strings.map((s, n) => mergeClasses(s.text, y.strings[n].text, z.strings[n].text, rivals)), clashes = parts.flatMap((c) => c.clashes)
+      if (clashes.length) show([x], [y], [z], { place: x.strings[0].place, clashes })
+      else { let n = 0; out.push(z.shape.replaceAll(`"${HOLE}"`, () => { const s = z.strings[n], text = parts[n++].text; return s.quote + text + s.quote })) }
+    }
+    i = p + 1; j = q + 1; k = r + 1
+  }
+  between(b.length, m.length, t.length)
+
+  const code = out.join("\n")
+  let top = ""
+  if (asSets) {
+    for (const entry of imports.values()) for (const n of [...entry.names.keys()]) if (n !== "React" && !new RegExp(`(?<![\\w$.])${n.replace(/\$/g, "\\$")}(?![\\w$])`).test(code)) entry.names.delete(n)
+    top = printImports(imports, { quote: quote ?? (/from\s+'/.test(M.body) ? "'" : '"'), semi: semi ?? /^import[^;\n]*;\s*$/m.test(M.body) })
+  }
+  const text = M.head + before + (top ? top + "\n\n" : "") + code
+  if (!conflicts.length) {
+    const known = new Set(heads.flatMap((h) => (h ? [...h.mods.values()].flatMap((e) => [...e.names.keys()]) : [])))
+    for (const reason of findDamage(text, name, known)) conflicts.push({ check: reason })
+    if (!conflicts.length) for (const l of checkYourEdits(B.body, M.body, text, name)) conflicts.push({ place: l.place, check: { gone: `${l.place} is gone upstream, and you had changed it (${l.yours.join(" ")})`, unclear: `There are several ${l.place} now. Your change (${l.yours.join(" ")}) may have landed on the wrong one`, moved: `Your change to ${l.place} (${l.yours.join(" ")}) did not survive in place` }[l.reason] })
+  }
+  return done({ text, how: "merged", conflicts, notes: findOverrules(B.body, M.body, T.body, name, rivals) })
+}
