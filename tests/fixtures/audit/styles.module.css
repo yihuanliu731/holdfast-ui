@@ -1,0 +1,13 @@
+:root { --brand: #0f5f6e; }
+.dark, [data-theme="x"] { --brand: oklch(0.7 0.1 200); }
+@theme inline { --color-brand: #000; }
+/* color: #fff; */
+.card { color: #333; background: var(--card); border: 1px solid rgb(0 0 0 / 0.1) }
+.card { --local: #f00; }
+.a { transition: all 0.2s; }
+.b { transition: opacity 900ms; }
+.c:focus { outline: none; }
+.d { outline: none; }
+.d:focus-visible { box-shadow: 0 0 0 3px var(--ring); }
+.e { @apply bg-blue-500 p-4; }
+.f { animation: spin 2s linear infinite; }
