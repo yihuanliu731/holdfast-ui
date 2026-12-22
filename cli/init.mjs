@@ -6,6 +6,7 @@ import path from "node:path"
 import { createInterface } from "node:readline/promises"
 import { fileURLToPath } from "node:url"
 import postcss from "postcss"
+import { trackExisting, untrackedParts } from "./components.mjs"
 import { git, HOME, LOCK, sha, Stop } from "./project.mjs"
 import { loadConfig } from "./source.mjs"
 import { makeTheme, themeCss } from "./theme.mjs"
@@ -115,6 +116,8 @@ export async function init(project, { io, version, dryRun, yes, theme, accent, c
     const before = project.has(t.path) ? project.read(t.path) : null, text = withBlock(before, t.body)
     if (text !== before) steps.push({ say: `${before === null ? "+" : "~"} ${t.path}: ${t.body.startsWith("@") ? "a line that includes AGENTS.md" : "a short section with the rules"}, between two markers`, write: t.path, text, kind: before === null ? "created-block" : "block", body: t.body })
   }
+  const parts = !own.files && project.has("components.json") ? await untrackedParts(project).catch(() => []) : []
+  if (parts.length) steps.push({ say: `+ ${HOME}/: the originals of the shadcn/ui parts you already have (${parts.length} files in your components folder are looked up), so the audit and updates can tell your changes from theirs`, parts })
   if (theme && !own.theme) { const p = planTheme(project, config, accent); steps.push({ say: `+ ${p.sheet}, and an import in ${p.css}. ${p.removed.length} of your own colour values are set aside so the theme shows. The whole site will look different.`, theme: p }) }
   if (touch && !theme) { const css = config.tailwind.css, sheet = path.posix.join(path.posix.dirname(css), "holdfast-touch.css"); if (!project.has(sheet)) steps.push({ say: `+ ${sheet}, and an import in ${css}: 44 px targets on touch screens`, touch: { css, sheet, line: '@import "./holdfast-touch.css";' } }) }
   if (theme) { const css = config.tailwind.css, sheet = path.posix.join(path.posix.dirname(css), "holdfast-touch.css"); if (!project.has(sheet)) steps.push({ say: `+ ${sheet}: 44 px targets on touch screens`, touch: { css, sheet, line: '@import "./holdfast-touch.css";' } }) }
@@ -138,6 +141,7 @@ export async function init(project, { io, version, dryRun, yes, theme, accent, c
       fs.mkdirSync(path.dirname(project.at(LINK)), { recursive: true })
       try { fs.symlinkSync(path.relative(path.dirname(project.at(LINK)), project.at(SKILL)), project.at(LINK), "dir"); own.link = "link" } catch { fs.cpSync(project.at(SKILL), project.at(LINK), { recursive: true }); own.link = "copy" }
     }
+    if (s.parts) { const { found, offline } = await trackExisting(project, s.parts); own.tracked = found; io.out(offline ? "\nThe shadcn/ui registry could not be reached, so some originals are missing. Later: track <name>" : `\nFound the originals of ${found.length} of ${s.parts.length} parts.`) }
     if (s.theme) { project.commit([{ path: s.theme.sheet, text: s.theme.text }, { path: ownBase(s.theme.sheet), text: s.theme.text }, { path: s.theme.css, text: s.theme.after }]); own.files[s.theme.sheet] = { kind: "css", version }; own.theme = { css: s.theme.css, line: s.theme.line, removed: s.theme.removed, accent: accent ?? null } }
     if (s.touch) {
       const text = read(path.join(PACKAGE, "design/holdfast-touch.css")), css = project.read(s.touch.css), imports = [...css.matchAll(/^@import[^;]*;[ \t]*$/gm)].at(-1), at = imports ? imports.index + imports[0].length : 0
@@ -264,6 +268,8 @@ export async function uninit(project, { io, dryRun, yes }) {
     if (untouched) { for (const f of Object.keys(own.dependency.after)) { const b = `${HOME}/backup/init/${f}`; project.has(b) ? fs.writeFileSync(project.at(f), project.read(b)) : fs.rmSync(project.at(f)) } io.out("package.json and the lock file are back to what they were. Run your install once to clean node_modules.") }
     else spawnSync(project.manager === "npm" ? "npm" : project.manager, [project.manager === "npm" ? "uninstall" : "remove", "holdfast-ui"], { cwd: project.cwd, stdio: "inherit" })
   }
+  // What init looked up goes too. What you added or tracked yourself stays.
+  for (const p of own.tracked ?? []) { const f = project.lock.files[p]; delete project.lock.files[p]; fs.rmSync(project.at(project.basePath(p)), { force: true }); if (f && !Object.values(project.lock.files).some((x) => x.item === f.item)) delete project.lock.items[f.item] }
   project.lock.own = {}
   fs.rmSync(project.at(`${HOME}/base/own`), { recursive: true, force: true })
   if (!Object.keys(project.lock.files).length) { fs.rmSync(project.at(HOME), { recursive: true, force: true }); fs.rmSync(project.at(LOCK), { force: true }) } else project.saveLock()

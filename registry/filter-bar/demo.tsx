@@ -64,8 +64,8 @@ function Tickets({ initial = {}, withSearch = true, withCount = true }: { initia
         search={withSearch ? { value: query, placeholder: "Search tickets", onChange: (next) => { setQuery(next); setReported((all) => [...all, next]) } } : undefined}
         resultCount={withCount ? (draft) => matching(draft, query) : undefined}
       />
-      <output data-testid="value" className="text-xs break-all text-muted-foreground">{JSON.stringify(value)}</output>
-      <output data-testid="searches" className="sr-only">{JSON.stringify(reported)}</output>
+      <output data-testid="value" hidden>{JSON.stringify(value)}</output>
+      <output data-testid="searches" hidden>{JSON.stringify(reported)}</output>
     </>
   )
 }

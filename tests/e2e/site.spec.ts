@@ -81,7 +81,8 @@ test("has no link or file reference that leads nowhere", () => {
   for (const file of files(out).filter((f) => f.endsWith(".html"))) {
     const html = fs.readFileSync(file, "utf8").replace(/<pre[\s\S]*?<\/pre>/g, "")
     for (const [, link] of html.matchAll(/<(?:a|link|script|iframe|img)\b[^>]*?\s(?:href|src)="([^"]*)"/g)) {
-      if (/^(https?:|data:|mailto:)/.test(link)) continue
+      // `#/…` are the made-up pages of the sample site inside a layout preview.
+      if (/^(https?:|data:|mailto:|#\/)/.test(link)) continue
       const here = new URL(base + path.relative(out, file).replace(/index\.html$/, ""), "http://x")
       const target = new URL(link.replace(/&amp;/g, "&"), here)
       const to = fileFor(target.pathname)

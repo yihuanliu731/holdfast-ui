@@ -6,7 +6,7 @@ test("saves each group on its own", async ({ page }) => {
   await open(page, { c })
   const region = page.getByRole("form", { name: "Region" })
   const email = page.getByRole("form", { name: "Email" })
-  await email.getByRole("switch", { name: "Weekly digest" }).click()
+  await email.getByRole("checkbox", { name: "Weekly digest" }).click()
   await region.getByRole("combobox", { name: "Time zone" }).click()
   await page.getByRole("option", { name: "Asia/Shanghai" }).click()
   await region.getByRole("button", { name: "Save" }).click()
@@ -20,7 +20,7 @@ test("has nothing to save until something changes, and undo keeps the keyboard",
   const email = page.getByRole("form", { name: "Email" })
   const save = email.locator("[data-slot=async-button]")
   await expect(save).toHaveAttribute("aria-disabled", "true")
-  const digest = email.getByRole("switch", { name: "Weekly digest" })
+  const digest = email.getByRole("checkbox", { name: "Weekly digest" })
   await digest.focus()
   await page.keyboard.press("Space")
   await expect(digest).not.toBeChecked()
@@ -34,7 +34,7 @@ test("has nothing to save until something changes, and undo keeps the keyboard",
 test("says when saving fails and saves on the second try", async ({ page }) => {
   await open(page, { c, demo: "failingOnce" })
   const email = page.getByRole("form", { name: "Email" })
-  await email.getByRole("switch", { name: "Mentions" }).click()
+  await email.getByRole("checkbox", { name: "Mentions" }).click()
   await hammer(page, email.locator("[data-slot=async-button]"))
   await expect(email.getByRole("alert")).toContainText("were not saved")
   await email.getByRole("button", { name: "Not saved, try again" }).click()
@@ -44,7 +44,7 @@ test("says when saving fails and saves on the second try", async ({ page }) => {
 
 test("asks before leaving with a group unsaved", async ({ page }) => {
   await open(page, { c })
-  await page.getByRole("switch", { name: "Mentions" }).click()
+  await page.getByRole("checkbox", { name: "Mentions" }).click()
   await page.getByRole("link", { name: "Runs" }).click()
   await page.getByRole("alertdialog").getByRole("button", { name: "Keep editing" }).click()
   await expect(page.getByRole("alertdialog")).toBeHidden()

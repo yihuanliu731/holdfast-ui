@@ -21,7 +21,7 @@ Version 0.1.0. Rules marked "checked" are counted by `audit`. The others need ey
 
 - **S1** (checked) Spacing comes from the scale: 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 16. No `p-[13px]`.
   Good: `gap-4 p-6` Bad: `gap-[15px] p-[22px]`
-- **S2** Page padding `p-4` on phones, `sm:p-6` from there, `lg:p-8` on wide screens. Sections `gap-6`, items inside a section `gap-3` or `gap-4`.
+- **S2** Page padding `p-4` on phones, `sm:p-6` from there, `lg:p-8` on wide screens. Sections `gap-6`, items inside a section `gap-3` or `gap-4`. Rows of a form `gap-1`, because `form-row` already keeps a line free for its message.
 - **S3** Width by purpose: forms `max-w-2xl`, details `max-w-4xl`, lists `max-w-6xl`.
 - **S4** Everything works at 320 px without sideways scrolling. Tables scroll inside their own box or become cards.
 

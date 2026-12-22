@@ -1,7 +1,7 @@
 import * as React from "react"
 
+import { Checkbox } from "@/registry/base-nova/ui/checkbox"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/base-nova/ui/select"
-import { Switch } from "@/registry/base-nova/ui/switch"
 import { FormRow } from "@/registry/base-nova/components/holdfast-ui/form-row"
 import { DangerAction, DangerZone, PageSettings, SettingsGroup } from "@/registry/base-nova/components/holdfast-ui/page-settings"
 
@@ -65,10 +65,10 @@ function Settings({ outcome = "success", text = "" }: { outcome?: string; text?:
         </SettingsGroup>
         <SettingsGroup title={text || "Email"} {...email.group}>
           <FormRow label="Weekly digest" hint={text || "What changed, every Monday."} labelPosition="left">
-            {(control) => <Switch {...control} className="mt-1.5" checked={email.draft.digest} onCheckedChange={(digest) => email.set({ digest })} />}
+            {(control) => <Checkbox {...control} className="mt-1.5" checked={email.draft.digest} onCheckedChange={(digest) => email.set({ digest })} />}
           </FormRow>
           <FormRow label="Mentions" labelPosition="left">
-            {(control) => <Switch {...control} className="mt-1.5" checked={email.draft.mentions} onCheckedChange={(mentions) => email.set({ mentions })} />}
+            {(control) => <Checkbox {...control} className="mt-1.5" checked={email.draft.mentions} onCheckedChange={(mentions) => email.set({ mentions })} />}
           </FormRow>
           <FormRow label="Run reports" labelPosition="left">
             {(control) => <Pick control={control} value={email.draft.frequency} items={options("Every day", "Only failures", "Never")} onChange={(frequency) => email.set({ frequency })} />}

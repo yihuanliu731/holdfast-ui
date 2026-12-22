@@ -36,7 +36,7 @@ function InviteForm({ labelPosition, late = false }: { labelPosition?: "top" | "
   return (
     <form
       noValidate
-      className="flex w-full max-w-xl flex-col gap-3"
+      className="flex w-full max-w-xl flex-col gap-1"
       onSubmit={(event) => {
         event.preventDefault()
         const fail = () => { setChecked(true); if (!name.trim() || note.length < 3) setAttempt((n) => n + 1) }
@@ -79,7 +79,7 @@ function Toggled({ labelPosition, message }: { labelPosition?: "top" | "left"; m
   const [wrong, setWrong] = React.useState(false)
   const error = wrong ? message : undefined
   return (
-    <div className="flex w-full max-w-xl flex-col gap-3">
+    <div className="flex w-full max-w-xl flex-col gap-1">
       <Button variant="outline" className="self-start" onClick={() => setWrong((w) => !w)}>Toggle errors</Button>
       <FormRow label="Name" required hint="As on your badge." error={error} labelPosition={labelPosition}>{(control) => <Input {...control} />}</FormRow>
       <FormRow label="Note" error={error} labelPosition={labelPosition}>{(control) => <Textarea {...control} />}</FormRow>
@@ -98,7 +98,7 @@ export const demos: Record<string, () => React.ReactNode> = {
   toggledLeft: () => <Toggled labelPosition="left" message="Fill this in." />,
   long: () => <Toggled message="This value is already used by another project in your organisation. Pick a different one, or ask an owner to archive the old project first." />,
   worst: () => (
-    <div className="flex w-full max-w-xl flex-col gap-3">
+    <div className="flex w-full max-w-xl flex-col gap-1">
       <FormSummary attempt={1} errors={[{ id: "worst", label: "Pneumonoultramicroscopicsilicovolcanoconiosis_identifier", message: "Use fewer than 64 characters, without spaces, slashes or any of the reserved words listed in the naming guide." }]} />
       {(["top", "left"] as const).map((position) => (
         <FormRow

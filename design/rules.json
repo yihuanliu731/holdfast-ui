@@ -13,7 +13,7 @@
     ] },
     { "id": "space", "title": { "en": "Space and layout", "zh": "间距和版面" }, "rules": [
       { "id": "S1", "checkable": true, "text": { "en": "Spacing comes from the scale: 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 16. No `p-[13px]`.", "zh": "间距从这几档里选：1、1.5、2、2.5、3、4、5、6、8、10、12、16。不写 `p-[13px]`。" }, "good": "gap-4 p-6", "bad": "gap-[15px] p-[22px]" },
-      { "id": "S2", "checkable": false, "text": { "en": "Page padding `p-4` on phones, `sm:p-6` from there, `lg:p-8` on wide screens. Sections `gap-6`, items inside a section `gap-3` or `gap-4`.", "zh": "页边距：手机 `p-4`，往上 `sm:p-6`，宽屏 `lg:p-8`。分区之间 `gap-6`，分区内部 `gap-3` 或 `gap-4`。" } },
+      { "id": "S2", "checkable": false, "text": { "en": "Page padding `p-4` on phones, `sm:p-6` from there, `lg:p-8` on wide screens. Sections `gap-6`, items inside a section `gap-3` or `gap-4`. Rows of a form `gap-1`, because `form-row` already keeps a line free for its message.", "zh": "页边距：手机 `p-4`，往上 `sm:p-6`，宽屏 `lg:p-8`。分区之间 `gap-6`，分区内部 `gap-3` 或 `gap-4`。表单的行之间 `gap-1`，因为 `form-row` 已经给报错留了一行。" } },
       { "id": "S3", "checkable": false, "text": { "en": "Width by purpose: forms `max-w-2xl`, details `max-w-4xl`, lists `max-w-6xl`.", "zh": "宽度看用途：表单 `max-w-2xl`，详情 `max-w-4xl`，列表 `max-w-6xl`。" } },
       { "id": "S4", "checkable": false, "text": { "en": "Everything works at 320 px without sideways scrolling. Tables scroll inside their own box or become cards.", "zh": "320 像素宽也不横向滚动。表格在自己的框里滚，或者变成卡片。" } }
     ] },

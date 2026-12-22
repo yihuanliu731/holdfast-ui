@@ -22,9 +22,12 @@ export const meta: Meta = {
   usage: `import { FormRow, FormSummary } from "@/components/holdfast-ui/form-row"
 
 <FormSummary errors={errors} attempt={failedSubmits} />
-<FormRow id="email" label="Email" required error={errors.find((e) => e.id === "email")?.message}>
-  {(control) => <Input {...control} type="email" />}
-</FormRow>`,
+{/* Rows sit close together: each one already keeps a line free for its message. */}
+<div className="flex flex-col gap-1">
+  <FormRow id="email" label="Email" required error={errors.find((e) => e.id === "email")?.message}>
+    {(control) => <Input {...control} type="email" />}
+  </FormRow>
+</div>`,
   props: [
     {
       of: "FormRow",

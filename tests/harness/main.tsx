@@ -17,8 +17,10 @@ const accent = query.get("accent")
 if (accent) for (const [key, value] of Object.entries((makeTheme(accent, tokens) as Record<string, Record<string, string>>)[query.has("dark") ? "dark" : "light"])) html.style.setProperty(`--${key}`, String(value))
 Object.assign(window, { __scenes: Object.keys(scenes) })
 const Scene = scenes[query.get("demo") ?? "normal"]
+// A page layout brings its own main area and heading, and needs the whole window.
+const whole = name.startsWith("page-")
 createRoot(document.getElementById("root")!).render(
   <HoldfastLocale locale={query.get("locale") === "zh" ? "zh" : "en"}>
-    <main className="mx-auto flex min-h-dvh max-w-5xl flex-col items-start gap-6 p-4 sm:p-6"><h1 className="text-base font-medium">{name}</h1><Scene /></main>
+    {whole ? <Scene /> : <main className="mx-auto flex min-h-dvh max-w-5xl flex-col items-start gap-6 p-4 sm:p-6"><h1 className="text-base font-medium">{name}</h1><Scene /></main>}
   </HoldfastLocale>
 )

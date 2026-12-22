@@ -37,6 +37,12 @@ describe("init and uninit", { concurrency: 3 }, () => {
     const p = make(); await run(p, "init", "--yes", "--theme"); fs.rmSync(path.join(p.cwd, ".holdfast-ui/backup"), { recursive: true }); await run(p, "uninit", "--yes")
     assert.equal(p.git("diff", "--", "src/index.css"), "")
   })
+  it("knows the shadcn/ui parts that were there, so nobody is blamed for them, and forgets them again", async () => {
+    const part = 'export function Thing() {\n  return <div className="flex p-9 transition-all" />\n}\n'
+    registry.publish("i-thing", part); const p = make({ files: { "src/components/ui/i-thing.tsx": part, "src/components/ui/own-thing.tsx": "export const Own = () => null\n" } })
+    const r = await run(p, "init", "--yes"); assert.match(r.out, /originals of 1 of 2 parts/, r.out); assert.match((await run(p, "audit")).out, /problems: 0 .*unchecked: 1/)
+    p.save(); await run(p, "uninit", "--yes"); assert.ok(!p.has(".holdfast-ui")); assert.ok(!p.has("holdfast-ui.json")); assert.equal(p.read("src/components/ui/i-thing.tsx"), part)
+  })
   it("shows the list and changes nothing without a yes", async () => { const p = make(), r = await run(p, "init"); assert.equal(r.code, 1); assert.match(r.out, /This will change/); assert.equal(clean(p), ""); assert.equal((await run(p, "init", "--dry-run")).code, 0); assert.equal(clean(p), "") })
   it("does not change colours or CI unless asked", async () => { const p = make(), css = p.read("src/index.css"); await run(p, "init", "--yes"); assert.equal(p.read("src/index.css"), css); assert.ok(!p.has(".github")) })
   it("makes the theme win over values that were there, and puts them back", async () => {

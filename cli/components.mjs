@@ -1,4 +1,5 @@
 // add, track, status, update and resolve.
+import path from "node:path"
 import { mergeInStyle, styleOf } from "./format.mjs"
 import { fingerprint, makeRivals } from "./merge.mjs"
 import { git, HOME, sha, Stop } from "./project.mjs"
@@ -124,6 +125,33 @@ export async function track(project, names, { io, from }) {
   project.saveLock()
   for (const o of out) io.out(o.already ? `= ${o.file}  already tracked` : o.kind === "exact" ? `✓ ${o.file}  original found (${o.date})` : o.kind === "inferred" ? `~ ${o.file}  closest version is from ${o.date}, ${Math.round(o.similarity * 100)}% alike. The first update will only be shown to you, not written.` : `✗ ${o.file}  too different from every version we know, not tracked. If a commit has the untouched file: track <name> --from <commit>`)
   return out
+}
+
+/** Parts in the project's own folder that are not tracked yet, by the name they would have upstream. */
+export async function untrackedParts(project) {
+  const { readdirSync } = await import("node:fs"), config = await loadConfig(project), dir = path.relative(project.cwd, config.resolvedPaths.ui).split(path.sep).join("/")
+  if (dir.startsWith("..") || !project.has(dir)) return []
+  return readdirSync(project.at(dir)).filter((f) => /^[a-z][\w-]*\.[jt]sx$/.test(f) && !project.lock.files[`${dir}/${f}`]).map((f) => ({ path: `${dir}/${f}`, name: f.replace(/\.\w+$/, "") }))
+}
+
+/** Finds the originals of parts that were there before us. What has none is left out, without a word against it. */
+export async function trackExisting(project, parts) {
+  const config = await loadConfig(project), found = [], queue = [...parts]
+  await checkConfig(project, config)
+  let offline = false
+  await Promise.all(Array.from({ length: 6 }, async () => {
+    for (let part; (part = queue.shift()); ) {
+      try {
+        const item = await fetchItem(part.name, config, project), f = item.files.find((x) => x.path === part.path)
+        const original = f && (await findOriginal(project, config, part.path, part.name, f.content))
+        if (!original) continue
+        project.record(part.path, { item: part.name, text: original.text, kind: original.kind, mark: mark(original.text, part.path) })
+        project.lock.items[part.name] ??= { since: today() }
+        found.push(part.path)
+      } catch (error) { if (!(error instanceof Stop)) throw error; offline ||= /Could not reach/.test(error.message) }
+    }
+  }))
+  return { found, offline }
 }
 
 /** What each tracked file would become. Reads only. */

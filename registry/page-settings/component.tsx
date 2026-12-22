@@ -79,7 +79,7 @@ export interface SettingsGroupProps {
   onSave: () => unknown
   /** Shows a button that puts the saved values back. */
   onReset?: () => void
-  /** The settings, usually `FormRow`s around a switch or a select. */
+  /** The settings, usually `FormRow`s around a checkbox or a select. A switch would say it applies at once. */
   children: React.ReactNode
   labels?: Partial<(typeof pageSettingsLabels)["en"]>
   className?: string
@@ -133,7 +133,7 @@ export function SettingsGroup({ title, description, dirty, onSave, onReset, chil
           </CardTitle>
           {description && <CardDescription className="wrap-anywhere">{description}</CardDescription>}
         </CardHeader>
-        <CardContent className="flex min-w-0 flex-col gap-3">{children}</CardContent>
+        <CardContent className="flex min-w-0 flex-col gap-1">{children}</CardContent>
         <CardFooter className="flex-col items-stretch gap-3">
           {failed && (
             <div role="alert" className="flex gap-2 text-destructive">

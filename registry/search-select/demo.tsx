@@ -73,7 +73,7 @@ function Logged({ answer, saved }: { answer: (query: string, call: number) => Pr
         )}
       </Field>
       <p className="text-sm text-muted-foreground">Chosen: <output data-testid="value">{value ?? "none"}</output></p>
-      <output data-testid="calls" className="sr-only">{JSON.stringify(calls)}</output>
+      <output data-testid="calls" hidden>{JSON.stringify(calls)}</output>
     </>
   )
 }

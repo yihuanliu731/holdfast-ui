@@ -102,7 +102,7 @@ export function PageForm({ title, description, children, validate, onSubmit, dir
       <form noValidate onSubmit={submit} className="flex min-w-0 flex-col gap-4">
         <FormSummary errors={errors} attempt={attempt} />
         <Card>
-          <CardContent className="flex min-w-0 flex-col gap-3">{children(error)}</CardContent>
+          <CardContent className="flex min-w-0 flex-col gap-1">{children(error)}</CardContent>
           <CardFooter className="flex-col items-stretch gap-3">
             {failure !== undefined && (
               <div role="alert" className="flex gap-2 text-destructive">

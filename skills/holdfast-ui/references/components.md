@@ -181,9 +181,12 @@ Use something else for: A single checkbox or switch whose text sits beside it. U
 import { FormRow, FormSummary } from "@/components/holdfast-ui/form-row"
 
 <FormSummary errors={errors} attempt={failedSubmits} />
-<FormRow id="email" label="Email" required error={errors.find((e) => e.id === "email")?.message}>
-  {(control) => <Input {...control} type="email" />}
-</FormRow>
+{/* Rows sit close together: each one already keeps a line free for its message. */}
+<div className="flex flex-col gap-1">
+  <FormRow id="email" label="Email" required error={errors.find((e) => e.id === "email")?.message}>
+    {(control) => <Input {...control} type="email" />}
+  </FormRow>
+</div>
 ```
 
 FormRow: `label` ReactNode; `children` (control) => ReactNode; `hint` ReactNode; `error` ReactNode; `required` boolean = false; `id` string; `labelPosition` "top" | "left" = "top"; `labels` { required, summary }
@@ -280,7 +283,7 @@ import { PageSettings, SettingsGroup, DangerZone, DangerAction } from "@/compone
 
 <PageSettings title="Settings">
   <SettingsGroup title="Email" dirty={digest !== saved} onSave={() => api.save({ digest })}>
-    <FormRow label="Weekly digest">{(control) => <Switch {...control} checked={digest} onCheckedChange={setDigest} />}</FormRow>
+    <FormRow label="Weekly digest">{(control) => <Checkbox {...control} checked={digest} onCheckedChange={setDigest} />}</FormRow>
   </SettingsGroup>
   <DangerZone>
     <DangerAction title="Delete workspace" actionLabel="Delete workspace" ask={{ title: "Delete the workspace?" }} run={api.remove} />

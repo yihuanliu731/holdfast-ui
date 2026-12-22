@@ -20,7 +20,7 @@ export const meta: Meta = {
 
 <PageSettings title="Settings">
   <SettingsGroup title="Email" dirty={digest !== saved} onSave={() => api.save({ digest })}>
-    <FormRow label="Weekly digest">{(control) => <Switch {...control} checked={digest} onCheckedChange={setDigest} />}</FormRow>
+    <FormRow label="Weekly digest">{(control) => <Checkbox {...control} checked={digest} onCheckedChange={setDigest} />}</FormRow>
   </SettingsGroup>
   <DangerZone>
     <DangerAction title="Delete workspace" actionLabel="Delete workspace" ask={{ title: "Delete the workspace?" }} run={api.remove} />
@@ -69,7 +69,7 @@ export const meta: Meta = {
     },
   ],
   keyboard: [
-    { keys: "Space", does: { en: "Flips a switch.", zh: "拨动开关。" } },
+    { keys: "Space", does: { en: "Ticks or clears a box.", zh: "勾上或去掉一个框。" } },
     { keys: "Escape", does: { en: "Closes a confirmation; focus returns to the button.", zh: "关掉确认框，焦点回到按钮。" } },
   ],
   reducedMotion: { en: "The spinner stands still.", zh: "转圈图标停住不转。" },
