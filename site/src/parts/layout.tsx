@@ -4,7 +4,7 @@ import { cn } from "cn"
 import { useLocale } from "@/registry/base-nova/lib/holdfast-ui/labels"
 import { Button } from "@/components/ui/button"
 import { REPO_URL, VERSION } from "../config"
-import { href, useT } from "../lib/i18n"
+import { BASE, href, useT } from "../lib/i18n"
 import { setDark, useDark } from "../lib/theme"
 
 const NAV = [
@@ -68,6 +68,7 @@ export function Layout({ page, children }: { page: string; children: React.React
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-4 text-sm text-muted-foreground sm:px-6">
           <span>holdfast-ui {VERSION} · MIT</span>
           <a className={cn(item, "px-0 underline underline-offset-4")} href={REPO_URL}>GitHub</a>
+          <a className={cn(item, "px-0 underline underline-offset-4")} href={`${BASE}llms.txt`}>llms.txt</a>
           <span>{t("Built on shadcn/ui and Base UI.", "基于 shadcn/ui 和 Base UI。")}</span>
         </div>
       </footer>

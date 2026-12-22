@@ -11,7 +11,7 @@ export async function prerender({ configFile, outDir }) {
   await build({
     configFile,
     logLevel: "warn",
-    build: { ssr: "src/entry-server.tsx", outDir: temp, emptyOutDir: true },
+    build: { ssr: "src/entry-server.tsx", outDir: temp, emptyOutDir: true, copyPublicDir: false },
     ssr: { noExternal: true },
   })
   const { pages, render } = await import(pathToFileURL(path.join(temp, "entry-server.js")).href)

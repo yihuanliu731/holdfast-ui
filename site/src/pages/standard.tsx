@@ -1,7 +1,7 @@
 import { CheckIcon, XIcon } from "lucide-react"
 import { useLocale } from "@/registry/base-nova/lib/holdfast-ui/labels"
 import { shadcnAdd } from "../config"
-import { href, useT, type Text } from "../lib/i18n"
+import { BASE, href, useT, type Text } from "../lib/i18n"
 import { components } from "../lib/registry"
 import { card, link, PageHeader, Rich, Section } from "../parts/rich"
 
@@ -31,6 +31,9 @@ export default function Standard() {
       <PageHeader title={t("Design standard", "设计标准")}>
         {t("Colour, type, spacing, motion, states and wording, written down rule by rule. Each rule has a number. The check command reports the number.", "颜色、字号、间距、动效、状态、文案，一条条写清楚，每条有编号。检查命令报问题时给的就是这个编号。")}
       </PageHeader>
+      <p className="-mt-6 text-sm">
+        <a className={link} href={`${BASE}DESIGN.md`}>{t("The same standard as one file, DESIGN.md", "整套标准的单文件版 DESIGN.md")}</a>
+      </p>
       {!sections.length && <p className={`${card} text-sm`}>{t("The rules are being written. They will appear here.", "条文还在写，写好后出现在这里。")}</p>}
       {sections.length > 0 && (
         <nav aria-label={t("Sections", "本页章节")}>

@@ -33,6 +33,25 @@ function showcase(): Plugin {
   }
 }
 
+/** The date of the newest upstream version on record for each shadcn/ui part. */
+function upstreamDates(): Plugin {
+  const id = "virtual:upstream-dates"
+  const folder = path.join(root, "originals/base-nova")
+  return {
+    name: "holdfast-upstream-dates",
+    resolveId: (from) => (from === id ? `\0${id}` : undefined),
+    load(from) {
+      if (from !== `\0${id}`) return
+      const files = fs.existsSync(folder) ? fs.readdirSync(folder).filter((f) => f.endsWith(".json")) : []
+      const dates = files.map((f) => {
+        const { versions } = JSON.parse(fs.readFileSync(path.join(folder, f), "utf8")) as { versions: { date: string }[] }
+        return [f.slice(0, -".json".length), versions.map((v) => v.date).sort().at(-1)]
+      })
+      return `export default ${JSON.stringify(Object.fromEntries(dates))}`
+    },
+  }
+}
+
 /** After the client build, writes one HTML file per page. */
 function prerendering(): Plugin {
   let server = false
@@ -51,7 +70,7 @@ function prerendering(): Plugin {
 export default defineConfig({
   root: here,
   base: "/holdfast-ui/",
-  plugins: [showcase(), react(), tailwind(), prerendering()],
+  plugins: [showcase(), upstreamDates(), react(), tailwind(), prerendering()],
   resolve: { alias, dedupe: ["react", "react-dom"] },
   build: { target: "es2022", outDir, emptyOutDir: true },
   esbuild: { target: "es2022" },

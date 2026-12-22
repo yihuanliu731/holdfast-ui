@@ -28,7 +28,9 @@ export function CopyButton({ text, label, className }: { text: string | (() => s
   const copy = async () => {
     clearTimeout(timer.current)
     try {
-      await navigator.clipboard.writeText(typeof text === "string" ? text : text())
+      const value = typeof text === "string" ? text : text()
+      if (!value) throw new Error("nothing to copy yet")
+      await navigator.clipboard.writeText(value)
       setState("done")
     } catch {
       setState("failed")

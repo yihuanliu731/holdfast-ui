@@ -1,7 +1,8 @@
 import { useLocale } from "@/registry/base-nova/lib/holdfast-ui/labels"
+import * as React from "react"
+import dates from "virtual:upstream-dates"
 import { registryAdd, REPO_URL, cliAdd, shadcnAdd } from "../config"
-import { href, useT } from "../lib/i18n"
-import { toMarkdown } from "../lib/markdown"
+import { BASE, href, useT } from "../lib/i18n"
 import { components, type ComponentData } from "../lib/registry"
 import { tested } from "../lib/tested"
 import { Code, Command, CopyButton } from "../parts/code"
@@ -11,10 +12,23 @@ import { card, link, PageHeader, Rich, Section } from "../parts/rich"
 
 const list = "flex list-disc flex-col gap-1.5 pl-5 text-sm"
 
+function CopyMarkdown({ url }: { url: string }) {
+  const t = useT()
+  const [text, setText] = React.useState("")
+  // Fetched ahead of the press: a browser only lets a press itself write to the clipboard.
+  React.useEffect(() => {
+    // Leaving the page cancels the request, which is not worth a report.
+    void fetch(url).then((r) => (r.ok ? r.text() : "")).then(setText, () => {})
+  }, [url])
+  return <CopyButton text={text} label={t("Copy as Markdown", "复制为 Markdown")} />
+}
+
 export default function Component({ data }: { data: ComponentData }) {
   const t = useT()
   const locale = useLocale()
   const { meta, source, promises } = data
+  // Written by scripts/gen.mjs, the same file an AI reads.
+  const markdown = `${BASE}${locale === "zh" ? "zh/" : ""}c/${meta.name}.md`
   return (
     <div className="grid gap-8 lg:grid-cols-[11rem_minmax(0,1fr)]">
       <nav aria-label={t("Components", "组件")} className="hidden lg:block">
@@ -105,7 +119,13 @@ export default function Component({ data }: { data: ComponentData }) {
           <ul className={list}>
             <li>
               {t("Built on these shadcn/ui parts, installed with it:", "基于这些 shadcn/ui 组件，会一起装上：")}{" "}
-              {meta.requires.map((r, i) => <span key={r}>{i > 0 && ", "}<a className={link} href={`https://ui.shadcn.com/docs/components/base/${r}`}>{r}</a></span>)}
+              {meta.requires.map((r, i) => (
+                <span key={r}>
+                  {i > 0 && t(", ", "、")}
+                  <a className={link} href={`https://ui.shadcn.com/docs/components/base/${r}`}>{r}</a>
+                  {dates[r] && <span className="text-muted-foreground"> {t(`(newest upstream version on record: ${dates[r]})`, `（记录到的最新上游版本：${dates[r]}）`)}</span>}
+                </span>
+              ))}
             </li>
             {meta.uses.length > 0 && (
               <li>
@@ -124,7 +144,8 @@ export default function Component({ data }: { data: ComponentData }) {
           </ul>
         </Section>
         <div className="flex flex-wrap items-center gap-3 border-t pt-6">
-          <CopyButton text={() => toMarkdown(data, locale)} label={t("Copy as Markdown", "复制为 Markdown")} />
+          <CopyMarkdown url={markdown} />
+          <a className={link} href={markdown}>{meta.name}.md</a>
           <p className="text-sm text-muted-foreground">{t("This whole page as text, for your AI.", "整页的文字版，贴给你的 AI 用。")}</p>
         </div>
       </article>

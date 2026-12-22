@@ -19,11 +19,36 @@ const url = (page = "") => origin + base + page
 const files = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(path.join(dir, e.name)) : [path.join(dir, e.name)]))
 const fileFor = (pathname: string) => path.join(out, decodeURIComponent(pathname.slice(base.length)), pathname.endsWith("/") ? "index.html" : "")
 
+async function locked(work: () => void) {
+  const lock = path.join(root, "test-results/.site-build")
+  fs.mkdirSync(path.dirname(lock), { recursive: true })
+  for (;;) {
+    try {
+      fs.mkdirSync(lock)
+      break
+    } catch {
+      // A lock older than any build was left by a run that was killed.
+      if (Date.now() - (fs.statSync(lock, { throwIfNoEntry: false })?.mtimeMs ?? Date.now()) > 90_000) fs.rmSync(lock, { recursive: true, force: true })
+      await new Promise((done) => setTimeout(done, 500))
+    }
+  }
+  try {
+    work()
+  } finally {
+    fs.rmSync(lock, { recursive: true, force: true })
+  }
+}
+
 test.beforeAll(async ({}, info) => {
   test.setTimeout(120_000)
   out = path.join(root, `test-results/site-${info.workerIndex}`)
-  execFileSync("npx", ["vite", "build", "--config", "site/vite.config.ts", "--logLevel", "warn"], { cwd: root, env: { ...process.env, SITE_OUT: out, NODE_ENV: "production" }, stdio: "pipe" })
-  const types: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2" }
+  // The generator writes into the source tree, so two workers must not run it at once.
+  await locked(() => {
+    const options = { cwd: root, env: { ...process.env, SITE_OUT: out, NODE_ENV: "production" }, stdio: "pipe" as const }
+    execFileSync("node", ["scripts/gen.mjs"], options)
+    execFileSync("npx", ["vite", "build", "--config", "site/vite.config.ts", "--logLevel", "warn"], options)
+  })
+  const types: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".md": "text/markdown; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".json": "application/json" }
   server = createServer((request, response) => {
     const { pathname } = new URL(request.url!, "http://x")
     const file = pathname.startsWith(base) ? fileFor(pathname) : ""
@@ -43,6 +68,8 @@ test("every page answers, and hydrates without a complaint", async ({ page }) =>
   page.on("console", (m) => m.type() === "error" && errors.push(`${page.url()} ${m.text()}`))
   for (const p of pages) {
     const response = await page.goto(url(p))
+    // Leaving before the scripts have arrived reads as a failed import in WebKit.
+    await page.waitForLoadState("networkidle")
     expect(response!.status(), p).toBe(200)
     await expect(page.locator("h1"), p).toHaveCount(1)
   }
@@ -119,6 +146,17 @@ for (const [locale, button] of [["", "Delete project"], ["zh/", "删除项目"]]
   })
 }
 
+test("the member list on the home page keeps its rows when a refresh fails, and recovers", async ({ page }) => {
+  await page.goto(url())
+  await expect(page.getByText("Ada")).toBeVisible()
+  await page.getByRole("button", { name: "Refresh" }).click()
+  const retry = page.getByRole("button", { name: "Try again" })
+  await expect(retry).toBeVisible()
+  await expect(page.getByText("Ada")).toBeVisible()
+  await retry.click()
+  await expect(retry).toHaveCount(0)
+})
+
 test("the first Tab offers a way past the header", async ({ page, browserName }) => {
   await page.goto(url("standard/"))
   // Safari leaves links out of the Tab order unless Option is held.
@@ -165,5 +203,5 @@ test("copies a whole component page as Markdown", async ({ page, context, browse
   await page.goto(url("components/async-button/"))
   await page.getByRole("button", { name: "Copy as Markdown" }).click()
   const text = await page.evaluate(() => navigator.clipboard.readText())
-  for (const part of ["# Async button (async-button)", "npx shadcn@latest add @holdfast-ui/async-button", "| `action` |", "export function AsyncButton"]) expect(text).toContain(part)
+  for (const part of ["# Async button (`async-button`)", "npx shadcn@latest add @holdfast-ui/async-button", "| `action` |", "export function AsyncButton"]) expect(text).toContain(part)
 })
