@@ -60,7 +60,7 @@ import { AsyncButton } from "@/components/holdfast-ui/async-button"
 <AsyncButton action={() => api.save(draft)}>Save changes</AsyncButton>
 ```
 
-AsyncButton: `action` () => unknown; `status` "idle" | "pending" | "success" | "error"; `onStatusChange` (status) => void; `onError` (error) => void; `successDuration` number = 1600; `labels` { pending, success, error, failed }; `size` "default" | "sm" | "lg" | "touch" = "default"; `disabled` boolean = false
+AsyncButton: `action` () => unknown; `status` "idle" | "pending" | "success" | "error"; `onStatusChange` (status) => void; `onError` (error) => void; `successDuration` number = 1600; `...props` Button props; `labels` { pending, success, error, failed }; `size` "default" | "sm" | "lg" | "touch" = "default"; `disabled` boolean = false
 
 ## confirm
 
