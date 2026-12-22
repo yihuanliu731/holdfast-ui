@@ -36,12 +36,15 @@ export interface ComponentData {
   promises: string[]
 }
 
+/** The import paths as `shadcn add` writes them in a project with the usual aliases. */
+const installed = (code: string) => code.replace(/@\/registry\/base-nova\/(ui|lib|components)\//g, (_, kind: string) => (kind === "ui" ? "@/components/ui/" : `@/${kind}/`))
+
 export async function loadComponent(name: string): Promise<ComponentData | undefined> {
   const meta = components.find((c) => c.name === name)
   if (!meta) return
   const [demo, source, demoSource, test] = await Promise.all([demos[name]?.(), sources[name]?.(), demoSources[name]?.(), tests[name]?.()])
   const promises = [...(test ?? "").matchAll(/^\s*test\((["'`])((?:\\.|(?!\1).)*)\1/gm)].map((m) => m[2]).filter((p) => !p.includes("${"))
-  return { meta, demo, source, demoSource, promises }
+  return { meta, demo, source: source && installed(source), demoSource, promises }
 }
 
 const layoutMetas = import.meta.glob<PageMeta>("../../../registry/pages/*/meta.ts", { eager: true, import: "meta" })

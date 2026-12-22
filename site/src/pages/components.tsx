@@ -22,7 +22,8 @@ export default function Components() {
               {list.map((c) => (
                 <li key={c.name} className={`${card} relative flex flex-col gap-2 hover:border-ring has-focus-visible:border-ring has-focus-visible:ring-2 has-focus-visible:ring-ring/50`}>
                   <h3 className="text-base font-medium">
-                    <a className="outline-none after:absolute after:inset-0" href={href(locale, `components/${c.name}/`)}>{c.title[locale]}</a>
+                    {/* holdfast-ui-ignore H12: the whole card shows the focus ring */}
+                    <a className="focus-visible:outline-none after:absolute after:inset-0" href={href(locale, `components/${c.name}/`)}>{c.title[locale]}</a>
                   </h3>
                   <p className="font-mono text-xs text-muted-foreground">{c.name}</p>
                   <p className="text-sm text-muted-foreground"><Rich>{c.summary[locale]}</Rich></p>

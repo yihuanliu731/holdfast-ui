@@ -3,8 +3,7 @@
 // section of design/rules.json it checks; an ignore comment may use either id.
 // `everywhere` rules apply to every file. The others apply to app code, and in
 // shadcn/ui parts and registered components only to what differs from the original.
-// `ownLines` rules are not held against lines that came unchanged from upstream.
-const rule = (id, standard, level, en, zh, fixEn, fixZh, use, more = {}) => ({ id, standard, level, title: { en, zh }, fix: { en: fixEn, zh: fixZh }, use, everywhere: false, ownLines: false, ...more })
+const rule = (id, standard, level, en, zh, fixEn, fixZh, use, more = {}) => ({ id, standard, level, title: { en, zh }, fix: { en: fixEn, zh: fixZh }, use, everywhere: false, ...more })
 
 export const rules = [
   rule("H1", "C1", "error", "Hard-coded colour", "写死的颜色",
@@ -38,10 +37,10 @@ export const rules = [
     "aria-label"),
   rule("H12", "A5", "error", "Focus outline removed with nothing in its place", "去掉了焦点框又没有替代",
     "Add focus-visible:ring-3 focus-visible:ring-ring/50, or keep the outline.", "加上 focus-visible:ring-3 focus-visible:ring-ring/50，或者别去掉焦点框。",
-    "focus-visible:ring-*", { everywhere: true, ownLines: true }),
+    "focus-visible:ring-*", { everywhere: true }),
   rule("H13", "M2", "warning", "transition-all", "用了 transition-all",
     "Name what moves: transition-colors, transition-transform or transition-opacity.", "写清楚过渡什么：transition-colors、transition-transform、transition-opacity。",
-    "transition-colors / transition-transform", { everywhere: true, ownLines: true }),
+    "transition-colors / transition-transform", { everywhere: true }),
   rule("H14", "M1", "warning", "Animation longer than 500 ms", "动效超过 500ms",
     "Keep it at 500 ms or less: press 100–160, popups 150–250, dialogs 200–500.", "控制在 500ms 以内：按压 100–160，下拉 150–250，弹窗 200–500。",
     "lib/motion"),

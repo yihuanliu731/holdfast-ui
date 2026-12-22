@@ -132,11 +132,10 @@ export function audit({ cwd, dir, config, lock, originals, scale: scaleOverride 
         kept = findings.filter((f) => ruleById[f.rule].everywhere)
       } else {
         const upstream = tally(findIn(path, before.replace(/\r\n/g, "\n"), scale).findings, sameThing)
-        kept = findings.filter((f) => {
-          const { everywhere, ownLines } = ruleById[f.rule]
-          const wasThere = take(upstream, sameThing(f))
-          return !wasThere || (everywhere && !ownLines)
-        })
+        // What came with a shadcn/ui part is not a mistake made here. A part from
+        // another registry is held to the colours, or the site stops looking like one.
+        const elsewhere = /^@(?!shadcn\/|holdfast-ui\/)|^https?:/.test(registered[path]?.item ?? "")
+        kept = findings.filter((f) => !take(upstream, sameThing(f)) || (elsewhere && ruleById[f.rule].everywhere))
       }
     }
 

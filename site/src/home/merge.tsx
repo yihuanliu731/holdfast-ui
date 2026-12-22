@@ -83,8 +83,8 @@ export function Merge() {
         </summary>
         <div className="flex flex-col gap-2 p-3 pt-0">
           <p className="flex flex-wrap gap-x-4 text-xs text-muted-foreground">
-            <span><span aria-hidden className="mr-1.5 inline-block size-2.5 rounded-xs bg-primary" />{t("holds your edit", "带着你的改动")}</span>
-            <span><span aria-hidden className="mr-1.5 inline-block size-2.5 rounded-xs bg-info" />{t("came from upstream", "来自上游")}</span>
+            <span><span aria-hidden className="mr-1.5 inline-block size-2.5 rounded-sm bg-primary" />{t("holds your edit", "带着你的改动")}</span>
+            <span><span aria-hidden className="mr-1.5 inline-block size-2.5 rounded-sm bg-info" />{t("came from upstream", "来自上游")}</span>
           </p>
           <Code code={data.merged} label={t("Merged button.tsx", "合出来的 button.tsx")}><MergedSource /></Code>
         </div>

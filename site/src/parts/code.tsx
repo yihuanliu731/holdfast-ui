@@ -56,7 +56,7 @@ export function Code({ code, label, className, wrap, children }: { code: string;
         tabIndex={0}
         role="region"
         aria-label={label}
-        className={cn("max-h-[28rem] overflow-auto rounded-lg p-3 pr-12 font-mono text-xs leading-5 focus-visible:outline-2 focus-visible:outline-ring sm:text-[0.8125rem]", wrap && "break-words whitespace-pre-wrap", className)}
+        className={cn("max-h-[28rem] overflow-auto rounded-lg p-3 pr-12 font-mono text-xs leading-5 focus-visible:outline-2 focus-visible:outline-ring sm:text-sm", wrap && "break-words whitespace-pre-wrap", className)}
       >
         <code>{children ?? highlight(code.trimEnd())}</code>
       </pre>

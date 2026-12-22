@@ -76,6 +76,9 @@
     "skeleton": {
       "since": "2026-12-22"
     },
+    "slider": {
+      "since": "2026-12-22"
+    },
     "spinner": {
       "since": "2026-12-22"
     },
@@ -223,6 +226,11 @@
       "item": "skeleton",
       "base": "exact",
       "mark": "580a7cd39ac3"
+    },
+    "site/src/components/ui/slider.tsx": {
+      "item": "slider",
+      "base": "installed",
+      "mark": "4ba08f8378df"
     },
     "site/src/components/ui/spinner.tsx": {
       "item": "spinner",

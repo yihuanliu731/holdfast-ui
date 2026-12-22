@@ -20,3 +20,17 @@ it("no known version was changed or removed", { skip: git("rev-parse", "HEAD").s
   }
 })
 it("carries the licence", () => assert.match(fs.readFileSync(path.join(root, "originals/LICENSE"), "utf8"), /Copyright \(c\) 2023 shadcn/))
+
+it("nobody is blamed for a part that is exactly as shadcn/ui published it", async () => {
+  const { audit } = await import("../../cli/audit.mjs"), dir = fs.mkdtempSync(path.join((await import("node:os")).tmpdir(), "hf-audit-")), originals = {}, files = {}
+  fs.mkdirSync(path.join(dir, "src/components/ui"), { recursive: true })
+  for (const f of fs.readdirSync(path.join(root, "originals/base-nova"))) {
+    const p = `src/components/ui/${f.replace(".json", ".tsx")}`
+    originals[p] = JSON.parse(fs.readFileSync(path.join(root, "originals/base-nova", f), "utf8")).versions[0].text
+    files[p] = {}
+    fs.writeFileSync(path.join(dir, p), originals[p])
+  }
+  const result = audit({ cwd: dir, originals, lock: { files } })
+  fs.rmSync(dir, { recursive: true, force: true })
+  assert.deepEqual(result.findings.map((x) => `${x.file} ${x.rule} ${x.value}`), [])
+})

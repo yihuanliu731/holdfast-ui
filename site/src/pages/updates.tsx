@@ -1,3 +1,4 @@
+import replay from "../../../tests/replay/result.json"
 import { CLI } from "../config"
 import { useLocale } from "@/registry/base-nova/lib/holdfast-ui/labels"
 import { href, useT } from "../lib/i18n"
@@ -23,6 +24,14 @@ export default function Updates() {
     ["shadcn-sync", t("Covers single files from the official registry, with a plain git merge.", "只管官方源的单文件组件，用普通的 git 合并。")],
     ["holdfast-ui", t("Any registry in shadcn format, any style. Merges class by class inside a line.", "任何 shadcn 格式的源、任何样式。同一行里按类名合并。")],
   ]
+  const measured = replay.rows.filter((r) => r.writer === "as installed")
+  const components = Math.max(...measured.map((r) => r.files))
+  const edits: Record<string, string> = {
+    radius: t("Corners", "圆角"),
+    "radius, height and shadow": t("Corners, heights and shadows", "圆角、高度、阴影"),
+    "one new prop": t("One new prop", "加一个参数"),
+    "all of these": t("All of these", "以上全部"),
+  }
   return (
     <div className="flex max-w-3xl flex-col gap-10">
       <PageHeader title={t("How updates work", "更新是怎么回事")}>
@@ -42,6 +51,22 @@ export default function Updates() {
           <li>{t("Imports merge as a set. Class names merge one by one.", "import 按集合合，类名一个个合。")}</li>
           <li><Rich>{t("The result is checked: it must parse, and each of your edits must still be where you made it.", "合完复查：语法要对，你改过的每一处都要还在原来的位置。")}</Rich></li>
         </ol>
+      </Section>
+      <Section id="measured" title={t("How often it works by itself", "多少能自动合好")} intro={t(`Every shadcn/ui component of ${replay.from.date}, edited by a script, then updated to ${replay.to.date}. ${components} of the ${replay.components} have something to change there.`, `取 shadcn/ui 在 ${replay.from.date} 的全部组件，用脚本改一遍，再更新到 ${replay.to.date}。${replay.components} 个里有 ${components} 个有东西可改。`)}>
+        <div className="overflow-x-auto rounded-xl border bg-card">
+          <table className="w-full text-sm">
+            <thead className="border-b text-left text-muted-foreground"><tr>{[t("What was edited", "改了什么"), "git merge-file", "regpick 0.93", "holdfast-ui"].map((h, i) => <th key={h} scope="col" className={`px-4 py-2 font-medium ${i ? "text-right" : ""}`}>{h}</th>)}</tr></thead>
+            <tbody className="divide-y">
+              {measured.map((r) => (
+                <tr key={r.edit}>
+                  <th scope="row" className="px-4 py-2 text-left font-normal">{edits[r.edit]}</th>
+                  {[r.git, r.regpick, r["holdfast-ui"]].map((n, i) => <td key={i} className={`px-4 py-2 text-right whitespace-nowrap tabular-nums ${i === 2 ? "font-medium" : ""}`}>{n} / {r.files}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="text-sm text-muted-foreground"><Rich>{t("The edits come from a script, real ones are messier. git and regpick were given the same formatted files. Run it yourself: `node tests/replay/run.mjs`.", "改动是脚本做的，真人的改动更乱。git 和 regpick 拿到的是同样排好格式的文件。想自己跑：`node tests/replay/run.mjs`。")}</Rich></p>
       </Section>
       <Section id="stops" title={t("When it stops and asks", "什么时候停下来问你")}>
         <ul className={list}>

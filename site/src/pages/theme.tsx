@@ -50,6 +50,7 @@ export default function Theme() {
         <div className="flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1 text-xs text-muted-foreground">
             {t("Pick", "取色")}
+            {/* holdfast-ui-ignore H3: only the browser has a colour picker */}
             <input type="color" value={accent} onChange={(e) => choose(e.target.value)} className="h-8 w-14 cursor-pointer rounded-lg border border-input bg-card p-0.5 pointer-coarse:h-11" />
           </label>
           <label className="flex min-w-0 flex-col gap-1 text-xs text-muted-foreground">
@@ -58,9 +59,9 @@ export default function Theme() {
           </label>
           <div className="flex flex-wrap items-center gap-1" role="group" aria-label={t("Examples", "几个例子")}>
             {ACCENTS.map((a) => (
-              <button key={a} type="button" aria-label={a} aria-pressed={a === accent} onClick={() => choose(a)} className="grid size-8 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-ring aria-pressed:ring-2 aria-pressed:ring-foreground pointer-coarse:size-11">
+              <Button key={a} variant="ghost" size="icon" aria-label={a} aria-pressed={a === accent} onClick={() => choose(a)} className="rounded-full aria-pressed:ring-2 aria-pressed:ring-foreground">
                 <span className="size-5 rounded-full border border-foreground/20" style={{ background: a }} />
-              </button>
+              </Button>
             ))}
           </div>
         </div>

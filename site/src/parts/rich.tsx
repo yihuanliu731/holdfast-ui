@@ -3,7 +3,7 @@ import * as React from "react"
 /** Text with `code` in backticks, which is all the markup the data files use. */
 export function Rich({ children }: { children: string }) {
   return children.split("`").map((part, i) =>
-    i % 2 ? <code key={i} className="rounded-sm bg-muted px-1 py-0.5 font-mono text-[0.9em] break-words">{part}</code> : <React.Fragment key={i}>{part}</React.Fragment>,
+    i % 2 ? <code key={i} className="rounded-sm bg-muted px-1 py-0.5 font-mono text-xs break-words">{part}</code> : <React.Fragment key={i}>{part}</React.Fragment>,
   )
 }
 

@@ -54,12 +54,6 @@ export default function Component({ data }: { data: ComponentData }) {
           <p className="text-sm">{t("Or in one step with our command, which also keeps a copy of the original for later updates:", "或者用我们的命令，一步装好，还会留一份原版给以后更新用：")}</p>
           <Command label={t("Add with holdfast-ui", "用 holdfast-ui 安装")}>{cliAdd(meta.name)}</Command>
         </Section>
-        <Section id="usage" title={t("Usage", "用法")}>
-          <Code code={meta.usage} label={t("Usage code", "用法代码")} />
-        </Section>
-        <Section id="source" title={t("Source", "源码")} intro={t("The whole file that lands in your project.", "装进你项目的就是这个文件，全文。")}>
-          {source ? <Code code={source} label={`${meta.name} component.tsx`} /> : <p className="text-sm text-muted-foreground">{t("Not written yet.", "还没写。")}</p>}
-        </Section>
         <Section id="when" title={t("When to use it, and when not", "什么时候用，什么时候别用")}>
           <div className="grid gap-3 md:grid-cols-2">
             <div className={card}>
@@ -104,6 +98,9 @@ export default function Component({ data }: { data: ComponentData }) {
               <dd className="text-sm"><Rich>{meta.reducedMotion[locale]}</Rich></dd>
             </div>
           </dl>
+        </Section>
+        <Section id="source" title={t("Source", "源码")} intro={t("The whole file that lands in your project.", "装进你项目的就是这个文件，全文。")}>
+          {source ? <Code code={source} label={`${meta.name} component.tsx`} /> : <p className="text-sm text-muted-foreground">{t("Not written yet.", "还没写。")}</p>}
         </Section>
         <Section id="tested" title={t("What is tested, and what is not", "测过什么，没测什么")}>
           <p className="text-sm">{promises.length ? tested.yes[locale] : tested.pending[locale]}</p>

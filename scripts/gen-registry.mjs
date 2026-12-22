@@ -54,6 +54,8 @@ const T = {
   en: { install: "Install", needs: REQUIRES, usage: "Use", when: "When to use it", not: "When to use something else", props: "Props", head: ["Name", "Type", "Default", "What it does"], keys: "Keyboard", keyHead: ["Key", "What happens"], motion: "Reduced motion", tested: "What was tested", testedText: "Automatically, in Chromium and WebKit: the main task by keyboard, where focus goes, axe in light and dark, reduced motion, 320 px. Not tested: listening with a real screen reader, touch on real phones, the on-screen keyboard of a real phone.", from: "Built on", source: "Source", log: "Changes" },
   zh: { install: "安装", needs: "需要 React 19、Tailwind CSS v4，以及 shadcn/ui 的 Base UI 样式（base-*）。", usage: "用法", when: "什么时候用", not: "什么时候别用", props: "参数", head: ["名字", "类型", "默认", "作用"], keys: "键盘", keyHead: ["按键", "会怎样"], motion: "减少动画时", tested: "测过什么", testedText: "在 Chromium 和 WebKit 里自动测过：只用键盘走完主流程、焦点去向、axe 明暗两套、减少动画、320 像素宽。没测：用真的读屏软件听、真手机上的触摸、真手机的屏幕键盘。", from: "用到的上游组件", source: "源码", log: "更新记录" },
 }
+/** The import paths as `shadcn add` writes them in a project with the usual aliases. */
+const installed = (code) => code.replace(/@\/registry\/base-nova\/(ui|lib|components)\//g, (_, kind) => (kind === "ui" ? "@/components/ui/" : `@/${kind}/`))
 export function markdown(name, lang) {
   const m = metas[name], t = T[lang], list = (xs) => xs.map((x) => `- ${x[lang]}`).join("\n")
   return `# ${m.title[lang]} (\`${name}\`)
@@ -110,7 +112,7 @@ ${m.changelog.map((c) => `- ${c.version}, ${c.date}: ${c.note[lang]}`).join("\n"
 ## ${t.source}
 
 \`\`\`tsx
-${read(`registry/${name}/component.tsx`).trim()}
+${installed(read(`registry/${name}/component.tsx`)).trim()}
 \`\`\`
 `
 }

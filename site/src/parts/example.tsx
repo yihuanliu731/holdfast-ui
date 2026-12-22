@@ -1,10 +1,13 @@
 // The live example: knobs from meta.knobs, scenes from the demos, the address
 // keeps all of it, so a link shows exactly what was on screen.
 import * as React from "react"
-import { cn } from "cn"
 import { useLocale } from "@/registry/base-nova/lib/holdfast-ui/labels"
 import type { Knob } from "../../../registry/lib/meta"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Input } from "@/components/ui/input"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Slider } from "@/components/ui/slider"
 import { BASE, useT } from "../lib/i18n"
 import type { ComponentData } from "../lib/registry"
 import { ACCENTS, DEFAULT_ACCENT, isHex, setDark, useAccent, useDark } from "../lib/theme"
@@ -56,27 +59,31 @@ export function Scene({ data, scene, values }: { data: ComponentData; scene: str
   return <React.Suspense fallback={waiting}>{Fixed ? <Fixed key={scene} /> : Playground && <Playground {...values} />}</React.Suspense>
 }
 
-const field = "h-8 rounded-lg border border-input bg-card px-2 text-sm focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:h-11 pointer-coarse:text-base"
 const toggle = "inline-flex min-h-8 cursor-pointer items-center gap-2 text-sm pointer-coarse:min-h-11"
 
 function Control({ knob, value, onChange }: { knob: Knob; value: Values[string]; onChange: (value: Values[string]) => void }) {
   const locale = useLocale()
+  const id = React.useId()
   const label = knob.label[locale]
   if (knob.kind === "toggle")
-    return <label className={toggle}><input type="checkbox" className="size-4 accent-(--primary)" checked={Boolean(value)} onChange={(e) => onChange(e.target.checked)} />{label}</label>
+    return <label className={toggle}><Checkbox checked={Boolean(value)} onCheckedChange={onChange} />{label}</label>
   return (
-    <label className="flex min-w-0 flex-col gap-1 text-xs text-muted-foreground">
-      <span className="flex justify-between gap-2">{label}{knob.kind === "range" && <span className="tabular-nums">{value} {knob.unit}</span>}</span>
+    <div className="flex min-w-0 flex-col gap-1">
+      <span className="flex justify-between gap-2 text-xs text-muted-foreground">
+        <span id={id}>{label}</span>
+        {knob.kind === "range" && <span className="tabular-nums">{value} {knob.unit}</span>}
+      </span>
       {knob.kind === "choice" ? (
-        <select className={cn(field, "text-foreground")} value={String(value)} onChange={(e) => onChange(e.target.value)}>
-          {knob.options.map((o) => <option key={o}>{o}</option>)}
-        </select>
+        <Select value={String(value)} onValueChange={(next) => next !== null && onChange(next)}>
+          <SelectTrigger aria-labelledby={id} className="w-full"><SelectValue /></SelectTrigger>
+          <SelectContent>{knob.options.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
+        </Select>
       ) : knob.kind === "range" ? (
-        <input type="range" className="h-8 w-full accent-(--primary) pointer-coarse:h-11" min={knob.min} max={knob.max} step={knob.step} value={Number(value)} onChange={(e) => onChange(Number(e.target.value))} />
+        <Slider aria-labelledby={id} className="flex h-8 items-center pointer-coarse:h-11" min={knob.min} max={knob.max} step={knob.step} value={[Number(value)]} onValueChange={(next) => onChange(Array.isArray(next) ? next[0] : Number(next))} />
       ) : (
-        <input type="text" className={cn(field, "text-foreground")} value={String(value)} onChange={(e) => onChange(e.target.value)} />
+        <Input aria-labelledby={id} value={String(value)} onChange={(e) => onChange(e.target.value)} />
       )}
-    </label>
+    </div>
   )
 }
 
@@ -127,8 +134,8 @@ export function Example({ data }: { data: ComponentData }) {
             ))}
           </fieldset>
           <div className="flex gap-4 sm:ml-auto">
-            <label className={toggle}><input type="checkbox" className="size-4 accent-(--primary)" checked={dark} onChange={(e) => setDark(e.target.checked)} />{t("Dark", "深色")}</label>
-            <label className={toggle}><input type="checkbox" className="size-4 accent-(--primary)" checked={state.narrow} onChange={(e) => patch({ narrow: e.target.checked })} />{t("320 px wide", "320 宽")}</label>
+            <label className={toggle}><Checkbox checked={dark} onCheckedChange={setDark} />{t("Dark", "深色")}</label>
+            <label className={toggle}><Checkbox checked={state.narrow} onCheckedChange={(narrow) => patch({ narrow })} />{t("320 px wide", "320 宽")}</label>
           </div>
         </div>
         {state.narrow ? (

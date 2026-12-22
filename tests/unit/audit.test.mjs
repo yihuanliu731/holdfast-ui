@@ -51,7 +51,14 @@ test("Stylesheets are read, except where theme variables are defined", () => {
 
 test("A shadcn part is only held to what differs from its original, even after reformatting", () => {
   const found = auditProject().findings.filter((f) => f.file.endsWith("button.tsx")).map((f) => `${f.rule} ${f.value}`)
-  // Colours are reported wherever they come from. The added gap is the user's.
+  // The blue came with the part. The added gap is the user's.
+  assert.deepEqual(found, ["H7 gap-9"])
+})
+
+test("A part from another registry is held to the colours, because it does not follow the theme", () => {
+  const lock = json(join(project, "holdfast-ui.json"))
+  lock.files["src/components/ui/button.tsx"].item = "@somewhere/button"
+  const found = auditProject(project, { lock }).findings.filter((f) => f.file.endsWith("button.tsx")).map((f) => `${f.rule} ${f.value}`)
   assert.deepEqual(found, ["H2 bg-blue-600", "H7 gap-9"])
 })
 
@@ -63,13 +70,13 @@ test("A part without an original gets the everywhere rules and counts as uncheck
 
 test("Originals can be passed in instead of read from disk", () => {
   const result = auditProject(project, { originals: { "src/components/ui/card.tsx": 'export const Card = () => <div className="rounded-2xl bg-gray-100" />' } })
-  assert.deepEqual(result.findings.filter((f) => f.file.endsWith("card.tsx")).map((f) => f.rule), ["H2"])
+  assert.deepEqual(result.findings.filter((f) => f.file.endsWith("card.tsx")), [])
   assert.ok(result.unchecked.some((u) => u.file.endsWith("button.tsx") && u.kind === "no-original"))
 })
 
 test("The three numbers count problems, allowed places and what was not checked", () => {
   const result = auditProject()
-  assert.deepEqual(result.counts, { problems: 4, allowed: 1, unchecked: 2 })
+  assert.deepEqual(result.counts, { problems: 3, allowed: 1, unchecked: 2 })
   assert.equal(result.allowed[0].reason, "the date library needs a real button")
   assert.equal(result.findings.find((f) => f.file.endsWith("page.tsx")).note, "ignored-without-reason")
   assert.ok(result.unchecked.some((u) => u.kind === "spliced-class" && u.line === 3))
@@ -119,8 +126,8 @@ test("--max sets the exit code", async () => {
   const cwd = folderWith({})
   cpSync(project, cwd, { recursive: true })
   assert.equal((await run(cwd)).code, 0)
-  assert.equal((await run(cwd, "--max", "4")).code, 0)
-  assert.equal((await run(cwd, "--max=3")).code, 1)
+  assert.equal((await run(cwd, "--max", "3")).code, 0)
+  assert.equal((await run(cwd, "--max=2")).code, 1)
   assert.equal((await run(cwd, "--max", "many")).code, 2)
 })
 
