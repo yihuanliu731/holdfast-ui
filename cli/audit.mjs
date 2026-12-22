@@ -163,8 +163,8 @@ export function applyBaseline(result, baseline) {
 }
 
 const words = {
-  en: { use: "use", noReason: "(the ignore comment gives no reason)", unchecked: "Not checked", "no-original": "no original to compare with; only colours, browser dialogs, focus and transition-all were checked", "parse-error": "cannot be parsed", "spliced-class": "class name is put together at run time", known: (n) => `${n} already in the baseline`, files: (n) => `${n} files read`, end: (c) => `problems: ${c.problems}  allowed: ${c.allowed}  unchecked: ${c.unchecked}` },
-  zh: { use: "改用", noReason: "（忽略注释没写原因，不算数）", unchecked: "没检查到的", "no-original": "没有原版可比，只查了颜色、浏览器弹框、焦点框和 transition-all", "parse-error": "解析不了", "spliced-class": "类名是运行时拼出来的，看不了", known: (n) => `基线里已有 ${n} 处`, files: (n) => `读了 ${n} 个文件`, end: (c) => `问题 ${c.problems}  放行 ${c.allowed}  未检查 ${c.unchecked}` },
+  en: { use: "use", noReason: "(the ignore comment gives no reason)", unchecked: "Not checked", find: "If these came from shadcn/ui, look up their originals", "no-original": "no original to compare with; only colours, browser dialogs, focus and transition-all were checked", "parse-error": "cannot be parsed", "spliced-class": "class name is put together at run time", known: (n) => `${n} already in the baseline`, files: (n) => `${n} files read`, end: (c) => `problems: ${c.problems}  allowed: ${c.allowed}  unchecked: ${c.unchecked}` },
+  zh: { use: "改用", noReason: "（忽略注释没写原因，不算数）", unchecked: "没检查到的", find: "如果它们来自 shadcn/ui，可以找回原版", "no-original": "没有原版可比，只查了颜色、浏览器弹框、焦点框和 transition-all", "parse-error": "解析不了", "spliced-class": "类名是运行时拼出来的，看不了", known: (n) => `基线里已有 ${n} 处`, files: (n) => `读了 ${n} 个文件`, end: (c) => `问题 ${c.problems}  放行 ${c.allowed}  未检查 ${c.unchecked}` },
 }
 
 export function formatReport(result, lang = "en") {
@@ -179,6 +179,9 @@ export function formatReport(result, lang = "en") {
   if (result.unchecked.length) {
     out.push(`${out.length ? "\n" : ""}${t.unchecked}`)
     for (const u of result.unchecked) out.push(`  ${u.file}${u.line ? `:${u.line}` : ""}  ${t[u.kind]}${u.what ? ` (${u.what})` : ""}`)
+    // A part added with another command has a findable original, and then its own lines are not held against you.
+    const lost = result.unchecked.filter((u) => u.kind === "no-original" && !/holdfast-ui\//.test(u.file)).map((u) => u.file.replace(/^.*\//, "").replace(/\.\w+$/, ""))
+    if (lost.length) out.push(`  ${t.find}: npx --no-install holdfast-ui track ${lost.join(" ")}`)
   }
   out.push(`${out.length ? "\n" : ""}${t.files(result.files)}${result.known ? `, ${t.known(result.known)}` : ""}`, t.end(result.counts))
   return out.join("\n")

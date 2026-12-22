@@ -51,7 +51,7 @@ The full rules, with good and bad examples: [standard.md](references/standard.md
 2. `npx --no-install holdfast-ui audit`. Read all three numbers.
    - **problems**: fix them. Each line says what to use instead.
    - **allowed**: places with `holdfast-ui-ignore H1: reason`. Only add one when the standard really does not fit, with the reason. Never to make the number go down.
-   - **unchecked**: files it could not compare. Say so in your summary.
+   - **unchecked**: files it could not compare. If they are shadcn/ui parts, run the `track` line it prints and check again. Say in your summary what is left.
 3. Look at the page: 1440 and 390 wide, light and dark. The audit cannot see that something is ugly, crowded or confusing. You can.
 4. Tell the person what you built, what you could not check, and any rule you broke and why.
 

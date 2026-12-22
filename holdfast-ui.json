@@ -117,8 +117,8 @@
     },
     "site/src/components/ui/avatar.tsx": {
       "item": "avatar",
-      "base": "exact",
-      "mark": "bff76087ea9a"
+      "base": "installed",
+      "mark": "782659d874d4"
     },
     "site/src/components/ui/badge.tsx": {
       "item": "badge",
@@ -152,8 +152,8 @@
     },
     "site/src/components/ui/dialog.tsx": {
       "item": "dialog",
-      "base": "exact",
-      "mark": "7e96b921d921"
+      "base": "installed",
+      "mark": "8081cc14ab4d"
     },
     "site/src/components/ui/dropdown-menu.tsx": {
       "item": "dropdown-menu",
@@ -162,13 +162,13 @@
     },
     "site/src/components/ui/field.tsx": {
       "item": "field",
-      "base": "exact",
-      "mark": "8e54d2838051"
+      "base": "installed",
+      "mark": "d7c372e8df76"
     },
     "site/src/components/ui/input-group.tsx": {
       "item": "input-group",
-      "base": "exact",
-      "mark": "24b49e40a090"
+      "base": "installed",
+      "mark": "b63ef7ac356e"
     },
     "site/src/components/ui/input.tsx": {
       "item": "input",
@@ -182,8 +182,8 @@
     },
     "site/src/components/ui/label.tsx": {
       "item": "label",
-      "base": "exact",
-      "mark": "b3b7b21d2877"
+      "base": "installed",
+      "mark": "86232709f634"
     },
     "site/src/components/ui/popover.tsx": {
       "item": "popover",
@@ -192,8 +192,8 @@
     },
     "site/src/components/ui/progress.tsx": {
       "item": "progress",
-      "base": "exact",
-      "mark": "2c104695a495"
+      "base": "installed",
+      "mark": "bae4a2c7eded"
     },
     "site/src/components/ui/radio-group.tsx": {
       "item": "radio-group",
@@ -202,8 +202,8 @@
     },
     "site/src/components/ui/scroll-area.tsx": {
       "item": "scroll-area",
-      "base": "exact",
-      "mark": "829549f352f1"
+      "base": "installed",
+      "mark": "6befabe60bec"
     },
     "site/src/components/ui/select.tsx": {
       "item": "select",
@@ -242,8 +242,8 @@
     },
     "site/src/components/ui/switch.tsx": {
       "item": "switch",
-      "base": "exact",
-      "mark": "d232e2ffcfa1"
+      "base": "installed",
+      "mark": "367ad27cfe2f"
     },
     "site/src/components/ui/table.tsx": {
       "item": "table",
@@ -252,8 +252,8 @@
     },
     "site/src/components/ui/tabs.tsx": {
       "item": "tabs",
-      "base": "exact",
-      "mark": "958b817b256c"
+      "base": "installed",
+      "mark": "04c251a62bdd"
     },
     "site/src/components/ui/textarea.tsx": {
       "item": "textarea",

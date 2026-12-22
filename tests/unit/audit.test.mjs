@@ -66,6 +66,7 @@ test("A part without an original gets the everywhere rules and counts as uncheck
   const result = auditProject()
   assert.deepEqual(result.findings.filter((f) => f.file.endsWith("card.tsx")).map((f) => f.rule), ["H2"])
   assert.ok(result.unchecked.some((u) => u.kind === "no-original" && u.file === "src/components/ui/card.tsx"))
+  assert.match(formatReport(result), /track [\w ]*card/)
 })
 
 test("Originals can be passed in instead of read from disk", () => {

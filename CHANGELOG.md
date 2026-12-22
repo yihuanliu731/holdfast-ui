@@ -1,5 +1,9 @@
 # Changes
 
+## Unreleased
+
+- `audit` names the command that finds the original of a part it could not compare.
+
 ## 0.1.0 – 2026-12-23
 
 First version.
