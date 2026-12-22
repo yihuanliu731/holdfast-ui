@@ -31,6 +31,8 @@ jobs:
   browsers:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    # Browsers and what they need are in here already. The version has to match @playwright/test.
+    container: { image: "mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199", options: --ipc=host }
     strategy: { fail-fast: false, matrix: { shard: [1, 2, 3, 4] } }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -38,7 +40,6 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 22, cache: npm }
       - run: npm ci --ignore-scripts
-      - run: for i in 1 2 3; do timeout 300 npx playwright install --with-deps chromium webkit && break; [ $i -lt 3 ]; done # it hangs now and then
       - run: npm run gen
       - run: npx playwright test registry tests/e2e/common.spec.ts --shard ${{ matrix.shard }}/4
         env: { HF_WORKERS: 2 }
@@ -46,13 +47,14 @@ jobs:
   site:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    # Browsers and what they need are in here already. The version has to match @playwright/test.
+    container: { image: "mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199", options: --ipc=host }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 22, cache: npm }
       - run: npm ci --ignore-scripts
-      - run: for i in 1 2 3; do timeout 300 npx playwright install --with-deps chromium && break; [ $i -lt 3 ]; done # it hangs now and then
       - run: npm run site:build
       - run: npx playwright test tests/e2e/site.spec.ts --project chromium
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

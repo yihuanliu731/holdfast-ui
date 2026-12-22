@@ -12,6 +12,8 @@ jobs:
   try:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    # Browsers and what they need are in here already. The version has to match @playwright/test.
+    container: { image: "mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199", options: --ipc=host }
     permissions: { contents: read }
     outputs: { changed: "${{ steps.patch.outputs.changed }}" }
     steps:
@@ -19,6 +21,7 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 22, cache: npm }
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - run: npm ci --ignore-scripts
       - name: Keep a copy of what is published today
         run: node scripts/originals.mjs --snapshot
@@ -31,7 +34,6 @@ jobs:
           } | tee report.md
       - name: Test
         run: |
-          for i in 1 2 3; do timeout 300 npx playwright install --with-deps chromium webkit && break; [ $i -lt 3 ]; done # it hangs now and then
           npm run gen
           check() { if "$@" > out.txt 2>&1; then echo "- passed: \`$*\`"; else echo "- **failed**: \`$*\`"; echo '```'; tail -40 out.txt; echo '```'; fi; }
           { echo "## Tests"; check npm run typecheck; check npm run test:unit; check npx playwright test registry tests/e2e/common.spec.ts; } >> report.md
@@ -39,11 +41,12 @@ jobs:
         env: { HF_WORKERS: 2 }
       - id: patch
         run: |
-          mkdir -p "$RUNNER_TEMP/out" && mv report.md "$RUNNER_TEMP/out/" && rm -rf test-results .holdfast-ui/backup
-          git add -A && git diff --cached --binary --no-renames > "$RUNNER_TEMP/out/upstream.patch"
-          if [ -s "$RUNNER_TEMP/out/upstream.patch" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+          mv report.md /tmp/ && rm -rf test-results .holdfast-ui/backup
+          git add -A && git diff --cached --binary --no-renames > /tmp/upstream.patch
+          mkdir out && mv /tmp/report.md /tmp/upstream.patch out/
+          if [ -s out/upstream.patch ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: { name: upstream, path: "${{ runner.temp }}/out", retention-days: 14 }
+        with: { name: upstream, path: out, retention-days: 14 }
 
   propose:
     needs: try
