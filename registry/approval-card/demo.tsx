@@ -21,7 +21,7 @@ function requestsFor(t: (en: string, cn: string) => string): ApprovalRequest[] {
       command: "npm run db:migrate -- --env staging",
       reason: t("The new orders table has to exist before the tests can run.", "要先建好新的订单表，测试才能运行。"),
       risks: [t("Changes the staging database schema.", "会修改预发布环境的数据库结构。")],
-      scope: t("npm run db:migrate in this session", "本次会话里的 npm run db:migrate"),
+      scope: t("npm run db:migrate in this project", "本项目里的 npm run db:migrate"),
     },
     { id: "install", title: t("Install a package", "安装依赖包"), command: "npm install date-fns", reason: t("Needed to format due dates.", "格式化到期日期要用到它。"), scope: t("npm install in this project", "本项目里的 npm install") },
     { id: "remove", title: t("Delete the build folder", "删除构建目录"), command: "rm -rf dist", risks: [t("Deleted files cannot be restored.", "删掉的文件无法恢复。")] },

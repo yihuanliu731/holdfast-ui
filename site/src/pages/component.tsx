@@ -10,6 +10,10 @@ import { Example } from "../parts/example"
 import { Requirements } from "../parts/requires"
 import { card, link, PageHeader, Rich, Section } from "../parts/rich"
 
+const LOCALE = `import { HoldfastLocale } from "@/lib/holdfast-ui/labels"
+
+<HoldfastLocale locale="zh"><App /></HoldfastLocale>`
+
 const list = "flex list-disc flex-col gap-1.5 pl-5 text-sm"
 
 function CopyMarkdown({ url }: { url: string }) {
@@ -84,6 +88,10 @@ export default function Component({ data }: { data: ComponentData }) {
               </dl>
             </div>
           ))}
+        </Section>
+        <Section id="texts" title={t("Built-in texts", "自带的文字")}>
+          <p className="text-sm"><Rich>{t("English and Chinese, English by default. Wrap the app once and every component follows. For another language, or to change one text, pass `labels`.", "自带英文和中文，默认英文。在应用最外层包一次，所有组件都会跟着变。别的语言，或只想改某一句，用 `labels` 传。")}</Rich></p>
+          <Code code={LOCALE} label={t("Setting the language", "设置语言")} />
         </Section>
         <Section id="keyboard" title={t("Keyboard and motion", "按键和动效")}>
           <dl className="divide-y rounded-xl border bg-card">

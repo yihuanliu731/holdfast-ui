@@ -35,7 +35,7 @@ export const meta: Meta = {
         { name: "location", type: "ReactNode", description: { en: "Left of the top bar, for example a breadcrumb.", zh: "顶栏左边，比如面包屑。" } },
         { name: "actions", type: "ReactNode", description: { en: "Right of the top bar.", zh: "顶栏右边。" } },
         { name: "width", type: '"form" | "detail" | "list"', default: '"detail"', description: { en: "640, 960 or 1200 px of content.", zh: "内容宽 640、960 或 1200 像素。" } },
-        { name: "labels", type: "{ skip, navigation, menu, … }", description: { en: "Replace any of the built-in texts.", zh: "换掉自带的文字。" } },
+        { name: "labels", type: "{ skip, navigation, menu, … }", description: { en: "Replace any of the built-in texts. A few names that only screen readers hear, such as “Toggle Sidebar”, are in shadcn/ui's own `sidebar.tsx` and in English: change them there.", zh: "换掉自带的文字。有几处只有读屏软件会念的名字（比如 “Toggle Sidebar”）写在 shadcn/ui 自己的 `sidebar.tsx` 里，是英文，要改就改那个文件。" } },
         { name: "className", type: "string", description: { en: "Added to the outermost element.", zh: "加在最外层。" } },
       ],
     },

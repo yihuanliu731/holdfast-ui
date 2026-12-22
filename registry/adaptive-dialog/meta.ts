@@ -33,7 +33,7 @@ import { confirm, ConfirmHost } from "@/components/holdfast-ui/confirm"
   title="Edit project"
   // DialogClose goes through beforeClose; calling setOpen(false) yourself does not.
   footer={<><DialogClose render={<Button variant="outline" />}>Cancel</DialogClose><Button>Save</Button></>}
-  beforeClose={() => !dirty || confirm({ title: "Discard your changes?" })}
+  beforeClose={() => !dirty || confirm({ title: "Discard your changes?", confirmText: "Discard" })}
 >
   <ProjectForm />
 </AdaptiveDialog>`,

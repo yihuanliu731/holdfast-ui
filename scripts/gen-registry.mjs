@@ -162,6 +162,8 @@ ${REQUIRES}
 
 ${names.map((n) => `- [${n}](${SITE}/c/${n}.md): ${metas[n].summary.en}`).join("\n")}
 
+The built-in texts are in English and Chinese: \`<HoldfastLocale locale="zh">\` around the app, from \`@/lib/holdfast-ui/labels\`. Any other language through \`labels\`.
+
 ## The standard
 
 - [Design standard](${SITE}/DESIGN.md): colours, type, space, states, words, and what to use for what

@@ -25,6 +25,8 @@ npx shadcn@latest registry add "@holdfast-ui=https://yihuanliu731.github.io/hold
 npx shadcn@latest add @holdfast-ui/confirm
 ```
 
+组件自带英文和中文，默认英文。在应用最外层包一次 `<HoldfastLocale locale="zh">`（来自 `@/lib/holdfast-ui/labels`）就全部变成中文；只想改某一句，用组件的 `labels`。
+
 这个地址给的总是通过了全部测试的最新组件。没有终端的时候（比如在 CI 里），要写的文件已经有了、内容又不同，shadcn 的命令会停住；`init` 之后用 `npx --no-install holdfast-ui add @holdfast-ui/confirm`，你已有的文件不动，其余照装。
 
 ## 把标准交给你的 AI

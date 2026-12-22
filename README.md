@@ -25,6 +25,8 @@ npx shadcn@latest registry add "@holdfast-ui=https://yihuanliu731.github.io/hold
 npx shadcn@latest add @holdfast-ui/confirm
 ```
 
+The built-in texts are in English and Chinese: wrap the app in `<HoldfastLocale locale="zh">` from `@/lib/holdfast-ui/labels`, or pass `labels` to a component.
+
 The address always serves the newest components that passed every test. Without a terminal, for example in CI, the shadcn command stops when a file it needs is already there and different; `npx --no-install holdfast-ui add @holdfast-ui/confirm` (after `init`) leaves your files alone and goes on.
 
 ## Give your AI the standard
