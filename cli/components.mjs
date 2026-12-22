@@ -88,9 +88,12 @@ async function findOriginal(project, config, file, component, current) {
     const log = git(project.cwd, "log", "--follow", "--format=%H %cs", "--name-only", "--", file)?.trim().split(/\n\n?/) ?? []
     if (log.length >= 2) { const [commit, date] = log.at(-2).split(" "); first = { date, text: git(project.cwd, "show", `${commit}:${log.at(-1)}`) ?? git(project.cwd, "show", `${commit}:./${file}`) } }
   }
-  if (first?.text) { const m = mark(first.text, file), hit = candidates.find((c) => c.mark === m); if (hit) return { ...hit, kind: "exact" } }
+  // Being the same as an old version proves little when a newer one had long been
+  // out: somebody may have put the old look back by hand, and that is an edit.
+  const judge = (c, day) => ({ ...c, similarity: 1, kind: candidates.some((n) => n.mark !== c.mark && n.date > c.date && (Date.parse(day) - Date.parse(n.date)) / 864e5 > 30) ? "inferred" : "exact" })
+  if (first?.text) { const m = mark(first.text, file), hit = candidates.find((c) => c.mark === m); if (hit) return judge(hit, first.date) }
   const same = candidates.find((c) => c.mark === mineMark)
-  if (same) return { ...same, kind: "exact" }
+  if (same) return judge(same, today())
 
   const style_ = await styleOf(project.at(file), mine), own = tokens(mine)
   let best = null
@@ -123,7 +126,7 @@ export async function track(project, names, { io, from }) {
     }
   }
   project.saveLock()
-  for (const o of out) io.out(o.already ? `= ${o.file}  already tracked` : o.kind === "exact" ? `✓ ${o.file}  original found (${o.date})` : o.kind === "inferred" ? `~ ${o.file}  closest version is from ${o.date}, ${Math.round(o.similarity * 100)}% alike. The first update will only be shown to you, not written.` : `✗ ${o.file}  too different from every version we know, not tracked. If a commit has the untouched file: track <name> --from <commit>`)
+  for (const o of out) io.out(o.already ? `= ${o.file}  already tracked` : o.kind === "exact" ? `✓ ${o.file}  original found (${o.date})` : o.kind === "inferred" ? `~ ${o.file}  ${o.similarity === 1 ? `same as the version from ${o.date}, but a newer one was out when it came into this project` : `closest version is from ${o.date}, ${Math.round(o.similarity * 100)}% alike`}. The first update will only be shown to you, not written.` : `✗ ${o.file}  too different from every version we know, not tracked. If a commit has the untouched file: track <name> --from <commit>`)
   return out
 }
 

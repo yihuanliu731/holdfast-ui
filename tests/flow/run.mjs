@@ -39,7 +39,7 @@ for (const name of wanted) {
     child.on("error", (e) => done({ code: 127, out: String(e) })); child.on("close", (code) => done({ code, out }))
   })
   const step = (label, r, ok = r.code === 0) => { console.log(`${ok ? "✓" : "✗"} ${name}: ${label}`); if (!ok) { console.log(r.out.slice(-3000)); process.exitCode = 1; throw new Error(label) } return r }
-  const save = async () => { await run(top, "git", "add", "-A"); await run(top, "git", "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qm", "work") }
+  const save = async (date) => { await run(top, "git", "add", "-A"); if (date) env.GIT_AUTHOR_DATE = env.GIT_COMMITTER_DATE = `${date}T12:00:00Z`; await run(top, "git", "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qm", "work"); delete env.GIT_AUTHOR_DATE; delete env.GIT_COMMITTER_DATE }
   try {
     const pack = JSON.parse((await run(root, "npm", "pack", "--json", "--ignore-scripts", "--pack-destination", top)).out.replace(/^[^[]*/, ""))[0]
     if (k.app !== ".") { fs.writeFileSync(path.join(top, "package.json"), JSON.stringify({ name: "top", private: true }, null, 2)); fs.writeFileSync(path.join(top, "pnpm-workspace.yaml"), 'packages: ["apps/*"]\n') }
@@ -51,14 +51,16 @@ for (const name of wanted) {
     put("src/index.css", '@import "tailwindcss";\n@import "tw-animate-css";\n@custom-variant dark (&:is(.dark *));\n\n:root {\n  --radius: 0.625rem;\n  --background: white;\n  --foreground: black;\n  --primary: black;\n  --primary-foreground: white;\n  --border: #ddd;\n  --ring: #999;\n}\n@theme inline {\n  --color-background: var(--background);\n  --color-foreground: var(--foreground);\n  --color-primary: var(--primary);\n  --color-primary-foreground: var(--primary-foreground);\n  --color-border: var(--border);\n  --color-ring: var(--ring);\n  --radius-md: calc(var(--radius) * 0.8);\n  --radius-lg: var(--radius);\n}\n')
     put("src/lib/utils.ts", 'import { clsx, type ClassValue } from "clsx"\nimport { twMerge } from "tailwind-merge"\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n')
     fs.writeFileSync(path.join(top, ".gitignore"), "node_modules\ndist\n*.tgz\n")
+    await run(top, "git", "init", "-q")
     // Parts as they were months ago, with changes somebody made.
     let edited = 0
     for (const part of PARTS) {
-      const versions = JSON.parse(fs.readFileSync(path.join(root, `originals/${k.originals}/${part}.json`), "utf8")).versions, old = versions[Math.min(4, versions.length - 1)].text
+      const versions = JSON.parse(fs.readFileSync(path.join(root, `originals/${k.originals}/${part}.json`), "utf8")).versions, { text: old, date } = versions[Math.min(4, versions.length - 1)]
       // As `shadcn add` would have written it that day: real icons, real import paths.
       put(`src/components/ui/${part}.tsx`, await renderText({ path: `ui/${part}.tsx`, content: old }, await readConfig(cwd)))
+      // Committed on its own day, the way it would have been.
+      await save(date)
     }
-    await run(top, "git", "init", "-q"); await save()
     for (const part of PARTS) { const p = `src/components/ui/${part}.tsx`, before = fs.readFileSync(path.join(cwd, p), "utf8"), after = before.replace(/rounded-(md|lg)\b/, "rounded-2xl"); if (after !== before) edited++; put(p, after) }
     await save()
     const uses = 'import { createRoot } from "react-dom/client"\nimport "./index.css"\nimport { Button } from "@/components/ui/button"\nimport { Input } from "@/components/ui/input"\n'

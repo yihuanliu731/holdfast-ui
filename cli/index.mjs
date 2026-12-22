@@ -20,7 +20,7 @@ Components
       --install             also install new npm packages
       --force               go ahead with uncommitted changes
   remove <name…>          take components out again, unless something uses them
-  resolve <name> --mine | --theirs | --edited | --merged
+  resolve <name…> --mine | --theirs | --edited | --merged
 
 Design standard
   init                    put the Skill, the rules for your AI and the check into this project
@@ -73,7 +73,7 @@ async function main(argv) {
       need()
       const choice = ["mine", "theirs", "edited", "merged"].filter((k) => v[k])
       if (choice.length !== 1) throw new Stop("Say how: --mine, --theirs, --edited or --merged.")
-      await c.resolve(project, names[0], choice[0], { io, accept: v.accept, interactive: Boolean(process.stdin.isTTY && process.stdout.isTTY) }); return 0
+      for (const name of names) await c.resolve(project, name, choice[0], { io, accept: v.accept, interactive: Boolean(process.stdin.isTTY && process.stdout.isTTY) }); return 0
     }
     case "init": return (await import("./init.mjs")).init(project, { io, version: VERSION, dryRun: v["dry-run"], yes: v.yes, theme: v.theme || Boolean(v.accent), accent: v.accent, ci: v.ci, touch: v.touch })
     case "uninit": return (await import("./init.mjs")).uninit(project, { io, dryRun: v["dry-run"], yes: v.yes })

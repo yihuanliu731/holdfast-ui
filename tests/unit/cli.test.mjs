@@ -131,11 +131,12 @@ describe("our own components", { concurrency: true }, () => {
 })
 
 describe("track", { concurrency: true }, () => {
+  const ago = (days) => new Date(Date.now() - days * 864e5).toISOString().slice(0, 10)
   const known = (name, ...versions) => registry.originals.set(name, versions.map(([date, text]) => ({ date, commit: "abc", kind: "source", text })))
   it("proves the original from git history", async () => {
-    registry.publish("t-git", V2); known("t-git", ["2020-01-01", V1]); const p = make({ files: { "src/components/ui/t-git.tsx": V1 } })
+    registry.publish("t-git", V2); known("t-git", [ago(9), V2], [ago(200), V1]); const p = make({ files: { "src/components/ui/t-git.tsx": V1 } })
     p.put("src/components/ui/t-git.tsx", V1.replace("rounded-md", "rounded-xl")); p.save()
-    const r = await run(p, "track", "t-git"); assert.match(r.out, /original found \(2020-01-01\)/); p.save()
+    const r = await run(p, "track", "t-git"); assert.match(r.out, /original found/); p.save()
     assert.equal((await run(p, "update")).code, 0); assert.match(p.read("src/components/ui/t-git.tsx"), /h-8 rounded-xl/)
   })
   it("does not swallow a change that puts back the old look", async () => {
@@ -146,6 +147,11 @@ describe("track", { concurrency: true }, () => {
     const u = await run(p, "update"); assert.equal(u.code, 1); assert.equal(p.read("src/components/ui/t-back.tsx"), mine); assert.match(u.out, /original is a guess/); assert.match(u.out, /h-9/)
     const code = /--accept (\w+)/.exec(u.out)[1]; assert.equal((await run(p, "resolve", "t-back", "--merged", "--accept", code)).code, 0)
     p.save(); assert.match((await run(p, "update")).out, /1 already up to date/)
+  })
+  it("does not believe a file that equals an old version, when a newer one was out for long", async () => {
+    // Installed at V2, changed back to exactly V1 by hand, and only then committed.
+    const V3 = button("inline-flex h-8 rounded-md px-3 gap-1.5 font-medium"); registry.publish("t-old", V3); known("t-old", [ago(9), V3], [ago(200), V2], [ago(400), V1]); const p = make({ files: { "src/components/ui/t-old.tsx": V1 } })
+    assert.match((await run(p, "track", "t-old")).out, /same as the version from/); p.save(); const u = await run(p, "update"); assert.equal(u.code, 1); assert.match(u.out, /original is a guess/); assert.equal(p.read("src/components/ui/t-old.tsx"), V1)
   })
   it("does not take the first commit for the original when it was edited before", async () => {
     registry.publish("t-late", V2); known("t-late", ["2020-01-01", V1]); const mine = V1.replace("rounded-md", "rounded-full"), p = make({ files: { "src/components/ui/t-late.tsx": mine } })
