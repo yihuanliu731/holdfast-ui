@@ -2,9 +2,10 @@
 // without changing anything. So before comparing, the two upstream versions are
 // written the way this project writes. Your own file is never reformatted.
 import { createRequire } from "node:module"
-import path from "node:path"
 import { pathToFileURL } from "node:url"
 import * as bundled from "prettier"
+import { merge } from "./merge.mjs"
+import { spread } from "./syntax.mjs"
 
 const PLAIN = { semi: false, singleQuote: false, tabWidth: 2, trailingComma: "es5", printWidth: 80 } // How shadcn/ui publishes.
 
@@ -56,11 +57,31 @@ export async function styleOf(file, text) {
   for (const printWidth of [80, 100, 120, 140]) for (const trailingComma of ["es5", "all", "none"]) tries.push({ how: "worked out from the file", tool: bundled, options: { ...g, printWidth, trailingComma, ...base } })
   let best
   for (const t of tries) {
-    const again = await run(t.tool, unix, t.options), d = distance(unix, again)
+    let again
+    try { again = await run(t.tool, unix, t.options) } catch (error) { return { known: false, distance: 1, how: "nothing", broken: String(error.message).split("\n")[0], format: async (s) => s, semi: true, quote: '"' } }
+    const d = distance(unix, again)
     if (!best || d < best.d - 0.005) best = { ...t, d }
     if (best.d < 0.01) break
   }
   const quote = best.options.singleQuote ? "'" : '"'
   return { format: (s) => run(best.tool, s.replace(/\r\n/g, "\n"), best.options), how: best.how, distance: best.d, semi: best.options.semi ?? true, quote, known: best.d <= 0.12 }
 }
-void path
+
+/**
+ * Merges in the layout of the project. When the file is exactly as its formatter
+ * writes it, the merge runs on a version with every piece on its own line, and
+ * the formatter puts the result back together.
+ */
+export async function mergeInStyle(original, yours, theirs, style, options) {
+  const settings = { ...options, semi: style.semi, quote: style.quote }
+  const [b, t] = [await style.format(original), await style.format(theirs)]
+  const plain = merge(b, yours, t, settings)
+  if (plain.how !== "merged") return plain
+  const unix = yours.replace(/\r\n/g, "\n"), steady = async (text) => (await style.format(text).catch(() => "")) === unix
+  if (!(await steady(unix)) || !(await steady(spread(unix, options.name)))) return plain
+  const fine = merge(spread(b, options.name), spread(unix, options.name), spread(t, options.name), settings)
+  if (fine.conflicts.length) return plain.conflicts.length ? { ...plain, conflicts: fine.conflicts.length < plain.conflicts.length ? fine.conflicts : plain.conflicts } : plain
+  const text = await style.format(fine.text)
+  return { ...fine, text: yours.includes("\r\n") ? text.replace(/\n/g, "\r\n") : text }
+}
+

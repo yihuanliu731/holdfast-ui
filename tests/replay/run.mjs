@@ -14,8 +14,7 @@ import { fileURLToPath } from "node:url"
 import { gunzipSync } from "node:zlib"
 import * as prettier from "prettier"
 import ts from "typescript"
-import { styleOf } from "../../cli/format.mjs"
-import { merge } from "../../cli/merge.mjs"
+import { mergeInStyle, styleOf } from "../../cli/format.mjs"
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const { from, to, old, now } = JSON.parse(gunzipSync(fs.readFileSync(path.join(here, "shadcn-2026.json.gz"))).toString())
@@ -65,7 +64,7 @@ for (const [writer, write] of Object.entries(writers).filter(([w]) => w === only
     const style = await styleOf(path.join(tmp, f), mine), b0 = await style.format(old[f]), u0 = await style.format(now[f]), unix = mine.replace(/\r\n/g, "\n")
     if (git(old[f], mine, now[f]) || git(b0, unix, u0)) row.git++
     if (regpick && (regpick(old[f], mine, now[f]).content ?? regpick(b0, unix, u0).content) !== undefined) row.regpick++
-    const r = merge(b0, mine, u0, { name: f, semi: style.semi, quote: style.quote })
+    const r = await mergeInStyle(old[f], mine, now[f], style, { name: f })
     if (r.conflicts.length) { row.stopped.push(`${f} (${r.conflicts.length})`); continue }
     row["holdfast-ui"]++
     if (ts.createSourceFile(f, r.text, 99, true, ts.ScriptKind.TSX).parseDiagnostics.length) lost.push(`${writer}, ${edit}, ${f}: does not parse`)
