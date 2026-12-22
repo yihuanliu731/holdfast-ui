@@ -23,6 +23,10 @@ Components
 
 Design standard
   init                    put the Skill, the rules for your AI and the check into this project
+      --theme               also our colours, for the whole site  (--accent <#hex> for your own)
+      --touch               only the 44 px targets on touch screens
+      --ci                  also run the audit on pull requests
+      --dry-run, --yes      only show it; or do not ask
   uninit                  take all of it out again
   audit [folder]          count what does not follow the standard
       --max <n>             fail when there are more than n problems
@@ -46,21 +50,29 @@ async function main(argv) {
 
   const { values: v, positionals: names } = parseArgs({
     args: own, allowPositionals: true,
-    options: { from: { type: "string" }, "dry-run": { type: "boolean" }, json: { type: "boolean" }, force: { type: "boolean" }, install: { type: "boolean" }, "no-install": { type: "boolean" }, mine: { type: "boolean" }, theirs: { type: "boolean" }, edited: { type: "boolean" }, merged: { type: "boolean" }, accept: { type: "string" }, yes: { type: "boolean" }, theme: { type: "boolean" }, ci: { type: "boolean" }, touch: { type: "boolean" } },
+    options: { from: { type: "string" }, "dry-run": { type: "boolean" }, json: { type: "boolean" }, force: { type: "boolean" }, install: { type: "boolean" }, "no-install": { type: "boolean" }, mine: { type: "boolean" }, theirs: { type: "boolean" }, edited: { type: "boolean" }, merged: { type: "boolean" }, accept: { type: "string" }, yes: { type: "boolean" }, theme: { type: "boolean" }, accent: { type: "string" }, ci: { type: "boolean" }, touch: { type: "boolean" } },
   })
   const project = new Project(cwd), c = await import("./components.mjs"), need = () => { if (!names.length) throw new Stop(`Which one? For example: ${command} button`) }
   switch (command) {
     case "add": need(); await c.add(project, names, { io, install: !v["no-install"] }); return 0
     case "track": { need(); const r = await c.track(project, names, { io, from: v.from }); return r.some((x) => !x.kind) ? 1 : 0 }
-    case "status": await c.status(project, { io, json: v.json }); return 0
-    case "update": { const r = await c.update(project, names, { io, dryRun: v["dry-run"], force: v.force, install: v.install, json: v.json }); return r.waiting.length || r.failed.length ? 1 : 0 }
+    case "status": {
+      await c.status(project, { io, json: v.json })
+      const next = v.json ? null : (await import("./init.mjs")).newer(VERSION)
+      if (next) io.out(`\nholdfast-ui ${next.version} is out: ${next.notes}\n  ${project.installCommand([next.spec], true).join(" ")}\nthen run update.`)
+      return 0
+    }
+    case "update": {
+      const mine = names.length ? { waiting: [] } : (await import("./init.mjs")).updateOwn(project, { io: v.json ? { out() {} } : io, version: VERSION, dryRun: v["dry-run"] })
+      const r = await c.update(project, names, { io, dryRun: v["dry-run"], force: v.force, install: v.install, json: v.json }); return r.waiting.length || r.failed.length || mine.waiting.length ? 1 : 0
+    }
     case "resolve": {
       need()
       const choice = ["mine", "theirs", "edited", "merged"].filter((k) => v[k])
       if (choice.length !== 1) throw new Stop("Say how: --mine, --theirs, --edited or --merged.")
       await c.resolve(project, names[0], choice[0], { io, accept: v.accept, interactive: Boolean(process.stdin.isTTY && process.stdout.isTTY) }); return 0
     }
-    case "init": return (await import("./init.mjs")).init(project, { io, version: VERSION, dryRun: v["dry-run"], yes: v.yes, theme: v.theme, ci: v.ci, touch: v.touch })
+    case "init": return (await import("./init.mjs")).init(project, { io, version: VERSION, dryRun: v["dry-run"], yes: v.yes, theme: v.theme || Boolean(v.accent), accent: v.accent, ci: v.ci, touch: v.touch })
     case "uninit": return (await import("./init.mjs")).uninit(project, { io, dryRun: v["dry-run"], yes: v.yes })
     default: throw new Stop(`There is no "${command}". Run with --help to see what there is.`)
   }

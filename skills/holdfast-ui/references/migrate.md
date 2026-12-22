@@ -1,0 +1,56 @@
+# Bringing an existing site to the standard
+
+The person gets the same site, doing the same things, with one look. If something works differently afterwards, that is a mistake.
+
+## 1. Find out what kind of project it is
+
+- **React, Tailwind v4, shadcn/ui with a `base-*` style:** all of this file.
+- **React, Tailwind v4, no shadcn/ui:** set it up first (`npx shadcn@latest init`, Base UI, Nova). Ask before you do. Then all of this file.
+- **shadcn/ui with Radix:** theme, rules and words only. Keep its own `components/ui`. Say that using our components means moving to Base UI first, and that this is a separate job. Do not start it.
+- **Tailwind v3:** rules and words only, no theme.
+- **Anything else:** colours, type and spacing through the variables in `holdfast-ui.css`.
+
+## 2. Measure
+
+- Run the tests that exist and note the result. Run the build.
+- `npx --no-install holdfast-ui audit --json > audit-before.json`
+- Take a picture of every page at 1440 and 390, light and dark if it has both. Keep them.
+
+## 3. Write a plan, and wait
+
+One list: every page, what changes on it, what stays. Shared pieces first (frame, buttons, dialogs), then page by page, simplest first. Name anything you are unsure about. **Start only when the person agrees.**
+
+## 4. Theme
+
+`npx --no-install holdfast-ui init --theme`, then build. Take the pictures again. Radius and colours change everywhere at once, also on pages you have not touched, so look for anything that broke. One commit.
+
+## 5. One page at a time
+
+| You find | Put there |
+|---|---|
+| a hand-made button | `Button`, or `AsyncButton` when the click takes time |
+| `window.confirm`, or a home-made "are you sure" | `confirm` |
+| `alert` | a toast, or an error next to where it happened |
+| a hand-made modal, drawer or overlay | `AdaptiveDialog` |
+| a label, an input and an error next to each other | `FormRow` |
+| `if (loading) …; if (error) …` | `DataView` |
+| a page that shows nothing when loading fails | `DataView` with a retry |
+| a search box and some selects over a list | `FilterBar` |
+| page numbers | `Pager` |
+| a coloured word for a state | `StatusTag` |
+| a hex colour or `gray-500` | the variable that means the same |
+
+For each page: change it, type check, build, run the tests, run `audit`, look at the four pictures next to the old ones, commit. If a test fails, the page is wrong, not the test.
+
+## 6. Finish
+
+- The three audit numbers before and after, and why anything is left.
+- Pictures before and after.
+- What you noticed but did not change: wording that breaks the rules, missing features, odd logic.
+
+## Never
+
+- Change business logic, requests, routes or stored data.
+- Change the person's words. Suggest better ones in the summary.
+- Delete, skip or loosen a test.
+- Move code into `components/ui`, or add an ignore, to make the audit quiet.
