@@ -10,8 +10,8 @@ import { LiveRegion } from "@/registry/base-nova/lib/holdfast-ui/live-region"
 import { touch } from "@/registry/base-nova/lib/holdfast-ui/motion"
 
 export const asyncButtonLabels = {
-  en: { pending: "Working…", success: "Done", error: "Failed, try again" },
-  zh: { pending: "正在处理…", success: "完成了", error: "没成功，再试一次" },
+  en: { pending: "Working…", success: "Done", error: "Try again", failed: "That did not work. You can try again." },
+  zh: { pending: "正在处理…", success: "完成", error: "重试", failed: "没成功，可以再试一次。" },
 }
 
 export type AsyncButtonStatus = "idle" | "pending" | "success" | "error"
@@ -105,7 +105,7 @@ export function AsyncButton({ action, status: controlled, onStatusChange, onErro
           ))}
         </span>
       </Button>
-      <LiveRegion message={status === "success" ? t.success : status === "error" ? t.error : ""} urgent={false} />
+      <LiveRegion message={status === "success" ? t.success : status === "error" ? t.failed : ""} urgent={false} />
     </>
   )
 }

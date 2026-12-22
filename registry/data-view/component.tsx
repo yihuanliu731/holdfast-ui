@@ -17,7 +17,6 @@ export const dataViewLabels = {
     loading: "Loading…",
     slow: "Still loading. This is taking longer than usual.",
     loaded: "Loaded",
-    refreshing: "Refreshing…",
     recovered: "Up to date again",
     failed: "Couldn’t load this.",
     stale: "Couldn’t refresh. You’re seeing what loaded earlier.",
@@ -33,7 +32,6 @@ export const dataViewLabels = {
     loading: "正在加载…",
     slow: "还在加载，这次比平时久。",
     loaded: "加载好了",
-    refreshing: "正在刷新…",
     recovered: "已经更新到最新",
     failed: "没加载出来。",
     stale: "没刷新成功，现在看到的是之前的内容。",
@@ -170,15 +168,8 @@ export function DataView<T>({ status, data, children, isEmpty, filtered = false,
             {retry}
           </div>
         ) : (
-          // The line is always there, so the content does not jump when a refresh starts.
-          <div className="flex min-h-5 items-center justify-end gap-1.5 text-xs text-muted-foreground">
-            {refreshing && (
-              <>
-                <LoaderCircleIcon aria-hidden className="size-3 animate-spin motion-reduce:animate-none" />
-                {t.refreshing}
-              </>
-            )}
-          </div>
+          // On top of the gap above, so nothing moves and no room is kept for it.
+          refreshing && <div data-slot="data-view-refreshing" aria-hidden className="absolute inset-x-0 -top-1.5 h-0.5 animate-pulse rounded-full bg-primary motion-reduce:animate-none" />
         )}
         {!nothing ? (
           <div data-slot="data-view-content" className="min-w-0">{children(data)}</div>
@@ -207,7 +198,7 @@ export function DataView<T>({ status, data, children, isEmpty, filtered = false,
       aria-label={t.region}
       aria-busy={refreshing || waiting || undefined}
       tabIndex={-1}
-      className={cn("flex w-full min-w-0 flex-col gap-2 rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50", className)}
+      className={cn("relative flex w-full min-w-0 flex-col gap-2 rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50", className)}
       onFocus={(event) => { focused.current = event.target }}
       onBlur={(event) => {
         const left = event.target

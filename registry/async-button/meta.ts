@@ -30,7 +30,7 @@ export const meta: Meta = {
       { name: "onStatusChange", type: "(status) => void", description: { en: "Called on every change.", zh: "状态每变一次调用一次。" } },
       { name: "onError", type: "(error) => void", description: { en: "Called with what `action` threw.", zh: "`action` 抛错时调用。" } },
       { name: "successDuration", type: "number", default: "1600", description: { en: "How long “Done” stays, in milliseconds.", zh: "「完成了」停留多少毫秒。" } },
-      { name: "labels", type: "{ pending, success, error }", description: { en: "Replace any of the built-in texts.", zh: "换掉自带的文字。" } },
+      { name: "labels", type: "{ pending, success, error, failed }", description: { en: "Replace any of the built-in texts.", zh: "换掉自带的文字。" } },
       { name: "size", type: '"default" | "sm" | "lg" | "touch"', default: '"default"', description: { en: "`touch` is 44 px everywhere.", zh: "`touch` 在哪都是 44 像素高。" } },
       { name: "disabled", type: "boolean", default: "false", description: { en: "Blocks the button for reasons other than running.", zh: "因为别的原因不可用时传。" } },
     ],

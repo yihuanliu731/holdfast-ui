@@ -49,12 +49,12 @@ test("keeps the old data through a refresh and a failure, with one notice", asyn
   const api = await manual(page)
   await api.answer(["Ada"])
   await button(page, "Reload").click()
-  await expect(page.getByText("Refreshing…")).toBeVisible()
+  await expect(page.locator('[data-slot="data-view-refreshing"]')).toBeVisible()
   await expect(page.getByRole("listitem")).toHaveText(["Ada"])
   await api.fail()
   await expect(page.locator('[data-slot="data-view-notice"]')).toHaveCount(1)
   await expect(page.getByRole("listitem")).toHaveText(["Ada"])
-  await expect(page.getByText("Refreshing…")).toHaveCount(0)
+  await expect(page.locator('[data-slot="data-view-refreshing"]')).toHaveCount(0)
 })
 
 test("a second failure in a row reads differently, with the count and the time", async ({ page }) => {
@@ -123,7 +123,7 @@ test("background polling shows nothing, whether it succeeds or fails", async ({ 
   await api.answer(["Ada"])
   await button(page, "Poll").click()
   await expect.poll(api.count).toBe(2)
-  await expect(page.getByText("Refreshing…")).toHaveCount(0)
+  await expect(page.locator('[data-slot="data-view-refreshing"]')).toHaveCount(0)
   await hammer(page, button(page, "Poll"))
   expect(await api.count()).toBe(2)
   await api.fail()
