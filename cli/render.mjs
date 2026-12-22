@@ -15,18 +15,40 @@ async function internals() {
   const [env, fonts, config, info, api, defaults, resolver, tf, ...rest] = await Promise.all([
     load("env-helpers"), load("font-markers"), load("get-config"), load("get-project-info"), load("registry/api"), load("registry/config"), load("registry/resolver"), load("transformers/index"),
     load("transformers/transform-import"), load("transformers/transform-rsc"), load("transformers/transform-css-vars"), load("transformers/transform-tw-prefix"), load("transformers/transform-icons"), load("transformers/transform-menu"), load("transformers/transform-aschild"), load("transformers/transform-rtl"), load("transformers/transform-font"), load("transformers/transform-cleanup"),
-    load("updaters/update-files"),
+    load("updaters/update-files"), load("updaters/update-css"), load("updaters/update-css-vars"),
   ])
-  const files = rest.pop()
+  const vars = rest.pop(), css = rest.pop(), files = rest.pop()
   const [i, r, c, p, ic, m, a, rtl, f, cl] = rest
   const steps = [i.transformImport, r.transformRsc, c.transformCssVars, p.transformTwPrefixes, ic.transformIcons, m.transformMenu, a.transformAsChild, rtl.transformRtl, f.transformFont, cl.transformCleanup]
-  modules = { ...env, ...fonts, ...config, ...info, ...api, ...defaults, ...resolver, transform: tf.transform, steps, ...files }
+  modules = { ...env, ...fonts, ...config, ...info, ...api, ...defaults, ...resolver, transform: tf.transform, steps, ...files, transformCss: css.transformCss, addCssVars: vars.transformCssVars }
   return modules
 }
 
 export async function readConfig(cwd) {
   const m = await internals()
   return m.getConfig(cwd)
+}
+
+/** The style name the source is asked for: `new-york` is `new-york-v4` in a Tailwind v4 project. */
+export async function styleName(config) {
+  const m = await internals()
+  return m.configWithDefaults(config).style
+}
+
+/** The text a published file would have after installation in this project. */
+export async function renderText(file, config) {
+  const m = await internals()
+  const baseColor = config.tailwind.baseColor ? await m.getRegistryBaseColor(config.tailwind.baseColor) : undefined
+  return m.transform({ filename: file.path, raw: file.content, config, baseColor, transformJsx: !config.tsx, isRemote: false, supportedFontMarkers: [] }, m.steps)
+}
+
+/** The project's stylesheet with the variables and rules an item needs. Existing values are never changed. */
+export async function renderCss(current, { cssVars, css }, config) {
+  const m = await internals()
+  let out = current
+  if (Object.keys(cssVars).length) out = await m.addCssVars(out, cssVars, config, { overwriteCssVars: false, tailwindVersion: (await m.getProjectInfo(config.resolvedPaths.cwd))?.tailwindVersion ?? "v4" })
+  if (Object.keys(css).length) out = await m.transformCss(out, css)
+  return out
 }
 
 /** @returns {Promise<{files: {path: string, content: string, type: string}[], dependencies: string[], devDependencies: string[], cssVars: object, css: object, envVars: object}>} */
