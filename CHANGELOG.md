@@ -1,0 +1,11 @@
+# Changes
+
+## 0.1.0 – 2026-12-23
+
+First version.
+
+- Twelve components: `async-button`, `confirm`, `data-view`, `filter-bar`, `pager`, `form-row`, `adaptive-dialog`, `status-tag`, `search-select`, `approval-card`, `run-timeline`, `plan-review`.
+- Page layouts: `page-shell`, `page-list`, `page-form`, `page-settings`, `page-console`.
+- The design standard, the Skill, `init`, `uninit` and `audit`.
+- `add`, `track`, `status`, `update` and `resolve` for any shadcn-style component.
+- `theme`: a light and dark theme from one colour, with readable text.

@@ -1,0 +1,68 @@
+# Every Monday: what did shadcn/ui publish, and does it still work here?
+#
+# The first job runs new code from upstream, so it can only read. The second one
+# can write, so it runs nothing from the repository.
+name: Upstream
+on:
+  schedule: [{ cron: "0 2 * * 1" }]
+  workflow_dispatch:
+permissions: {}
+
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    permissions: { contents: read }
+    outputs: { changed: "${{ steps.patch.outputs.changed }}" }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --ignore-scripts
+      - name: Keep a copy of what is published today
+        run: node scripts/originals.mjs --snapshot
+      - name: Update the parts this website uses
+        run: |
+          {
+            echo "## Update"; echo '```'
+            node cli/index.mjs update --force || true
+            echo '```'
+          } | tee report.md
+      - name: Test
+        run: |
+          npx playwright install --with-deps chromium webkit
+          npm run gen
+          check() { if "$@" > out.txt 2>&1; then echo "- passed: \`$*\`"; else echo "- **failed**: \`$*\`"; echo '```'; tail -40 out.txt; echo '```'; fi; }
+          { echo "## Tests"; check npm run typecheck; check npm run test:unit; check npx playwright test registry tests/e2e/common.spec.ts; } >> report.md
+          rm -f out.txt
+        env: { HF_WORKERS: 2 }
+      - id: patch
+        run: |
+          mkdir -p ../out && mv report.md ../out/ && rm -rf test-results .holdfast-ui/backup
+          git add -A && git diff --cached --binary > ../out/upstream.patch
+          if [ -s ../out/upstream.patch ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: { name: upstream, path: ../out, retention-days: 14 }
+
+  propose:
+    needs: try
+    if: needs.try.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions: { contents: write, pull-requests: write }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with: { name: upstream, path: ../in }
+      - name: Only components, originals and what is generated from them
+        run: |
+          git apply --numstat ../in/upstream.patch | cut -f3 > ../files.txt
+          if grep -vE '^(originals/|\.holdfast-ui/|holdfast-ui\.json$|site/src/(components|hooks|lib)/|site/src/index\.css$|DESIGN\.md$|skills/holdfast-ui/references/|design/.*\.css$)' ../files.txt; then echo "::error::The patch touches files it should not"; exit 1; fi
+      - run: |
+          git apply ../in/upstream.patch
+          branch="upstream-$(date +%F)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch" && git add -A && git commit -qm "Update from shadcn/ui, $(date +%F)"
+          git push -f origin "$branch"
+          gh pr view "$branch" --json state --jq .state 2>/dev/null | grep -q OPEN && gh pr edit "$branch" --body-file ../in/report.md || gh pr create --head "$branch" --title "Update from shadcn/ui, $(date +%F)" --body-file ../in/report.md
+        env: { GH_TOKEN: "${{ github.token }}" }

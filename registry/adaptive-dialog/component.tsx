@@ -150,7 +150,7 @@ export function AdaptiveDialog({ open: controlled, onOpenChange, trigger, title,
         style={covered as React.CSSProperties | undefined}
         className={cn(narrow, wide[placement], widths[size], motion.dialog, backdropKeepsTime, "[@media(max-height:30rem)]:overflow-y-auto", className)}
       >
-        <DialogHeader className="shrink-0 gap-1.5 border-b p-4 pr-14 wrap-anywhere">
+        <DialogHeader className="shrink-0 gap-1.5 border-b p-4 pr-16 wrap-anywhere">
           <DialogTitle className="leading-snug">{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>

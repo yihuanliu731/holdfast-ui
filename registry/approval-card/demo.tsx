@@ -1,5 +1,7 @@
 import * as React from "react"
 
+import { Button } from "@/registry/base-nova/ui/button"
+import { Textarea } from "@/registry/base-nova/ui/textarea"
 import { ApprovalCard, ApprovalList, type ApprovalRequest } from "@/registry/base-nova/components/holdfast-ui/approval-card"
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
@@ -70,9 +72,8 @@ export const demos: Record<string, () => React.ReactNode> = {
     const [requests, setRequests] = React.useState<ApprovalRequest[]>([])
     return (
       <div className="flex w-full max-w-xl flex-col gap-3">
-        <textarea
+        <Textarea
           aria-label="Message"
-          className="rounded-lg border bg-background p-2 text-base"
           onChange={(event) => { if (event.target.value.length === 3) setRequests([migrate]) }}
         />
         <ApprovalList requests={requests} onDecide={() => wait(50)} />
@@ -83,7 +84,7 @@ export const demos: Record<string, () => React.ReactNode> = {
     const [pushed, setPushed] = React.useState(false)
     return (
       <div className="flex w-full max-w-xl flex-col items-start gap-3">
-        <button type="button" className="min-h-11 rounded-lg border px-3 text-sm" onClick={() => setPushed(true)}>Push down</button>
+        <Button variant="outline" onClick={() => setPushed(true)}>Push down</Button>
         {pushed && <div className="h-10" />}
         <Counted />
       </div>

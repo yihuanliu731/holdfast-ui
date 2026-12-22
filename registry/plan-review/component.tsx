@@ -203,7 +203,7 @@ export function PlanReview({ steps, decisions: controlled, defaultDecisions = {}
             const skipped = run ? !inRun : decision === "skipped"
             return (
               <li key={step.id} data-status={status ?? undefined} data-decision={decision} aria-current={status === "running" ? "step" : undefined} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2">
-                <div className="flex min-w-0 flex-1 basis-48 gap-3">
+                <div className="flex min-w-0 flex-1 basis-48 gap-2">
                   {look ? <look.Icon aria-hidden className={cn("mt-1 size-4 shrink-0", look.tone)} /> : <span aria-hidden className="w-4 shrink-0 text-right text-muted-foreground tabular-nums">{index + 1}</span>}
                   <div className="min-w-0">
                     <p id={titleId} className={cn("wrap-anywhere", skipped ? "text-muted-foreground line-through" : "font-medium")}>{step.title}</p>
@@ -213,7 +213,7 @@ export function PlanReview({ steps, decisions: controlled, defaultDecisions = {}
                 {word ? (
                   <span className={cn("text-xs text-muted-foreground", status === "failed" && "text-destructive")}>{word}</span>
                 ) : (
-                  <div className="ml-7 flex gap-2 sm:ml-0">
+                  <div className="ml-6 flex gap-2 sm:ml-0">
                     <Button type="button" variant="outline" data-action="approve" aria-pressed={decision === "approved"} aria-describedby={titleId} onClick={() => decide(step.id, "approved")} className={cn(touch, "aria-pressed:border-success aria-pressed:text-success dark:aria-pressed:border-success")}>
                       <CheckIcon aria-hidden />{t.approve}
                     </Button>
