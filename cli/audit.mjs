@@ -135,7 +135,7 @@ export function audit({ cwd, dir, config, lock, originals, scale: scaleOverride 
         // What came with a shadcn/ui part is not a mistake made here. A part from
         // another registry is held to the colours, or the site stops looking like one.
         const elsewhere = /^@(?!shadcn\/|holdfast-ui\/)|^https?:/.test(registered[path]?.item ?? "")
-        kept = findings.filter((f) => !take(upstream, sameThing(f)) || (elsewhere && ruleById[f.rule].everywhere))
+        kept = findings.filter((f) => !take(upstream, sameThing(f)) || (elsewhere && ruleById[f.rule].standard === "C1"))
       }
     }
 
