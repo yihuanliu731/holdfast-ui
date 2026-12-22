@@ -1,0 +1,162 @@
+// The live example: knobs from meta.knobs, scenes from the demos, the address
+// keeps all of it, so a link shows exactly what was on screen.
+import * as React from "react"
+import { cn } from "cn"
+import { useLocale } from "@/registry/base-nova/lib/holdfast-ui/labels"
+import type { Knob } from "../../../registry/lib/meta"
+import { Button } from "@/components/ui/button"
+import { BASE, useT } from "../lib/i18n"
+import type { ComponentData } from "../lib/registry"
+import { ACCENTS, DEFAULT_ACCENT, isHex, setDark, useAccent, useDark } from "../lib/theme"
+import { Code } from "./code"
+import { Rich } from "./rich"
+import { usageFor } from "./usage"
+
+export type Values = Record<string, string | number | boolean>
+const SCENES = ["normal", "worst", "empty"] as const
+
+export function readState(knobs: Knob[], search: string) {
+  const query = new URLSearchParams(search)
+  const values: Values = {}
+  for (const knob of knobs) {
+    const raw = query.get(knob.prop)
+    let value: Values[string] = knob.default
+    if (raw !== null) {
+      if (knob.kind === "toggle") value = raw === "1"
+      else if (knob.kind === "range") value = Math.min(knob.max, Math.max(knob.min, Number(raw) || 0))
+      else if (knob.kind === "choice") value = knob.options.includes(raw) ? raw : knob.default
+      else value = raw.slice(0, 200)
+    }
+    values[knob.prop] = value
+  }
+  const accent = query.get("accent")
+  return { values, scene: query.get("scene") ?? "normal", narrow: query.get("narrow") === "1", accent: isHex(accent) ? accent : DEFAULT_ACCENT }
+}
+type State = ReturnType<typeof readState>
+
+function writeState(knobs: Knob[], state: State) {
+  const query = new URLSearchParams()
+  for (const knob of knobs) {
+    const value = state.values[knob.prop]
+    if (value !== knob.default) query.set(knob.prop, typeof value === "boolean" ? (value ? "1" : "0") : String(value))
+  }
+  if (state.scene !== "normal") query.set("scene", state.scene)
+  if (state.accent !== DEFAULT_ACCENT) query.set("accent", state.accent)
+  if (state.narrow) query.set("narrow", "1")
+  return query.toString()
+}
+
+export function Scene({ data, scene, values }: { data: ComponentData; scene: string; values: Values }) {
+  const t = useT()
+  const { Playground, demos } = data.demo ?? {}
+  const Fixed = scene === "normal" && Playground ? undefined : demos?.[scene]
+  const waiting = <p className="text-sm text-muted-foreground">{t("The example needs JavaScript.", "例子需要打开 JavaScript 才能动。")}</p>
+  if (!Fixed && !Playground) return <p className="text-sm text-muted-foreground">{t("No example yet.", "例子还没写。")}</p>
+  // A demo that cannot render on the server falls back and renders in the browser.
+  return <React.Suspense fallback={waiting}>{Fixed ? <Fixed key={scene} /> : Playground && <Playground {...values} />}</React.Suspense>
+}
+
+const field = "h-8 rounded-lg border border-input bg-card px-2 text-sm focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:h-11 pointer-coarse:text-base"
+const toggle = "inline-flex min-h-8 cursor-pointer items-center gap-2 text-sm pointer-coarse:min-h-11"
+
+function Control({ knob, value, onChange }: { knob: Knob; value: Values[string]; onChange: (value: Values[string]) => void }) {
+  const locale = useLocale()
+  const label = knob.label[locale]
+  if (knob.kind === "toggle")
+    return <label className={toggle}><input type="checkbox" className="size-4 accent-(--primary)" checked={Boolean(value)} onChange={(e) => onChange(e.target.checked)} />{label}</label>
+  return (
+    <label className="flex min-w-0 flex-col gap-1 text-xs text-muted-foreground">
+      <span className="flex justify-between gap-2">{label}{knob.kind === "range" && <span className="tabular-nums">{value} {knob.unit}</span>}</span>
+      {knob.kind === "choice" ? (
+        <select className={cn(field, "text-foreground")} value={String(value)} onChange={(e) => onChange(e.target.value)}>
+          {knob.options.map((o) => <option key={o}>{o}</option>)}
+        </select>
+      ) : knob.kind === "range" ? (
+        <input type="range" className="h-8 w-full accent-(--primary) pointer-coarse:h-11" min={knob.min} max={knob.max} step={knob.step} value={Number(value)} onChange={(e) => onChange(Number(e.target.value))} />
+      ) : (
+        <input type="text" className={cn(field, "text-foreground")} value={String(value)} onChange={(e) => onChange(e.target.value)} />
+      )}
+    </label>
+  )
+}
+
+export function Example({ data }: { data: ComponentData }) {
+  const t = useT()
+  const locale = useLocale()
+  const { knobs, name } = data.meta
+  const [state, setState] = React.useState<State>(() => readState(knobs, ""))
+  const [ready, setReady] = React.useState(false)
+  const dark = useDark()
+  useAccent(state.accent)
+  React.useEffect(() => { setState(readState(knobs, location.search)); setReady(true) }, [knobs])
+  React.useEffect(() => {
+    if (!ready) return
+    const query = writeState(knobs, state)
+    history.replaceState(null, "", location.pathname + (query ? `?${query}` : "") + location.hash)
+  }, [knobs, state, ready])
+
+  const patch = (change: Partial<State>) => setState((s) => ({ ...s, ...change }))
+  const scenes = SCENES.filter((s) => data.demo?.demos?.[s])
+  const sceneName = { normal: t("Normal", "正常"), worst: t("Worst case", "最坏"), empty: t("Empty", "空") }
+  const live = state.scene === "normal" && Boolean(data.demo?.Playground)
+  const preview = `${BASE}${locale === "zh" ? "zh/" : ""}components/${name}/preview/?${new URLSearchParams([...new URLSearchParams(writeState(knobs, { ...state, narrow: false })), ["dark", dark ? "1" : "0"]])}`
+
+  return (
+    <section aria-labelledby="example" className="flex min-w-0 flex-col gap-3">
+      <h2 id="example" className="sr-only">{t("Example", "例子")}</h2>
+      <div className="overflow-hidden rounded-xl border bg-card">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-3 py-2">
+          {scenes.length > 1 && (
+            <fieldset className="flex gap-0.5 rounded-lg bg-muted p-0.5">
+              <legend className="sr-only">{t("Scene", "场景")}</legend>
+              {scenes.map((s) => (
+                <label key={s} className="cursor-pointer rounded-md px-2.5 py-1 text-sm has-checked:bg-card has-checked:font-medium has-focus-visible:outline-2 has-focus-visible:outline-ring pointer-coarse:py-2.5">
+                  <input type="radio" name="scene" className="sr-only" checked={state.scene === s} onChange={() => patch({ scene: s })} />
+                  {sceneName[s]}
+                </label>
+              ))}
+            </fieldset>
+          )}
+          <fieldset className="flex items-center">
+            <legend className="sr-only">{t("Theme colour", "主题色")}</legend>
+            {ACCENTS.map((accent) => (
+              <label key={accent} className="grid size-7 cursor-pointer place-items-center rounded-full has-checked:ring-2 has-checked:ring-foreground has-focus-visible:outline-2 has-focus-visible:outline-ring pointer-coarse:size-11">
+                <input type="radio" name="accent" className="sr-only" aria-label={accent} checked={state.accent === accent} onChange={() => patch({ accent })} />
+                <span aria-hidden className="size-4 rounded-full border border-foreground/20" style={{ background: accent }} />
+              </label>
+            ))}
+          </fieldset>
+          <div className="flex gap-4 sm:ml-auto">
+            <label className={toggle}><input type="checkbox" className="size-4 accent-(--primary)" checked={dark} onChange={(e) => setDark(e.target.checked)} />{t("Dark", "深色")}</label>
+            <label className={toggle}><input type="checkbox" className="size-4 accent-(--primary)" checked={state.narrow} onChange={(e) => patch({ narrow: e.target.checked })} />{t("320 px wide", "320 宽")}</label>
+          </div>
+        </div>
+        {state.narrow ? (
+          <div className="flex justify-center overflow-x-auto bg-background py-4">
+            {/* A frame, not a narrow box: media queries answer to the window. */}
+            <iframe key={preview} src={preview} title={t("Preview at 320 px", "320 像素宽的预览")} className="h-[28rem] w-80 shrink-0 rounded-lg border bg-background" />
+          </div>
+        ) : (
+          <div data-testid="stage" className="flex min-h-44 min-w-0 flex-wrap items-center justify-center gap-3 bg-background p-4 sm:p-8">
+            <Scene data={data} scene={state.scene} values={state.values} />
+          </div>
+        )}
+        {knobs.length > 0 && (
+          <div className="border-t p-3">
+            {live ? (
+              <div className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {knobs.map((knob) => <Control key={knob.prop} knob={knob} value={state.values[knob.prop]} onChange={(value) => patch({ values: { ...state.values, [knob.prop]: value } })} />)}
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+                <Rich>{t("This scene is fixed. The knobs work in the normal one.", "这个场景是固定的，旋钮在「正常」里用。")}</Rich>
+                <Button variant="outline" size="sm" onClick={() => patch({ scene: "normal" })}>{t("Back to normal", "回到正常")}</Button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+      <Code code={usageFor(data, state.values)} label={t("Code for this example", "这个例子的代码")} />
+    </section>
+  )
+}

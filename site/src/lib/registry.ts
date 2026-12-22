@@ -1,0 +1,48 @@
+// Everything about the components comes from the folders in registry/. A new
+// component shows up without a change here.
+import type { ComponentType, ReactNode } from "react"
+import type { Meta, Text } from "../../../registry/lib/meta"
+
+export type { Meta }
+export interface Demo {
+  Playground?: ComponentType<Record<string, unknown>>
+  demos?: Record<string, () => ReactNode>
+}
+export interface PageMeta {
+  name: string
+  title: Text
+  summary?: Text
+}
+
+const folder = (path: string) => path.split("/").at(-2)!
+const byName = <T,>(files: Record<string, T>) => Object.fromEntries(Object.entries(files).map(([path, value]) => [folder(path), value])) as Record<string, T | undefined>
+
+const metas = import.meta.glob<Meta>(["../../../registry/*/meta.ts", "!../../../registry/{lib,pages}/meta.ts"], { eager: true, import: "meta" })
+export const components: Meta[] = Object.entries(metas)
+  .map(([, meta]) => meta)
+  .sort((a, b) => a.group.localeCompare(b.group) * -1 || a.name.localeCompare(b.name))
+
+const demos = byName(import.meta.glob<Demo>("../../../registry/*/demo.tsx"))
+const sources = byName(import.meta.glob<string>("../../../registry/*/component.tsx", { query: "?raw", import: "default" }))
+const demoSources = byName(import.meta.glob<string>("../../../registry/*/demo.tsx", { query: "?raw", import: "default" }))
+const tests = byName(import.meta.glob<string>("../../../registry/*/e2e.ts", { query: "?raw", import: "default" }))
+
+export interface ComponentData {
+  meta: Meta
+  demo?: Demo
+  source?: string
+  demoSource?: string
+  /** The names of the behaviour tests, which are written as promises. */
+  promises: string[]
+}
+
+export async function loadComponent(name: string): Promise<ComponentData | undefined> {
+  const meta = components.find((c) => c.name === name)
+  if (!meta) return
+  const [demo, source, demoSource, test] = await Promise.all([demos[name]?.(), sources[name]?.(), demoSources[name]?.(), tests[name]?.()])
+  const promises = [...(test ?? "").matchAll(/^\s*test\((["'`])((?:\\.|(?!\1).)*)\1/gm)].map((m) => m[2]).filter((p) => !p.includes("${"))
+  return { meta, demo, source, demoSource, promises }
+}
+
+const layoutMetas = import.meta.glob<PageMeta>("../../../registry/pages/*/meta.ts", { eager: true, import: "meta" })
+export const layouts: PageMeta[] = Object.entries(layoutMetas).map(([path, meta]) => ({ ...meta, name: folder(path) }))

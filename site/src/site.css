@@ -1,0 +1,10 @@
+@import "./index.css";
+
+@source "./";
+@source "../data/showcase.json";
+
+@layer base {
+  html { scroll-padding-top: 5rem; }
+  :is(h1, h2, h3) { text-wrap: balance; }
+  :lang(zh) :is(h1, h2, h3) { text-wrap: pretty; }
+}

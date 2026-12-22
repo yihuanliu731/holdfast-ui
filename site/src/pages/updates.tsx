@@ -1,0 +1,75 @@
+import { CLI } from "../config"
+import { useLocale } from "@/registry/base-nova/lib/holdfast-ui/labels"
+import { href, useT } from "../lib/i18n"
+import { Code } from "../parts/code"
+import { link, PageHeader, Rich, Section } from "../parts/rich"
+
+export default function Updates() {
+  const t = useT()
+  const locale = useLocale()
+  const list = "flex list-disc flex-col gap-1.5 pl-5 text-sm"
+  // A comment sits above its command, so nothing has to wrap in the middle.
+  const commands = [
+    [t("install, keeping the original", "安装，同时留下原版"), "add @holdfast-ui/async-button"],
+    [t("already installed: recover the originals", "以前装过的：补上原版"), "track button dialog"],
+    [t("what you edited, what has news upstream", "哪些改过，哪些上游有新版"), "status"],
+    [t("see the merge before it is written", "先看合出来什么样，不写入"), "update --dry-run"],
+    [t("merge and write", "合并并写回"), "update"],
+    [t("settle a conflict, or --theirs, --edited", "处理冲突，也可以用 --theirs、--edited"), "resolve button --mine"],
+  ].map(([note, command]) => `# ${note}\n${CLI} ${command}`).join("\n\n")
+  const others = [
+    ["regpick", t("The most complete of the three. Works with any registry. Merges line by line.", "三个里最完整，任何源都能用。按行合并。")],
+    ["wingo-ui", t("Updates the components it installed itself.", "只管自家装的组件。")],
+    ["shadcn-sync", t("Covers single files from the official registry, with a plain git merge.", "只管官方源的单文件组件，用普通的 git 合并。")],
+    ["holdfast-ui", t("Any registry in shadcn format, any style. Merges class by class inside a line.", "任何 shadcn 格式的源、任何样式。同一行里按类名合并。")],
+  ]
+  return (
+    <div className="flex max-w-3xl flex-col gap-10">
+      <PageHeader title={t("How updates work", "更新是怎么回事")}>
+        {t("The components are files in your project, so you edit them. Then upstream changes, and you want both.", "组件是你项目里的文件，你会改它。后来上游也改了，你两边都想要。")}
+      </PageHeader>
+      <p className="text-sm">
+        <a className={link} href={`${href(locale)}#try-merge`}>{t("See one merged on the home page", "首页有一个合好的实例")}</a>
+      </p>
+      <Section id="commands" title={t("Commands", "命令")}>
+        <Code code={commands} label={t("Update commands", "更新命令")} wrap>{commands}</Code>
+      </Section>
+      <Section id="how" title={t("Three versions, one result", "三个版本，合成一个")}>
+        <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-sm">
+          <li>{t("The original you installed is kept in your project.", "装的时候把原版存在你的项目里。")}</li>
+          <li>{t("The new upstream version is rendered in memory with your settings. Nothing is installed to do it.", "上游新版按你的配置在内存里生成，不装任何东西。")}</li>
+          <li>{t("All three are put into the same format, so a formatter run does not turn every line into a conflict.", "三份先统一格式，不然跑过格式化的项目每行都冲突。")}</li>
+          <li>{t("Imports merge as a set. Class names merge one by one.", "import 按集合合，类名一个个合。")}</li>
+          <li><Rich>{t("The result is checked: it must parse, and each of your edits must still be where you made it.", "合完复查：语法要对，你改过的每一处都要还在原来的位置。")}</Rich></li>
+        </ol>
+      </Section>
+      <Section id="stops" title={t("When it stops and asks", "什么时候停下来问你")}>
+        <ul className={list}>
+          <li><Rich>{t("Both sides changed one thing to different values, such as `rounded-xl` and `rounded-2xl`.", "两边把同一件事改成了不同的值，比如 `rounded-xl` 和 `rounded-2xl`。")}</Rich></li>
+          <li>{t("One side removed a block the other side changed.", "一边删掉的那段，另一边改过。")}</li>
+          <li>{t("The place you edited is gone upstream, or can no longer be told apart.", "你改过的地方上游没了，或者认不清是哪一个。")}</li>
+          <li>{t("The original had to be guessed. The result is shown to you and never written by itself.", "原版是猜出来的：只给你看结果，不会自动写回。")}</li>
+          <li>{t("There are uncommitted changes.", "有还没提交的改动。")}</li>
+        </ul>
+      </Section>
+      <Section id="limits" title={t("Limits", "限制")}>
+        <ul className={list}>
+          <li>{t("Merged is not the same as good looking. Look at a screenshot.", "合上了不等于好看，要看一眼截图。")}</li>
+          <li>{t("Parts that are new upstream arrive in the upstream style.", "上游新增的部分是上游的样式。")}</li>
+          <li>{t("A copy left alone for long and edited heavily will still have choices for you to make.", "放了很久、改得很多的副本，仍会有一部分要你来选。")}</li>
+          <li><Rich>{t("`--force` and `--theirs` discard edits. There is a backup.", "`--force` 和 `--theirs` 会丢掉改动，有备份。")}</Rich></li>
+        </ul>
+      </Section>
+      <Section id="others" title={t("Other tools for this", "同类工具")}>
+        <dl className="divide-y rounded-xl border bg-card">
+          {others.map(([name, does]) => (
+            <div key={name} className="grid gap-1 px-4 py-3 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-4">
+              <dt className="font-mono text-sm font-medium">{name}</dt>
+              <dd className="text-sm">{does}</dd>
+            </div>
+          ))}
+        </dl>
+      </Section>
+    </div>
+  )
+}
