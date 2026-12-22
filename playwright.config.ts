@@ -5,7 +5,7 @@ export default defineConfig({
   testDir: ".",
   testMatch: ["registry/*/e2e.ts", "tests/e2e/*.spec.ts"],
   fullyParallel: true,
-  workers: process.env.CI ? 2 : 4,
+  workers: Number(process.env.HF_WORKERS ?? 4),
   timeout: 20_000,
   expect: { timeout: 3_000 },
   reporter: [["line"]],

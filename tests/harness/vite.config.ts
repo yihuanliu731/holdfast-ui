@@ -1,3 +1,4 @@
+import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import tailwind from "@tailwindcss/vite"
@@ -13,5 +14,5 @@ export default defineConfig({
   resolve: { alias, dedupe: ["react", "react-dom"] },
   build: { target: "es2022" },
   esbuild: { target: "es2022" },
-  server: { port: Number(process.env.HF_PORT ?? 5180), strictPort: true, fs: { allow: [path.join(here, "../.."), ...(process.env.HF_ALLOW ? [process.env.HF_ALLOW] : [])] } },
+  server: { port: Number(process.env.HF_PORT ?? 5180), strictPort: true, fs: { allow: [path.join(here, "../.."), fs.realpathSync(path.join(here, "../../node_modules"))] } },
 })
