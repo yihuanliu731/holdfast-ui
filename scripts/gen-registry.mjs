@@ -120,7 +120,9 @@ for (const n of names) { write(`site/public/c/${n}.md`, markdown(n, "en")); writ
 
 const install = (a) => (a.kind === "ours" ? `\`npx --no-install holdfast-ui add @holdfast-ui/${a.name}\`` : a.kind === "shadcn" ? `\`npx --no-install holdfast-ui add ${a.name}\`` : "")
 const needsTable = table(["You need", "Use", "Note", "Install"], rules.needs.filter((n) => n.answer.kind !== "ours" || metas[n.answer.name]).map(({ need, answer: a }) => [need.en, a.kind === "ours" ? `**${a.name}** (holdfast-ui)` : a.kind === "shadcn" ? `${a.name} (shadcn/ui)` : "your own, by the rules", a.note.en, install(a)]))
-const ruleText = rules.sections.map((s) => `## ${s.title.en}\n\n${s.rules.map((r) => `- **${r.id}**${r.checkable ? " (checked)" : ""} ${r.text.en}${r.good || r.bad ? `\n  ${[r.good && `Good: \`${r.good}\``, r.bad && `Bad: \`${r.bad}\``].filter(Boolean).join(" ")}` : ""}`).join("\n")}`).join("\n\n")
+// Code in backticks; a description of what happens as plain words.
+const sample = (x) => (typeof x === "string" ? `\`${x}\`` : x.en)
+const ruleText = rules.sections.map((s) => `## ${s.title.en}\n\n${s.rules.map((r) => `- **${r.id}**${r.checkable ? " (checked)" : ""} ${r.text.en}${r.good || r.bad ? `\n  ${[r.good && `Good: ${sample(r.good)}`, r.bad && `Bad: ${sample(r.bad)}`].filter(Boolean).join("  ")}` : ""}`).join("\n")}`).join("\n\n")
 const design = `# Design standard
 
 Generated from \`design/\`, version ${version}. Rules marked "checked" are counted by \`holdfast-ui audit\`. The others need eyes.
