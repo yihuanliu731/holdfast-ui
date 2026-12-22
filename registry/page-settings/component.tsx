@@ -207,7 +207,7 @@ export interface DangerActionProps {
   description?: React.ReactNode
   /** The words on the button: “Delete workspace”. */
   actionLabel: string
-  /** What the confirmation says. */
+  /** What the confirmation says. Its button says the same as `actionLabel` unless you set `confirmText`. */
   ask: Pick<ConfirmOptions, "title" | "description" | "consequences" | "confirmText">
   /** Does it. Throw to keep the question open with the reason. */
   run: () => unknown
@@ -220,7 +220,7 @@ export function DangerAction({ title, description, actionLabel, ask, run }: Dang
         <h3 className="font-medium wrap-anywhere">{title}</h3>
         {description && <p className="text-muted-foreground wrap-anywhere">{description}</p>}
       </div>
-      <Button variant="destructive" className={cn(touch, "h-auto min-h-8 max-w-full py-1 whitespace-normal")} onClick={() => void confirm({ ...ask, tone: "danger", onConfirm: run })}>
+      <Button variant="destructive" className={cn(touch, "h-auto min-h-8 max-w-full py-1 whitespace-normal")} onClick={() => void confirm({ confirmText: actionLabel, ...ask, tone: "danger", onConfirm: run })}>
         {actionLabel}
       </Button>
     </div>

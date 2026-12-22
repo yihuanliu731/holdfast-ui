@@ -17,13 +17,18 @@ export const meta: Meta = {
     { en: "A single switch that applies at once: put it where it is used.", zh: "一个立即生效的开关：放在用到它的地方。" },
   ],
   usage: `import { PageSettings, SettingsGroup, DangerZone, DangerAction } from "@/components/holdfast-ui/page-settings"
+import { FormRow } from "@/components/holdfast-ui/form-row"
+import { Checkbox } from "@/components/ui/checkbox"
+
+const [saved, setSaved] = useState(true)
+const [digest, setDigest] = useState(saved)
 
 <PageSettings title="Settings">
-  <SettingsGroup title="Email" dirty={digest !== saved} onSave={() => api.save({ digest })}>
+  <SettingsGroup title="Email" dirty={digest !== saved} onSave={async () => { await api.save({ digest }); setSaved(digest) }}>
     <FormRow label="Weekly digest">{(control) => <Checkbox {...control} checked={digest} onCheckedChange={setDigest} />}</FormRow>
   </SettingsGroup>
   <DangerZone>
-    <DangerAction title="Delete workspace" actionLabel="Delete workspace" ask={{ title: "Delete the workspace?" }} run={api.remove} />
+    <DangerAction title="Delete workspace" actionLabel="Delete workspace" ask={{ title: "Delete the workspace?", consequences: ["12 projects", "Access for 4 teammates"] }} run={api.remove} />
   </DangerZone>
 </PageSettings>`,
   props: [

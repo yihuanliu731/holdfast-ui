@@ -17,12 +17,17 @@ export const meta: Meta = {
     { en: "Fewer than about eight fields next to a list: use `adaptive-dialog`.", zh: "对着列表填的几项：用 `adaptive-dialog`。" },
   ],
   usage: `import { PageForm } from "@/components/holdfast-ui/page-form"
+import { FormRow } from "@/components/holdfast-ui/form-row"
+import { Input } from "@/components/ui/input"
+
+const [saved, setSaved] = useState("")
+const [name, setName] = useState(saved)
 
 <PageForm
   title="New project"
-  dirty={name !== ""}
+  dirty={name !== saved}
   validate={() => (name ? [] : [{ id: "name", label: "Name", message: "Enter a name." }])}
-  onSubmit={() => api.create({ name })}
+  onSubmit={async () => { await api.create({ name }); setSaved(name) }}
 >
   {(error) => (
     <FormRow id="name" label="Name" error={error("name")}>

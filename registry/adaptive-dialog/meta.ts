@@ -23,6 +23,10 @@ export const meta: Meta = {
   usage: `import { AdaptiveDialog } from "@/components/holdfast-ui/adaptive-dialog"
 import { Button } from "@/components/ui/button"
 import { DialogClose } from "@/components/ui/dialog"
+import { confirm, ConfirmHost } from "@/components/holdfast-ui/confirm"
+
+// once, near the root
+<ConfirmHost />
 
 <AdaptiveDialog
   trigger={<Button>Edit project</Button>}

@@ -105,172 +105,172 @@
     "site/src/components/ui/accordion.tsx": {
       "item": "accordion",
       "base": "exact",
-      "mark": "c576ced7d347"
+      "mark": "1ec19686c56b"
     },
     "site/src/components/ui/alert-dialog.tsx": {
       "item": "alert-dialog",
       "base": "exact",
-      "mark": "4a3aeccecb04"
+      "mark": "f679acf47722"
     },
     "site/src/components/ui/avatar.tsx": {
       "item": "avatar",
       "base": "exact",
-      "mark": "4611f0ae4008"
+      "mark": "bff76087ea9a"
     },
     "site/src/components/ui/badge.tsx": {
       "item": "badge",
       "base": "exact",
-      "mark": "c7f79c3a5150"
+      "mark": "d9fb280e2661"
     },
     "site/src/components/ui/breadcrumb.tsx": {
       "item": "breadcrumb",
       "base": "exact",
-      "mark": "652825e37784"
+      "mark": "cbd2b85e7a00"
     },
     "site/src/components/ui/button.tsx": {
       "item": "button",
       "base": "exact",
-      "mark": "620a119449ad"
+      "mark": "313353436d0f"
     },
     "site/src/components/ui/card.tsx": {
       "item": "card",
       "base": "exact",
-      "mark": "c72fb96ca8ce"
+      "mark": "8ad3a18d36bd"
     },
     "site/src/components/ui/checkbox.tsx": {
       "item": "checkbox",
       "base": "exact",
-      "mark": "e74d8c6a98fc"
+      "mark": "51b82e5ca459"
     },
     "site/src/components/ui/combobox.tsx": {
       "item": "combobox",
       "base": "exact",
-      "mark": "c0643d6a80d1"
+      "mark": "7079bebc10f9"
     },
     "site/src/components/ui/dialog.tsx": {
       "item": "dialog",
       "base": "exact",
-      "mark": "37eea7f0dfae"
+      "mark": "7e96b921d921"
     },
     "site/src/components/ui/dropdown-menu.tsx": {
       "item": "dropdown-menu",
       "base": "exact",
-      "mark": "60e018a384e8"
+      "mark": "38eb2d79c390"
     },
     "site/src/components/ui/field.tsx": {
       "item": "field",
       "base": "exact",
-      "mark": "889b88234ed4"
+      "mark": "8e54d2838051"
     },
     "site/src/components/ui/input-group.tsx": {
       "item": "input-group",
       "base": "exact",
-      "mark": "de5e327bbf84"
+      "mark": "24b49e40a090"
     },
     "site/src/components/ui/input.tsx": {
       "item": "input",
       "base": "exact",
-      "mark": "ff0fd65a37cd"
+      "mark": "dab990dfefa0"
     },
     "site/src/components/ui/kbd.tsx": {
       "item": "kbd",
       "base": "exact",
-      "mark": "02c01855cbdd"
+      "mark": "d17724eb1592"
     },
     "site/src/components/ui/label.tsx": {
       "item": "label",
       "base": "exact",
-      "mark": "72a3e0891ad0"
+      "mark": "b3b7b21d2877"
     },
     "site/src/components/ui/popover.tsx": {
       "item": "popover",
       "base": "exact",
-      "mark": "a8c225b5ae8e"
+      "mark": "5fecff622f4e"
     },
     "site/src/components/ui/progress.tsx": {
       "item": "progress",
       "base": "exact",
-      "mark": "b3406afe53db"
+      "mark": "2c104695a495"
     },
     "site/src/components/ui/radio-group.tsx": {
       "item": "radio-group",
       "base": "exact",
-      "mark": "20ba395bb6eb"
+      "mark": "62a1fa46c54e"
     },
     "site/src/components/ui/scroll-area.tsx": {
       "item": "scroll-area",
       "base": "exact",
-      "mark": "3195bb001327"
+      "mark": "829549f352f1"
     },
     "site/src/components/ui/select.tsx": {
       "item": "select",
       "base": "exact",
-      "mark": "03e5d813c41d"
+      "mark": "d3c275e02123"
     },
     "site/src/components/ui/separator.tsx": {
       "item": "separator",
       "base": "exact",
-      "mark": "7895c9621233"
+      "mark": "8a1d9397433c"
     },
     "site/src/components/ui/sheet.tsx": {
       "item": "sheet",
       "base": "exact",
-      "mark": "1d6202d98235"
+      "mark": "db422e2934b7"
     },
     "site/src/components/ui/sidebar.tsx": {
       "item": "sidebar",
       "base": "exact",
-      "mark": "5385a850bffb"
+      "mark": "146860c1f88e"
     },
     "site/src/components/ui/skeleton.tsx": {
       "item": "skeleton",
       "base": "exact",
-      "mark": "580a7cd39ac3"
+      "mark": "4c2af7fa9c64"
     },
     "site/src/components/ui/slider.tsx": {
       "item": "slider",
       "base": "installed",
-      "mark": "4ba08f8378df"
+      "mark": "1fd32ee03dda"
     },
     "site/src/components/ui/spinner.tsx": {
       "item": "spinner",
       "base": "exact",
-      "mark": "8f4822b3e147"
+      "mark": "6916679a40ad"
     },
     "site/src/components/ui/switch.tsx": {
       "item": "switch",
       "base": "exact",
-      "mark": "37a587a1b05b"
+      "mark": "d232e2ffcfa1"
     },
     "site/src/components/ui/table.tsx": {
       "item": "table",
       "base": "exact",
-      "mark": "546240b8d372"
+      "mark": "300dc171ff0e"
     },
     "site/src/components/ui/tabs.tsx": {
       "item": "tabs",
       "base": "exact",
-      "mark": "5b6967ef8a2b"
+      "mark": "958b817b256c"
     },
     "site/src/components/ui/textarea.tsx": {
       "item": "textarea",
       "base": "exact",
-      "mark": "a88bbf07ec1d"
+      "mark": "82601c91ffc6"
     },
     "site/src/components/ui/toast.tsx": {
       "item": "toast",
       "base": "exact",
-      "mark": "ed99d9e8dabe"
+      "mark": "fb50dcbe7169"
     },
     "site/src/components/ui/tooltip.tsx": {
       "item": "tooltip",
       "base": "exact",
-      "mark": "832938474159"
+      "mark": "100101631756"
     },
     "site/src/hooks/use-mobile.ts": {
       "item": "sidebar",
       "base": "exact",
-      "mark": "852796d24b75"
+      "mark": "ad0936f84f1d"
     }
   },
   "own": {},

@@ -52,7 +52,7 @@ export default function Updates() {
           <li><Rich>{t("The result is checked: it must parse, and each of your edits must still be where you made it.", "合完复查：语法要对，你改过的每一处都要还在原来的位置。")}</Rich></li>
         </ol>
       </Section>
-      <Section id="measured" title={t("How often it works by itself", "多少能自动合好")} intro={<Rich>{t(`Every shadcn/ui component that changed between ${from} and ${to}, in the Base UI style, exactly as \`shadcn add\` delivers it. A script edits it, then it is updated.`, `取 ${from} 到 ${to} 之间变过的全部 shadcn/ui 组件（Base UI 样式，就是官方命令装下来的那份），用脚本改一遍，再更新。`)}</Rich>}>
+      <Section id="measured" title={t("How often it works by itself", "多少能自动合好")} intro={<Rich>{t(`Every shadcn/ui component that changed between ${from} and ${to}, in the Base UI style, exactly as \`shadcn add\` delivers it. A script edits it, then it is updated. Each row counts the components that have that thing to edit.`, `取 ${from} 到 ${to} 之间变过的全部 shadcn/ui 组件（Base UI 样式，就是官方命令装下来的那份），用脚本改一遍，再更新。每一行只算有这样东西可改的组件。`)}</Rich>}>
         <div className="overflow-x-auto rounded-xl border bg-card">
           <table className="w-full text-sm">
             <thead className="border-b text-left text-muted-foreground"><tr>{[t("What was edited", "改了什么"), "git merge-file", "regpick 0.93", "holdfast-ui"].map((h, i) => <th key={h} scope="col" className={`px-4 py-2 font-medium ${i ? "text-right" : ""}`}>{h}</th>)}</tr></thead>

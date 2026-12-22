@@ -48,7 +48,7 @@ npx --no-install holdfast-ui track button dialog   # find the originals of parts
 npx --no-install holdfast-ui update                # bring in what is new, keep what you changed
 ```
 
-How well does that work? We took every shadcn/ui component in the Base UI style as `shadcn add` first delivered it (from December 2025 on), changed its corners, heights and shadows with a script, and updated it to what it delivers now (22 December 2026):
+How well does that work? We took the shadcn/ui components in the Base UI style as `shadcn add` first delivered them (from December 2025 on), and updated them to what it delivers now (22 December 2026). 58 have changed in between. A script changed corners, heights and shadows in the 32 of them that have any:
 
 | | merged without help |
 |---|---|
@@ -62,9 +62,9 @@ When it is not sure, it writes nothing and shows you. `shadcn-sync` and `wingo-u
 
 ## What was tested, and what was not
 
-Every component, automatically, in Chromium and WebKit: the main task by keyboard, where focus goes, axe in light and dark and with four difficult accent colours, reduced motion, 320 px, 200% zoom, 44 px touch targets.
+Every component, automatically, in Chromium and WebKit: the main task by keyboard, where focus goes, axe in light and dark and with four difficult accent colours, reduced motion, 320 px, 200% zoom. In Chromium also 44 px touch targets.
 
-The Skill was tried with one model, in eighteen fresh projects and three older sites. [All results](tests/trials), including where it made no difference.
+The Skill was tried with one model, in eighteen fresh projects and on three sites made to look like old ones. [All results](tests/trials), including where it made no difference.
 
 Not tested: listening with a real screen reader, real phones, and the on-screen keyboard of a real phone.
 

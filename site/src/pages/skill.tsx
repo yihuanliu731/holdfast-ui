@@ -20,7 +20,7 @@ export default function Skill() {
       <Section id="setup" title={t("Put it in your project", "放进项目")}>
         <p className="text-sm">{t("It prints what it will add and change, and waits for a yes.", "先打印要新增和改动的清单，确认后才动手。")}</p>
         <Command label={t("Set up with init", "用 init 放进项目")}>{`${CLI} init`}</Command>
-        <p className="text-sm">{t("The Skill alone, without the local command:", "只要 Skill、不装本地命令：")}</p>
+        <p className="text-sm">{t("The Skill alone. Adding components, the check and updates need the command, and your AI will ask you before fetching it:", "只要 Skill。装组件、检查和更新要用到命令，AI 会先问你再去取：")}</p>
         <Command label={t("Add only the Skill", "只装 Skill")}>{skillsAdd}</Command>
         <p className="text-sm text-muted-foreground"><Rich>{t("`uninit` takes out what `init` put in. Component source you installed stays, it is yours.", "`uninit` 把 `init` 放进去的东西拆掉。装过的组件源码是你的，默认留下。")}</Rich></p>
       </Section>

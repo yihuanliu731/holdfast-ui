@@ -13,7 +13,7 @@ export function OldSites({ more = false }: { more?: boolean }) {
     <Section
       id="old-sites"
       title={t("Give your AI one standard, and a site becomes one site", "给 AI 一套标准，整站就是一个样")}
-      intro={t("Three sites, one AI each, one sentence: “Bring this whole site to our design standard.”", "三个老网站，各派一个 AI，一句话：「用我们的设计标准把这个网站整站改一遍。」")}
+      intro={t("Three sites, one AI each, one sentence: “Bring this whole site to our design standard.” The sites were made for this test, to look the way old projects do.", "三个样例网站，照老项目的样子做的，各派一个 AI，要求是一句话：「用我们的设计标准把这个网站整站改一遍。」")}
     >
       <div className="grid gap-6 md:grid-cols-3 md:gap-3">
         {trials.sites.map((s) => (
@@ -49,8 +49,8 @@ export function Trial() {
     >
       <div className="flex max-w-3xl flex-col gap-3 text-sm">
         <p>{t("On the basics there is no difference. In a project this small, a strong model handles a failed request without help.", "基本功没有差别。项目这么小，强模型不用帮忙也会处理失败。")}</p>
-        <p>{t("The pages are another matter. Someone who was not told which was which compared both sets of nine. The verdict: with the Skill they are “much more” consistent and “clearly” better, most of all on a phone. Without it, three of nine lost columns off the edge there, and the page for chasing payments lost its overdue marks.", "页面本身就不一样了。一位不知道分组的看图人比较了两组各 9 页，结论是：装了的那组一致得多，页面也明显更好，手机上尤其明显。没装的 9 页里有 3 页在手机上看不全，其中催款页连「逾期」的标记都没了。")}</p>
-        <p className="text-muted-foreground">{t("What they held against the pages with the Skill: wording and small placements still differ, some toolbars wrap on a phone, and one page shows a name twice.", "他对装了的那组也有意见：文案和按钮的小位置仍有出入，手机上有的工具条会折行，有一页把名字显示了两遍。")}</p>
+        <p>{t("The pages are another matter. Another AI (the same model, looking only at the pictures and not told which set was which) compared nine pages with nine. Its verdict: with the Skill they are “much more” consistent and “clearly” better, most of all on a phone. Without it, three of nine lose columns off the edge there, and one of the three pages for chasing payments loses its overdue marks. That is one AI’s opinion of pictures you can see below.", "页面本身就不一样了。另一个 AI（同样的模型，只看图，不知道哪组是哪组）比较了两组各 9 页，结论是：装了的那组一致得多，页面也明显更好，手机上尤其明显。没装的 9 页里有 3 页在手机上看不全，三个催款页里有一个连「逾期」的标记都没了。这只是一个 AI 看图的意见，图都在下面，你可以自己比。")}</p>
+        <p className="text-muted-foreground">{t("What it held against the pages with the Skill: wording and small placements still differ, some toolbars wrap on a phone, and one page shows a name twice.", "它对装了的那组也有意见：文案和按钮的小位置仍有出入，手机上有的工具条会折行，有一页把名字显示了两遍。")}</p>
       </div>
       <div className="overflow-x-auto rounded-xl border bg-card">
         <table className="w-full text-sm">

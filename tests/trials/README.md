@@ -8,7 +8,7 @@ Eighteen fresh sub-agents, each alone in a fresh copy of the same small app (`te
 
 **On the basics there was no difference.** Browser tests broke the network, emptied the lists, took the mouse away and narrowed the window to 320 px. All eighteen passed all of it, and all eighteen built.
 
-**The pages did differ.** Somebody who was not told what the two sets were compared nine pages with nine (`blind-review.md`). With the Skill they were "much more" consistent and "clearly" better, most of all on a phone.
+**The pages did differ, in the eyes of another AI.** The same model, given only the pictures and not told what the two sets were, compared nine pages with nine (`blind-review.md`). It found those with the Skill "much more" consistent and "clearly" better, most of all on a phone. No person has judged them.
 
 **Our own `audit` says little here.** With the Skill it found nothing in nine of nine. Without, it found four things in every project, all of them in untouched shadcn/ui parts that project had no originals for; in what the agents wrote themselves it found nothing either.
 
@@ -16,7 +16,7 @@ Two things to keep in mind. The app was small and tidy, and it already had a fin
 
 ## Older sites
 
-Three sites in `tests/sites`, one agent each, one sentence: bring the whole site to the standard, no need to wait for my nod on the plan.
+Three sites in `tests/sites`, made for this test to look the way old projects do. One agent each. The request was one sentence: bring the whole site to the standard and switch the theme, no need to wait for my nod on the plan. Around it stood the general instructions in `brief-existing-sites.md`, which also ask for the numbers before and after.
 
 | | pages | problems before | after | the site's own tests |
 |---|---|---|---|---|
@@ -24,7 +24,7 @@ Three sites in `tests/sites`, one agent each, one sentence: bring the whole site
 | shadcn/ui, each page changed differently | 4 | 55 | 0 | 9 of 9, before and after |
 | shadcn/ui on Radix | 3 | 33 | 0 | 7 of 7, before and after |
 
-The test files and the API code were not touched, and no `holdfast-ui-ignore` was used. In the Radix site none of our components were installed, because they do not fit there. The person who looked at the results called the three "cousins, not quite one family": same colours, type and surfaces, but three kinds of navigation.
+The test files and the API code were not touched, and no `holdfast-ui-ignore` was used. In the Radix site none of our components were installed, because they do not fit there. The same AI, looking at the results, called the three "cousins, not quite one family": same colours, type and surfaces, but three kinds of navigation.
 
 ## Files
 

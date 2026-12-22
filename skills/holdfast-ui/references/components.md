@@ -2,6 +2,16 @@
 
 Version 0.1.0. Import from `@/components/holdfast-ui/<name>`. Use only the props listed here.
 
+The built-in texts ("Loading…", "Try again", "Required") are in English and Chinese. They follow the page once the app is wrapped:
+
+```tsx
+import { HoldfastLocale } from "@/lib/holdfast-ui/labels"
+
+<HoldfastLocale locale="zh"><App /></HoldfastLocale>
+```
+
+For any other language, or to change one text, pass `labels` to the component.
+
 ## adaptive-dialog
 
 One dialog that sits in the middle or at the side of a wide screen and docks to the bottom of a narrow one. Resizing keeps what you typed, and the footer stays above the phone keyboard.
@@ -13,6 +23,10 @@ Use something else for: A yes-or-no question before doing something. Use `confir
 import { AdaptiveDialog } from "@/components/holdfast-ui/adaptive-dialog"
 import { Button } from "@/components/ui/button"
 import { DialogClose } from "@/components/ui/dialog"
+import { confirm, ConfirmHost } from "@/components/holdfast-ui/confirm"
+
+// once, near the root
+<ConfirmHost />
 
 <AdaptiveDialog
   trigger={<Button>Edit project</Button>}
@@ -179,6 +193,7 @@ Use something else for: A single checkbox or switch whose text sits beside it. U
 
 ```tsx
 import { FormRow, FormSummary } from "@/components/holdfast-ui/form-row"
+import { Input } from "@/components/ui/input"
 
 <FormSummary errors={errors} attempt={failedSubmits} />
 {/* Rows sit close together: each one already keeps a line free for its message. */}
@@ -224,12 +239,17 @@ Use something else for: Unrelated settings saved separately: use `page-settings`
 
 ```tsx
 import { PageForm } from "@/components/holdfast-ui/page-form"
+import { FormRow } from "@/components/holdfast-ui/form-row"
+import { Input } from "@/components/ui/input"
+
+const [saved, setSaved] = useState("")
+const [name, setName] = useState(saved)
 
 <PageForm
   title="New project"
-  dirty={name !== ""}
+  dirty={name !== saved}
   validate={() => (name ? [] : [{ id: "name", label: "Name", message: "Enter a name." }])}
-  onSubmit={() => api.create({ name })}
+  onSubmit={async () => { await api.create({ name }); setSaved(name) }}
 >
   {(error) => (
     <FormRow id="name" label="Name" error={error("name")}>
@@ -280,13 +300,18 @@ Use something else for: Creating or editing one thing: use `page-form`. A single
 
 ```tsx
 import { PageSettings, SettingsGroup, DangerZone, DangerAction } from "@/components/holdfast-ui/page-settings"
+import { FormRow } from "@/components/holdfast-ui/form-row"
+import { Checkbox } from "@/components/ui/checkbox"
+
+const [saved, setSaved] = useState(true)
+const [digest, setDigest] = useState(saved)
 
 <PageSettings title="Settings">
-  <SettingsGroup title="Email" dirty={digest !== saved} onSave={() => api.save({ digest })}>
+  <SettingsGroup title="Email" dirty={digest !== saved} onSave={async () => { await api.save({ digest }); setSaved(digest) }}>
     <FormRow label="Weekly digest">{(control) => <Checkbox {...control} checked={digest} onCheckedChange={setDigest} />}</FormRow>
   </SettingsGroup>
   <DangerZone>
-    <DangerAction title="Delete workspace" actionLabel="Delete workspace" ask={{ title: "Delete the workspace?" }} run={api.remove} />
+    <DangerAction title="Delete workspace" actionLabel="Delete workspace" ask={{ title: "Delete the workspace?", consequences: ["12 projects", "Access for 4 teammates"] }} run={api.remove} />
   </DangerZone>
 </PageSettings>
 ```

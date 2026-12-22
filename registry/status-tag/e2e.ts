@@ -11,15 +11,15 @@ test("gives each of the six tones an icon of its own shape", async ({ page }) =>
 })
 
 test("reads the direction of a trend aloud, whatever the tone says", async ({ page }) => {
-  for (const [locale, up, down] of [["en", "up", "down"], ["zh", "上升", "下降"]] as const) {
+  for (const [locale, up, down, [revenue, errors, latency, members]] of [["en", "up", "down", ["revenue", "errors", "latency", "members"]], ["zh", "上升", "下降", ["收入", "错误", "延迟", "成员"]]] as const) {
     await open(page, { c: "status-tag", locale })
     const tag = (text: string) => page.locator("[data-tone]", { hasText: text })
-    for (const [text, word] of [["revenue", up], ["errors", up], ["latency", down], ["members", down]]) {
+    for (const [text, word] of [[revenue, up], [errors, up], [latency, down], [members, down]]) {
       await expect(tag(text)).toMatchAriaSnapshot(`- text: /${word} /`)
     }
-    await expect(tag("revenue").locator("svg")).toHaveCount(2)
-    await expect(tag("errors").locator("[data-trend=up]")).toHaveCount(1)
-    await expect(tag("members").locator("svg")).toHaveCount(1)
+    await expect(tag(revenue).locator("svg")).toHaveCount(2)
+    await expect(tag(errors).locator("[data-trend=up]")).toHaveCount(1)
+    await expect(tag(members).locator("svg")).toHaveCount(1)
   }
 })
 

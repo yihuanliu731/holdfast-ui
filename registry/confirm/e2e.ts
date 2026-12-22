@@ -182,7 +182,7 @@ test("can guard an adaptive dialog against losing changes", async ({ page }) => 
 
 test("speaks Chinese when the page does", async ({ page }) => {
   await open(page, { c: "confirm", locale: "zh" })
-  await page.getByRole("button", { name: "Delete project" }).click()
+  await page.getByRole("button", { name: "删除项目" }).click()
   await expect(dialog(page).getByRole("button", { name: "取消" })).toBeVisible()
 })
 

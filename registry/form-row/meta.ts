@@ -20,6 +20,7 @@ export const meta: Meta = {
     { en: "A group of radio buttons or checkboxes. It needs a `fieldset` and a legend; use `field`.", zh: "一组单选或多选。它需要 `fieldset` 和组标题，用 `field`。" },
   ],
   usage: `import { FormRow, FormSummary } from "@/components/holdfast-ui/form-row"
+import { Input } from "@/components/ui/input"
 
 <FormSummary errors={errors} attempt={failedSubmits} />
 {/* Rows sit close together: each one already keeps a line free for its message. */}

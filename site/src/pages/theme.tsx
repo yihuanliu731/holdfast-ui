@@ -15,7 +15,8 @@ export default function Theme() {
   const t = useT()
   const [text, setText] = React.useState(DEFAULT_ACCENT)
   const [accent, setAccent] = React.useState(DEFAULT_ACCENT)
-  const choose = (value: string) => {
+  const choose = (typed: string) => {
+    const value = typed.trim()
     setText(value)
     const hex = value.startsWith("#") ? value : `#${value}`
     if (!isHex(hex)) return

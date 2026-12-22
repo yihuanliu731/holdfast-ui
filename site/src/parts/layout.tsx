@@ -24,6 +24,14 @@ export function Layout({ page, children }: { page: string; children: React.React
   const dark = useDark()
   const other = locale === "zh" ? "en" : "zh"
   const [query, setQuery] = React.useState("")
+  // `<details>` works without JavaScript, but does not close by itself.
+  const menu = React.useRef<HTMLDetailsElement>(null)
+  React.useEffect(() => {
+    const away = (event: Event) => { if (menu.current?.open && !menu.current.contains(event.target as Node)) menu.current.open = false }
+    document.addEventListener("pointerdown", away)
+    document.addEventListener("focusin", away)
+    return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("focusin", away) }
+  }, [])
   React.useEffect(() => setQuery(location.search), [])
   const links = NAV.map(([to, en, zh]) => {
     const current = page.startsWith(to)
@@ -49,7 +57,7 @@ export function Layout({ page, children }: { page: string; children: React.React
             <Button variant="ghost" size="icon" aria-label={t("Dark theme", "深色主题")} aria-pressed={dark} onClick={() => setDark(!dark)}>
               {dark ? <MoonIcon aria-hidden /> : <SunIcon aria-hidden />}
             </Button>
-            <details className="relative lg:hidden" onKeyDown={(event) => {
+            <details ref={menu} className="relative lg:hidden" onKeyDown={(event) => {
               if (event.key !== "Escape" || !event.currentTarget.open) return
               event.currentTarget.open = false
               event.currentTarget.querySelector("summary")!.focus()

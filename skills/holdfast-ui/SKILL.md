@@ -39,7 +39,7 @@ Commands run from the copy installed in the project: `npx --no-install holdfast-
 - **Sizes from the scale.** Text `text-xs sm base xl 2xl 3xl`. Page title `text-2xl font-semibold`, section `text-base font-semibold`, body `text-sm`. No `text-[13px]`, no `p-[7px]`.
 - **Shape.** Controls `rounded-lg`, cards and dialogs `rounded-xl`. Cards have a border; only floating things have a shadow.
 - **All the states.** Loading, empty, nothing matches, failed with a retry, saving, saved. A page that only shows the good case is not finished. Try each one: make the request fail and look.
-- **Words.** A button says what it does ("Delete project"). An error says what to do now. An empty page offers the first step. Use the project's language, and set `HoldfastLocale` to match it.
+- **Words.** A button says what it does ("Delete project"). An error says what to do now. An empty page offers the first step. Use the project's language, and wrap the app in `HoldfastLocale` so the built-in texts match it (see [components.md](references/components.md)).
 - **Phones.** It works at 320 px without sideways scrolling.
 - **Keyboard.** The whole task works without a mouse. When something closes or disappears, focus goes somewhere sensible.
 

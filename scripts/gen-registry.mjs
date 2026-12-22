@@ -41,7 +41,7 @@ for (const style of STYLES) {
   }
   for (const name of names) {
     const code = read(`registry/${name}/component.tsx`), m = metas[name]
-    put({ name, type: "registry:component", title: m.title.en, description: m.summary.en, dependencies: packages(code), registryDependencies: deps(code), ...statusVars(code), files: [{ path: `registry/base-nova/components/holdfast-ui/${name}.tsx`, type: "registry:component", content: code }], docs: `${REQUIRES} ${SITE}/c/${name}.md`, meta: { version } })
+    put({ name, type: "registry:component", title: m.title.en, description: m.summary.en, dependencies: packages(code), registryDependencies: deps(code), ...statusVars(code), files: [{ path: `registry/base-nova/components/holdfast-ui/${name}.tsx`, type: "registry:component", content: code }], meta: { version } })
   }
   put({ name: "theme", type: "registry:theme", title: tokens.name, description: "The colours of the holdfast-ui design standard, light and dark.", cssVars: { theme: Object.fromEntries(states.flatMap((s) => [[`color-${s}`, `var(--${s})`], [`color-${s}-foreground`, `var(--${s}-foreground)`]])), light: { radius: tokens.radius, ...tokens.light }, dark: tokens.dark }, meta: { version } })
   write(`site/public/r/${style}/registry.json`, JSON.stringify({ $schema: "https://ui.shadcn.com/schema/registry.json", name: "holdfast-ui", homepage: SITE, items: items.map(({ files, ...i }) => ({ ...i, files: files?.map(({ content, ...f }) => { void content; return f }) })) }, null, 2) + "\n")
@@ -51,8 +51,8 @@ for (const style of STYLES) {
 const rules = JSON.parse(read("design/rules.json"))
 const table = (head, rows) => [`| ${head.join(" | ")} |`, `|${head.map(() => "---").join("|")}|`, ...rows.map((r) => `| ${r.map((c) => String(c ?? "").replaceAll("|", "\\|").replaceAll("\n", " ")).join(" | ")} |`)].join("\n")
 const T = {
-  en: { install: "Install", needs: REQUIRES, usage: "Use", when: "When to use it", not: "When to use something else", props: "Props", head: ["Name", "Type", "Default", "What it does"], keys: "Keyboard", keyHead: ["Key", "What happens"], motion: "Reduced motion", tested: "What was tested", testedText: "Automatically, in Chromium and WebKit: the main task by keyboard, where focus goes, axe in light and dark, reduced motion, 320 px. Not tested: listening with a real screen reader, touch on real phones, the on-screen keyboard of a real phone.", from: "Built on", source: "Source", log: "Changes" },
-  zh: { install: "安装", needs: "需要 React 19、Tailwind CSS v4，以及 shadcn/ui 的 Base UI 样式（base-*）。", usage: "用法", when: "什么时候用", not: "什么时候别用", props: "参数", head: ["名字", "类型", "默认", "作用"], keys: "键盘", keyHead: ["按键", "会怎样"], motion: "减少动画时", tested: "测过什么", testedText: "在 Chromium 和 WebKit 里自动测过：只用键盘走完主流程、焦点去向、axe 明暗两套、减少动画、320 像素宽。没测：用真的读屏软件听、真手机上的触摸、真手机的屏幕键盘。", from: "用到的上游组件", source: "源码", log: "更新记录" },
+  en: { install: "Install", needs: REQUIRES, usage: "Use", when: "When to use it", not: "When to use something else", props: "Props", texts: "Built-in texts", textsHow: "English and Chinese. Wrap the app once and every component follows: `<HoldfastLocale locale=\"zh\">`, from `@/lib/holdfast-ui/labels`. For another language, or to change one text, pass `labels`.", head: ["Name", "Type", "Default", "What it does"], keys: "Keyboard", keyHead: ["Key", "What happens"], motion: "Reduced motion", tested: "What was tested", testedText: "Automatically, in Chromium and WebKit: the main task by keyboard, where focus goes, axe in light and dark, reduced motion, 320 px. Not tested: listening with a real screen reader, touch on real phones, the on-screen keyboard of a real phone.", from: "Built on", source: "Source", log: "Changes" },
+  zh: { install: "安装", needs: "需要 React 19、Tailwind CSS v4，以及 shadcn/ui 的 Base UI 样式（base-*）。", usage: "用法", when: "什么时候用", not: "什么时候别用", props: "参数", texts: "自带的文字", textsHow: "自带英文和中文，默认英文。在应用最外层包一次 `<HoldfastLocale locale=\"zh\">`（来自 `@/lib/holdfast-ui/labels`），所有组件都会跟着变。别的语言，或只想改某一句，用 `labels` 传。", head: ["名字", "类型", "默认", "作用"], keys: "键盘", keyHead: ["按键", "会怎样"], motion: "减少动画时", tested: "测过什么", testedText: "在 Chromium 和 WebKit 里自动测过：只用键盘走完主流程、焦点去向、axe 明暗两套、减少动画、320 像素宽。没测：用真的读屏软件听、真手机上的触摸、真手机的屏幕键盘。", from: "用到的上游组件", source: "源码", log: "更新记录" },
 }
 /** The import paths as `shadcn add` writes them in a project with the usual aliases. */
 const installed = (code) => code.replace(/@\/registry\/base-nova\/(ui|lib|components)\//g, (_, kind) => (kind === "ui" ? "@/components/ui/" : `@/${kind}/`))
@@ -88,6 +88,10 @@ ${list(m.whenNotToUse)}
 ## ${t.props}
 
 ${m.props.map((p) => `### ${p.of}\n\n${table(t.head, p.items.map((i) => [`\`${i.name}\``, `\`${i.type}\``, i.default ? `\`${i.default}\`` : "", i.description[lang]]))}`).join("\n\n")}
+
+## ${t.texts}
+
+${t.textsHow}
 
 ## ${t.keys}
 
@@ -136,7 +140,7 @@ ${needsTable}
 write("DESIGN.md", design)
 write("skills/holdfast-ui/references/standard.md", `# The standard\n\nVersion ${version}. Rules marked "checked" are counted by \`audit\`. The others need eyes.\n\n${ruleText}\n`)
 write("skills/holdfast-ui/references/what-to-use.md", `# What to use for what\n\nVersion ${version}. Look the need up here before writing any interface code.\n\n${needsTable}\n`)
-write("skills/holdfast-ui/references/components.md", `# The components\n\nVersion ${version}. Import from \`@/components/holdfast-ui/<name>\`. Use only the props listed here.\n\n${names.map((n) => { const m = metas[n]; return `## ${n}\n\n${m.summary.en}\n\nUse it for: ${m.whenToUse.map((x) => x.en).join(" ")}\nUse something else for: ${m.whenNotToUse.map((x) => x.en).join(" ")}\n\n\`\`\`tsx\n${m.usage.trim()}\n\`\`\`\n\n${m.props.map((p) => `${p.of}: ${p.items.map((i) => `\`${i.name}\` ${i.type.replaceAll("\n", " ")}${i.default ? ` = ${i.default}` : ""}`).join("; ")}`).join("\n\n")}` }).join("\n\n")}\n`)
+write("skills/holdfast-ui/references/components.md", `# The components\n\nVersion ${version}. Import from \`@/components/holdfast-ui/<name>\`. Use only the props listed here.\n\nThe built-in texts ("Loading…", "Try again", "Required") are in English and Chinese. They follow the page once the app is wrapped:\n\n\`\`\`tsx\nimport { HoldfastLocale } from "@/lib/holdfast-ui/labels"\n\n<HoldfastLocale locale="zh"><App /></HoldfastLocale>\n\`\`\`\n\nFor any other language, or to change one text, pass \`labels\` to the component.\n\n${names.map((n) => { const m = metas[n]; return `## ${n}\n\n${m.summary.en}\n\nUse it for: ${m.whenToUse.map((x) => x.en).join(" ")}\nUse something else for: ${m.whenNotToUse.map((x) => x.en).join(" ")}\n\n\`\`\`tsx\n${m.usage.trim()}\n\`\`\`\n\n${m.props.map((p) => `${p.of}: ${p.items.map((i) => `\`${i.name}\` ${i.type.replaceAll("\n", " ")}${i.default ? ` = ${i.default}` : ""}`).join("; ")}`).join("\n\n")}` }).join("\n\n")}\n`)
 write("site/public/llms.txt", `# Holdfast UI
 
 > React components that finish the job, on top of shadcn/ui and Base UI. A design standard an AI can follow and a command that checks it. Updates that keep your edits.
