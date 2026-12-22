@@ -1,0 +1,71 @@
+# Holdfast UI
+
+React components that finish the job, a design standard your AI can follow, and updates that keep your edits.
+
+A holdfast is what keeps seaweed on its rock while the water keeps moving. Components you copy into your project have the same problem: upstream moves on, and your changes should stay.
+
+**[Website](https://yihuanliu731.github.io/holdfast-ui/)** · [中文](README.zh.md) · [Design standard](DESIGN.md) · [Changes](CHANGELOG.md)
+
+## What is in it
+
+**Twelve components** for the parts every product writes again and again: a button that waits for its result, a confirmation that says what will be lost, a list that can load, fail and be empty, filters that work on a phone. They sit on top of [shadcn/ui](https://ui.shadcn.com) and [Base UI](https://base-ui.com). Buttons, dialogs and menus stay shadcn/ui's own. Five page layouts put them together.
+
+**A design standard** with 34 numbered rules and a table of what to use for what. The rules that can be counted are counted by a command.
+
+**A Skill** that teaches both to Claude Code and other tools that read Skills. Put it in your project, commit it, and ask for pages in plain words.
+
+**An update command** for any shadcn-style component you have copied and changed, ours or not, Base UI or Radix.
+
+## Use the components
+
+You need React 19, Tailwind CSS v4 and shadcn/ui with a Base UI style (`base-*`).
+
+```sh
+npx shadcn@latest registry add "@holdfast-ui=https://yihuanliu731.github.io/holdfast-ui/r/{style}/{name}.json"
+npx shadcn@latest add @holdfast-ui/confirm
+```
+
+## Give your AI the standard
+
+```sh
+npx github:yihuanliu731/holdfast-ui#v0.1.0 init
+```
+
+It lists what it will change and asks first: a development dependency fixed to one commit, the Skill in `.agents/skills`, a link so Claude Code finds it, and a short section in `AGENTS.md` (and `CLAUDE.md`, if you have one). `--theme` also switches the whole site to our colours, `--ci` checks pull requests. `uninit` takes all of it out again.
+
+A Skill is advice, and a model does not always take it. That is why there is a check:
+
+```sh
+npx --no-install holdfast-ui audit
+```
+
+It counts what breaks the standard, says what to use instead, and tells you what it could not look at. It cannot tell whether a page is good.
+
+## Update what you copied
+
+```sh
+npx --no-install holdfast-ui track button dialog   # find the originals of parts you already have
+npx --no-install holdfast-ui update                # bring in what is new, keep what you changed
+```
+
+How well does that work? We took every shadcn/ui component as it was on 5 January 2026, changed corners, heights and shadows with a script in the 37 that have them, and updated to 18 December 2026:
+
+| | merged without help |
+|---|---|
+| `git merge-file` | 1 of 37 |
+| [regpick](https://akariworks.dev/regpick/) 0.93 | 2 of 37 |
+| holdfast-ui | 36 of 37 |
+
+The difference is one idea. A component's look sits in long lines of class names, so two unrelated edits collide in a merge that compares lines. This one merges class by class, and stops when both sides set the same thing differently. The edits were made by a script; real ones are messier, and copies that were left alone for years need more of your help. Run it yourself: `node tests/replay/run.mjs`.
+
+When it is not sure, it writes nothing and shows you. `shadcn-sync` and `wingo-ui` solve parts of the same problem and are worth a look.
+
+## What was tested, and what was not
+
+Every component, automatically, in Chromium and WebKit: the main task by keyboard, where focus goes, axe in light and dark and with four difficult accent colours, reduced motion, 320 px, 200% zoom, 44 px touch targets.
+
+Not tested: listening with a real screen reader, real phones, and the on-screen keyboard of a real phone.
+
+## Work on it
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). MIT licensed; [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES) lists what it is built on. Not affiliated with shadcn/ui or Base UI.

@@ -1,0 +1,41 @@
+Holdfast UI contains or is built on the following work.
+
+shadcn/ui
+  https://github.com/shadcn-ui/ui
+  Used as: the parts under site/src/components/ui, their originals under
+  .holdfast-ui/base, every known version under originals/, the replay data in
+  tests/replay, and the way components are resolved in cli/render.mjs.
+
+  MIT License
+
+  Copyright (c) 2023 shadcn
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+
+Installed as dependencies, not copied: Base UI (MIT), React (MIT), Tailwind CSS
+(MIT), tailwind-merge (MIT), class-variance-authority (Apache-2.0), Lucide (ISC),
+Prettier (MIT), TypeScript (Apache-2.0), PostCSS (MIT).
+
+Ideas, with thanks. No code or text was taken from these:
+  Emil Kowalski's skills (https://github.com/emilkowalski/skills): timings,
+  reserving the width of the longest label, tests that interrupt an animation.
+  60fps (https://github.com/60fps-Design/plugin): the list of states a screen
+  can be in, and what each owes the person looking at it.
+
+Holdfast UI is not affiliated with shadcn/ui or Base UI.
