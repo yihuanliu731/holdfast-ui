@@ -177,16 +177,20 @@ const places = (text, name) => {
 /** Every class name you added is still where you put it, and every one you took out is still out. */
 function checkYourEdits(original, yours, result, name) {
   const [b, m, r] = [original, yours, result].map((x) => places(x, name)), lost = []
+  const closest = (set, among) => among.map((x) => ({ x, n: overlap([...set].join(" "), [...x].join(" ")) })).sort((p, q) => q.n - p.n).find((c) => c.n >= 0.3)?.x ?? new Set()
   for (const [place, mine] of m) {
-    const base = b.get(place), now = r.get(place)
-    if (!base || base.length !== mine.length) continue
+    const base = b.get(place) ?? [], now = r.get(place), sameCount = base.length === mine.length
     mine.forEach((set, i) => {
-      const plus = [...set].filter((x) => !base[i].has(x)), less = [...base[i]].filter((x) => !set.has(x))
+      // With an element more or less there is no "the same one": compare with the most similar.
+      const from = sameCount ? base[i] : closest(set, base), plus = [...set].filter((x) => !from.has(x)), less = [...from].filter((x) => !set.has(x))
       if (!plus.length && !less.length) return
-      if (!now) return lost.push({ place, reason: "gone", yours: [...plus.map((x) => `+${x}`), ...less.map((x) => `-${x}`)] })
-      if (now.length !== mine.length) return lost.push({ place, reason: "unclear", yours: [...plus.map((x) => `+${x}`), ...less.map((x) => `-${x}`)] })
+      const say = (reason, list) => lost.push({ place, reason, yours: list })
+      const all = [...plus.map((x) => `+${x}`), ...less.map((x) => `-${x}`)]
+      if (!now) return say("gone", all)
+      if (!sameCount) return now.some((n) => plus.every((x) => n.has(x)) && !less.some((x) => n.has(x))) || say("moved", all)
+      if (now.length !== mine.length) return say("unclear", all)
       const wrong = [...plus.filter((x) => !now[i].has(x)).map((x) => `+${x}`), ...less.filter((x) => now[i].has(x)).map((x) => `-${x}`)]
-      if (wrong.length) lost.push({ place, reason: "moved", yours: wrong })
+      if (wrong.length) say("moved", wrong)
     })
   }
   return lost

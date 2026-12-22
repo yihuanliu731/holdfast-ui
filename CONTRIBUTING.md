@@ -32,6 +32,26 @@ registry/lib/*                  shared pieces
 **Before handing in**
 
 ```
-npx tsc -p .
+npm run typecheck
+node cli/index.mjs audit          # has to stay at 0
 HF_PORT=<yours> HF_ONLY=<name> npx playwright test registry/<name> tests/e2e/common.spec.ts
 ```
+
+# Working on the command
+
+`cli/` is plain JavaScript that runs without a build. `cli/merge.mjs` decides what an update does to somebody's file, so a change there needs a test in `tests/unit/merge.test.mjs`, and these three have to stay good:
+
+```
+npm run test:unit
+node tests/replay/run.mjs            # a year of real shadcn/ui updates; "lost" must be empty
+node tests/flow/run.mjs              # the whole way through three real projects
+```
+
+When in doubt, stop and ask the person. An update that did not happen is a nuisance; an edit that disappeared is why people stop updating.
+
+# Releasing
+
+1. Set the version in `package.json`, `skills/holdfast-ui/SKILL.md` and `site/src/config.ts`, and write the changelog.
+2. Push to `main` and wait for CI.
+3. Tag `v<version>` and publish a release. Tags are protected: a released version never changes, because `init` pins projects to its commit.
+4. From an empty folder, run the commands the website shows.

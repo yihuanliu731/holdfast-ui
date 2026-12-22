@@ -83,7 +83,7 @@ export async function mergeInStyle(original, yours, theirs, style, options) {
   const apart = () => merge(spread(b, options.name), spread(tidy, options.name), spread(t, options.name), settings)
   if (wasTidy) {
     const fine = spreads ? apart() : plain
-    if (fine.conflicts.length) return { ...plain, conflicts: plain.conflicts.length && fine.conflicts.length < plain.conflicts.length ? fine.conflicts : plain.conflicts }
+    if (fine.conflicts.length) return plain.conflicts.length ? explained(plain, fine) : plain
     return fine === plain ? plain : { ...fine, text: ends(await style.format(fine.text)) }
   }
   if (!plain.conflicts.length) return plain
@@ -91,11 +91,16 @@ export async function mergeInStyle(original, yours, theirs, style, options) {
   // laid out like that, compare it with the original as it was.
   const raw = style.how === "as published" ? merge(original, yours, theirs, settings) : plain
   if (!raw.conflicts.length) return raw
-  const best = (...all) => all.reduce((a, b) => (b.conflicts.length < a.conflicts.length ? b : a))
+  // The fewest places to decide, and among equals the one that names the class.
+  const best = (...all) => all.reduce((a, b) => (b.conflicts.length < a.conflicts.length || (b.conflicts.length === a.conflicts.length && named(b) > named(a)) ? b : a))
   if (!spreads || fingerprint(tidy, options.name) !== fingerprint(unix, options.name)) return best(plain, raw)
   const fine = apart()
   if (!fine.conflicts.length) return { ...fine, text: ends(await style.format(fine.text)), notes: [...fine.notes, "The line breaks in this file were tidied up along the way, so the diff is longer than the change."] }
   // Still stuck: offer the version with the fewest places to decide.
   const shaped = merge(b, tidy, t, settings)
-  return best(plain, raw, { ...shaped, text: ends(shaped.text) })
+  return best(plain, raw, explained({ ...shaped, text: ends(shaped.text) }, fine))
 }
+
+const named = (r) => r.conflicts.filter((c) => c.clashes).length
+/** The file from one merge, with the words of a finer one when that knows more. */
+const explained = (coarse, fine) => (coarse.conflicts.length && fine.conflicts.length <= coarse.conflicts.length && named(fine) >= named(coarse) ? { ...coarse, conflicts: fine.conflicts } : coarse)

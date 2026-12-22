@@ -60,6 +60,12 @@ describe("one-sided changes", () => {
   it("keeps Windows line endings", () => { const w = (s) => s.replace(/\n/g, "\r\n"); assert.equal(merge(b, w(b.replace("p-2", "p-3")), b.replace("flex", "flex gap-1")).text, w('import { cn } from "cn"\n\nexport const a = cn("p-3 flex gap-1")\n')) })
 })
 
+describe("an element more or less", () => {
+  const card = (...ps) => `function C() {\n  return (\n    <div>\n${ps.map((c, i) => `      <p className="${c}">\n        {t${i}}\n      </p>`).join("\n")}\n    </div>\n  )\n}\n`
+  it("keeps the one you added, and your change next to it", () => { const r = merge(card("text-sm p-2", "text-xs p-4"), card("text-sm p-2", "text-xs p-9", "mine-only font-bold"), card("text-sm p-2 flex", "text-xs p-4")); assert.deepEqual(r.conflicts, []); assert.match(r.text, /text-sm p-2 flex/); assert.match(r.text, /p-9/); assert.match(r.text, /mine-only/) })
+  it("stops when the one you changed is no longer there", () => { const r = merge(card("text-sm p-2", "text-xs p-4 grid"), card("text-sm p-2", "text-xs p-9 grid", "mine-only font-bold"), "function C() {\n  return null\n}\n"); assert.ok(r.conflicts.length) })
+})
+
 describe("what counts as unchanged", () => {
   const a = 'import { cn } from "cn"\nconst x = cn("a b", c)\nexport const P = () => <p title="One, two">Stop, now</p>\n'
   it("class order, line breaks, quotes and trailing commas do not matter", () => assert.equal(fingerprint(a, "x.tsx"), fingerprint("import { cn } from 'cn';\nconst x = cn(\n  'b a',\n  c,\n);\nexport const P = () => (<p title='One, two'>\n  Stop, now\n</p>);\n".replace("(<p", "<p").replace("</p>)", "</p>"), "x.tsx")))

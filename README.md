@@ -64,6 +64,8 @@ When it is not sure, it writes nothing and shows you. `shadcn-sync` and `wingo-u
 
 Every component, automatically, in Chromium and WebKit: the main task by keyboard, where focus goes, axe in light and dark and with four difficult accent colours, reduced motion, 320 px, 200% zoom, 44 px touch targets.
 
+The Skill was tried with one model, in eighteen fresh projects and three older sites. [All results](tests/trials), including where it made no difference.
+
 Not tested: listening with a real screen reader, real phones, and the on-screen keyboard of a real phone.
 
 ## Work on it
