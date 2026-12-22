@@ -1,0 +1,283 @@
+{
+  "version": 1,
+  "items": {
+    "accordion": {
+      "since": "2026-12-22"
+    },
+    "alert-dialog": {
+      "since": "2026-12-22"
+    },
+    "avatar": {
+      "since": "2026-12-22"
+    },
+    "badge": {
+      "since": "2026-12-22"
+    },
+    "breadcrumb": {
+      "since": "2026-12-22"
+    },
+    "button": {
+      "since": "2026-12-22"
+    },
+    "card": {
+      "since": "2026-12-22"
+    },
+    "checkbox": {
+      "since": "2026-12-22"
+    },
+    "combobox": {
+      "since": "2026-12-22"
+    },
+    "dialog": {
+      "since": "2026-12-22"
+    },
+    "dropdown-menu": {
+      "since": "2026-12-22"
+    },
+    "field": {
+      "since": "2026-12-22"
+    },
+    "input": {
+      "since": "2026-12-22"
+    },
+    "input-group": {
+      "since": "2026-12-22"
+    },
+    "kbd": {
+      "since": "2026-12-22"
+    },
+    "label": {
+      "since": "2026-12-22"
+    },
+    "popover": {
+      "since": "2026-12-22"
+    },
+    "progress": {
+      "since": "2026-12-22"
+    },
+    "radio-group": {
+      "since": "2026-12-22"
+    },
+    "scroll-area": {
+      "since": "2026-12-22"
+    },
+    "select": {
+      "since": "2026-12-22"
+    },
+    "separator": {
+      "since": "2026-12-22"
+    },
+    "sheet": {
+      "since": "2026-12-22"
+    },
+    "sidebar": {
+      "since": "2026-12-22"
+    },
+    "skeleton": {
+      "since": "2026-12-22"
+    },
+    "spinner": {
+      "since": "2026-12-22"
+    },
+    "switch": {
+      "since": "2026-12-22"
+    },
+    "table": {
+      "since": "2026-12-22"
+    },
+    "tabs": {
+      "since": "2026-12-22"
+    },
+    "textarea": {
+      "since": "2026-12-22"
+    },
+    "toast": {
+      "since": "2026-12-22"
+    },
+    "tooltip": {
+      "since": "2026-12-22"
+    }
+  },
+  "files": {
+    "site/src/components/ui/accordion.tsx": {
+      "item": "accordion",
+      "base": "exact",
+      "mark": "c576ced7d347"
+    },
+    "site/src/components/ui/alert-dialog.tsx": {
+      "item": "alert-dialog",
+      "base": "exact",
+      "mark": "4a3aeccecb04"
+    },
+    "site/src/components/ui/avatar.tsx": {
+      "item": "avatar",
+      "base": "exact",
+      "mark": "4611f0ae4008"
+    },
+    "site/src/components/ui/badge.tsx": {
+      "item": "badge",
+      "base": "exact",
+      "mark": "c7f79c3a5150"
+    },
+    "site/src/components/ui/breadcrumb.tsx": {
+      "item": "breadcrumb",
+      "base": "exact",
+      "mark": "652825e37784"
+    },
+    "site/src/components/ui/button.tsx": {
+      "item": "button",
+      "base": "exact",
+      "mark": "620a119449ad"
+    },
+    "site/src/components/ui/card.tsx": {
+      "item": "card",
+      "base": "exact",
+      "mark": "c72fb96ca8ce"
+    },
+    "site/src/components/ui/checkbox.tsx": {
+      "item": "checkbox",
+      "base": "exact",
+      "mark": "e74d8c6a98fc"
+    },
+    "site/src/components/ui/combobox.tsx": {
+      "item": "combobox",
+      "base": "exact",
+      "mark": "c0643d6a80d1"
+    },
+    "site/src/components/ui/dialog.tsx": {
+      "item": "dialog",
+      "base": "exact",
+      "mark": "37eea7f0dfae"
+    },
+    "site/src/components/ui/dropdown-menu.tsx": {
+      "item": "dropdown-menu",
+      "base": "exact",
+      "mark": "60e018a384e8"
+    },
+    "site/src/components/ui/field.tsx": {
+      "item": "field",
+      "base": "exact",
+      "mark": "889b88234ed4"
+    },
+    "site/src/components/ui/input-group.tsx": {
+      "item": "input-group",
+      "base": "exact",
+      "mark": "de5e327bbf84"
+    },
+    "site/src/components/ui/input.tsx": {
+      "item": "input",
+      "base": "exact",
+      "mark": "ff0fd65a37cd"
+    },
+    "site/src/components/ui/kbd.tsx": {
+      "item": "kbd",
+      "base": "exact",
+      "mark": "02c01855cbdd"
+    },
+    "site/src/components/ui/label.tsx": {
+      "item": "label",
+      "base": "exact",
+      "mark": "72a3e0891ad0"
+    },
+    "site/src/components/ui/popover.tsx": {
+      "item": "popover",
+      "base": "exact",
+      "mark": "a8c225b5ae8e"
+    },
+    "site/src/components/ui/progress.tsx": {
+      "item": "progress",
+      "base": "exact",
+      "mark": "b3406afe53db"
+    },
+    "site/src/components/ui/radio-group.tsx": {
+      "item": "radio-group",
+      "base": "exact",
+      "mark": "20ba395bb6eb"
+    },
+    "site/src/components/ui/scroll-area.tsx": {
+      "item": "scroll-area",
+      "base": "exact",
+      "mark": "3195bb001327"
+    },
+    "site/src/components/ui/select.tsx": {
+      "item": "select",
+      "base": "exact",
+      "mark": "03e5d813c41d"
+    },
+    "site/src/components/ui/separator.tsx": {
+      "item": "separator",
+      "base": "exact",
+      "mark": "7895c9621233"
+    },
+    "site/src/components/ui/sheet.tsx": {
+      "item": "sheet",
+      "base": "exact",
+      "mark": "1d6202d98235"
+    },
+    "site/src/components/ui/sidebar.tsx": {
+      "item": "sidebar",
+      "base": "exact",
+      "mark": "5385a850bffb"
+    },
+    "site/src/components/ui/skeleton.tsx": {
+      "item": "skeleton",
+      "base": "exact",
+      "mark": "580a7cd39ac3"
+    },
+    "site/src/components/ui/spinner.tsx": {
+      "item": "spinner",
+      "base": "exact",
+      "mark": "8f4822b3e147"
+    },
+    "site/src/components/ui/switch.tsx": {
+      "item": "switch",
+      "base": "exact",
+      "mark": "37a587a1b05b"
+    },
+    "site/src/components/ui/table.tsx": {
+      "item": "table",
+      "base": "exact",
+      "mark": "546240b8d372"
+    },
+    "site/src/components/ui/tabs.tsx": {
+      "item": "tabs",
+      "base": "exact",
+      "mark": "5b6967ef8a2b"
+    },
+    "site/src/components/ui/textarea.tsx": {
+      "item": "textarea",
+      "base": "exact",
+      "mark": "a88bbf07ec1d"
+    },
+    "site/src/components/ui/toast.tsx": {
+      "item": "toast",
+      "base": "exact",
+      "mark": "ed99d9e8dabe"
+    },
+    "site/src/components/ui/tooltip.tsx": {
+      "item": "tooltip",
+      "base": "exact",
+      "mark": "832938474159"
+    },
+    "site/src/hooks/use-mobile.ts": {
+      "item": "sidebar",
+      "base": "exact",
+      "mark": "852796d24b75"
+    }
+  },
+  "own": {},
+  "config": {
+    "style": "base-nova",
+    "iconLibrary": "lucide",
+    "tsx": true,
+    "rsc": false,
+    "prefix": "",
+    "aliases": {
+      "components": "@/components",
+      "utils": "@/lib/utils",
+      "ui": "@/components/ui",
+      "lib": "@/lib",
+      "hooks": "@/hooks"
+    }
+  }
+}

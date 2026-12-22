@@ -1,5 +1,6 @@
 import * as React from "react"
 
+import { Button } from "@/registry/base-nova/ui/button"
 import { PlanReview, type PlanDecisions, type PlanStep, type PlanStepStatus } from "@/registry/base-nova/components/holdfast-ui/plan-review"
 
 const plan: PlanStep[] = [
@@ -30,8 +31,6 @@ export function Playground({ speed = 900 }: { speed?: number }) {
   )
 }
 
-const button = "min-h-11 rounded-lg border px-3 text-sm"
-
 function Driven() {
   const [running, setRunning] = React.useState(false)
   const [status, setStatus] = React.useState<Record<string, PlanStepStatus>>({})
@@ -40,10 +39,10 @@ function Driven() {
   return (
     <div className="flex w-full max-w-xl flex-col gap-3">
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={button} onClick={() => setStatus({ schema: "done" })}>Finish first</button>
-        <button type="button" className={button} onClick={() => setStatus({ schema: "running" })}>Retry first</button>
-        <button type="button" className={button} onClick={() => setDecisions({})}>Clear decisions</button>
-        <button type="button" className={button} onClick={() => { setStatus({ schema: "done", form: "failed", mail: "done" }); setRunning(false) }}>Finish all</button>
+        <Button variant="outline" onClick={() => setStatus({ schema: "done" })}>Finish first</Button>
+        <Button variant="outline" onClick={() => setStatus({ schema: "running" })}>Retry first</Button>
+        <Button variant="outline" onClick={() => setDecisions({})}>Clear decisions</Button>
+        <Button variant="outline" onClick={() => { setStatus({ schema: "done", form: "failed", mail: "done" }); setRunning(false) }}>Finish all</Button>
       </div>
       <PlanReview
         steps={plan.map((step) => ({ ...step, status: status[step.id] }))}

@@ -1,5 +1,6 @@
 import * as React from "react"
 
+import { Button } from "@/registry/base-nova/ui/button"
 import { RunTimeline, type RunStep, type RunStepStatus } from "@/registry/base-nova/components/holdfast-ui/run-timeline"
 
 const names = ["Read the project files", "Plan the changes", "Edit the order form", "Run the type check", "Run the tests", "Build the site", "Open a preview", "Write the summary"]
@@ -23,8 +24,6 @@ export function Playground({ speed = 1500, maxHeight = 320 }: { speed?: number; 
   return <RunTimeline className="max-w-xl" steps={make(names.length, at)} maxHeight={maxHeight} paused={paused} onPause={() => setPaused(true)} onResume={() => setPaused(false)} />
 }
 
-const button = "min-h-11 rounded-lg border px-3 text-sm"
-
 function Driven() {
   const [steps, setSteps] = React.useState(() => make(30, 14))
   const advance = () =>
@@ -36,9 +35,9 @@ function Driven() {
   return (
     <div className="flex w-full max-w-xl flex-col gap-3">
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={button} onClick={advance}>Next step</button>
-        <button type="button" className={button} onClick={() => { set(20, "running"); set(21, "done"); set(22, "skipped") }}>Burst</button>
-        <button type="button" className={button} onClick={() => { set(23, "failed"); set(24, "waiting"); set(25, "done") }}>Trouble</button>
+        <Button variant="outline" onClick={advance}>Next step</Button>
+        <Button variant="outline" onClick={() => { set(20, "running"); set(21, "done"); set(22, "skipped") }}>Burst</Button>
+        <Button variant="outline" onClick={() => { set(23, "failed"); set(24, "waiting"); set(25, "done") }}>Trouble</Button>
       </div>
       <RunTimeline steps={steps} maxHeight={240} />
       <div className="h-screen" />
