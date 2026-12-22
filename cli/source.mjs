@@ -36,6 +36,14 @@ async function patiently(work) {
   }
 }
 
+/** Every file belongs to the item it was published as, whatever it came along with. */
+function ownerOf(f, name) {
+  const base = path.basename(f.path).replace(/\.\w+$/, ""), ours = /(^|\/)(lib|components)\/holdfast-ui\/[^/]+$/.exec(f.path)
+  if (name.startsWith(`${OURS}/`) && ours) return `${OURS}/${ours[2] === "lib" ? "lib-" : ""}${base}`
+  if (f.type === "registry:ui" && (name.startsWith(`${OURS}/`) || !/[/:]/.test(name))) return base
+  return name
+}
+
 export async function fetchItem(name, config, project) {
   if (name.startsWith(`${OURS}/`)) {
     const style = await styleName(config)
@@ -52,8 +60,7 @@ export async function fetchItem(name, config, project) {
   if (result.refused.length) throw new Stop(`Refused: "${name}" wants to write ${result.refused.join(", ")}, which is not a place for a component.`)
   for (const f of result.files) {
     project.allow(f.path)
-    // shadcn/ui parts that come along belong to themselves, so they are updated once.
-    f.item = f.type === "registry:ui" && !name.includes("/") && !name.includes(":") ? path.basename(f.path).replace(/\.\w+$/, "") : f.type === "registry:ui" && name.startsWith(`${OURS}/`) ? path.basename(f.path).replace(/\.\w+$/, "") : name
+    f.item = ownerOf(f, name)
   }
   if (Object.keys(result.envVars).length) result.note = `${name} mentions environment variables (${Object.keys(result.envVars).join(", ")}). They were not written.`
   return result

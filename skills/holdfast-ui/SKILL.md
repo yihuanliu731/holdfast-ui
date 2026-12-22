@@ -30,7 +30,7 @@ Commands run from the copy installed in the project: `npx --no-install holdfast-
    - a click that takes time: `async-button`
    - anything that cannot be undone: `confirm`
    - every field: `form-row`
-5. **Add what is missing**: `npx --no-install holdfast-ui add @holdfast-ui/data-view`, or `add tabs` for a shadcn/ui part. Do not write a look-alike by hand. Props are in [components.md](references/components.md). Do not guess them.
+5. **Add what is missing**: `npx --no-install holdfast-ui add @holdfast-ui/data-view`, or `add tabs` for a shadcn/ui part. Added one too many? `remove <name>`. Do not write a look-alike by hand. Props are in [components.md](references/components.md). Do not guess them.
 
 ## While you write
 

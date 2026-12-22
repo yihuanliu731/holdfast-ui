@@ -72,6 +72,23 @@ export class Project {
     const ignore = this.at(`${HOME}/.gitignore`)
     if (!fs.existsSync(ignore)) { fs.mkdirSync(path.dirname(ignore), { recursive: true }); fs.writeFileSync(ignore, "backup/\n") }
   }
+  /** Deletes files, with a copy in backup/, and the folders they leave empty. */
+  erase(files) {
+    this.commit(files.map((p) => ({ path: p, text: "" })))
+    for (const p of files) { fs.rmSync(this.at(p)); this.prune(p) }
+  }
+  forget(file) { delete this.lock.files[file]; fs.rmSync(this.at(this.basePath(file)), { force: true }); this.prune(this.basePath(file)) }
+  prune(file) { for (let d = path.dirname(file); d !== "."; d = path.dirname(d)) { const dir = this.at(d); if (fs.existsSync(dir) && !fs.readdirSync(dir).length) fs.rmdirSync(dir); else break } }
+
+  /** The project's own code files. */
+  sources(dir = ".") {
+    return fs.readdirSync(this.at(dir), { withFileTypes: true }).flatMap((e) => {
+      const p = path.posix.join(dir, e.name)
+      if (e.name.startsWith(".") || ["node_modules", "dist", "build", "out", "coverage"].includes(e.name)) return []
+      return e.isDirectory() ? this.sources(p) : /\.[cm]?[jt]sx?$|\.mdx$/.test(e.name) ? [p] : []
+    })
+  }
+
   record(file, { item, text, kind, mark }) {
     this.commit([{ path: this.basePath(file), text }])
     this.lock.files[file] = { item, base: kind, mark }

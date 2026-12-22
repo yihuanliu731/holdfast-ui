@@ -19,6 +19,7 @@ Components
       --dry-run             only show it
       --install             also install new npm packages
       --force               go ahead with uncommitted changes
+  remove <name…>          take components out again, unless something uses them
   resolve <name> --mine | --theirs | --edited | --merged
 
 Design standard
@@ -66,6 +67,7 @@ async function main(argv) {
       const mine = names.length ? { waiting: [] } : (await import("./init.mjs")).updateOwn(project, { io: v.json ? { out() {} } : io, version: VERSION, dryRun: v["dry-run"] })
       const r = await c.update(project, names, { io, dryRun: v["dry-run"], force: v.force, install: v.install, json: v.json }); return r.waiting.length || r.failed.length || mine.waiting.length ? 1 : 0
     }
+    case "remove": need(); await c.remove(project, names, { io, force: v.force, dryRun: v["dry-run"] }); return 0
     case "resolve": {
       need()
       const choice = ["mine", "theirs", "edited", "merged"].filter((k) => v[k])

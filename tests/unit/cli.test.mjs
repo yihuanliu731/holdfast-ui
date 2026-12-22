@@ -94,6 +94,36 @@ describe("update", { concurrency: true }, () => {
   })
 })
 
+describe("our own components", { concurrency: true }, () => {
+  // Published the way scripts/gen-registry.mjs does it: a helper in lib, and full addresses between items.
+  const ours = (name, content, { deps = [], kind = "components" } = {}) => registry.publishRaw(name, (style) => ({ name, type: kind === "lib" ? "registry:lib" : "registry:component", registryDependencies: deps.map((d) => `${registry.at}/site/r/${style}/${d}.json`), files: [{ path: `registry/base-nova/${kind}/holdfast-ui/${name.replace(/^lib-/, "")}.tsx`, type: kind === "lib" ? "registry:lib" : "registry:component", content }] }))
+  const uses = (what, body = "p-2 rounded-md") => `import { ${what} } from "@/registry/base-nova/lib/holdfast-ui/${what}"\n\nexport const X = () => <p className={cn("${body}", ${what})} />\n`
+  const part = (n) => `src/components/holdfast-ui/${n}.tsx`, lib = (n) => `src/lib/holdfast-ui/${n}.tsx`
+
+  it("keeps every file under its own name", async () => {
+    ours("lib-words", "export const words = 1\n", { kind: "lib" }); ours("o-one", uses("words"), { deps: ["lib-words"] }); const p = make(); const r = await run(p, "add", "@holdfast-ui/o-one"); assert.equal(r.code, 0, r.out)
+    const { files } = JSON.parse(p.read("holdfast-ui.json")); assert.equal(files[lib("words")].item, "@holdfast-ui/lib-words"); assert.equal(files[part("o-one")].item, "@holdfast-ui/o-one")
+  })
+  it("removes a component and the helper only it used, and nothing else", async () => {
+    ours("lib-shared", "export const shared = 1\n", { kind: "lib" }); ours("lib-lone", "export const lone = 1\n", { kind: "lib" })
+    ours("o-a", uses("shared") + 'import { lone } from "@/registry/base-nova/lib/holdfast-ui/lone"\nvoid lone\n', { deps: ["lib-shared", "lib-lone"] }); ours("o-b", uses("shared"), { deps: ["lib-shared"] })
+    const p = make(); await run(p, "add", "@holdfast-ui/o-a", "@holdfast-ui/o-b"); const r = await run(p, "remove", "o-a"); assert.equal(r.code, 0, r.out)
+    assert.deepEqual([part("o-a"), lib("lone"), part("o-b"), lib("shared")].map((f) => p.has(f)), [false, false, true, true])
+  })
+  it("does not remove what is in use, or what you changed", async () => {
+    ours("o-used", uses("words"), { deps: ["lib-words"] }); ours("lib-words", "export const words = 1\n", { kind: "lib" }); const p = make(); await run(p, "add", "@holdfast-ui/o-used"); p.put("src/page.tsx", 'import { X } from "@/components/holdfast-ui/o-used"\nvoid X\n')
+    assert.match((await run(p, "remove", "o-used")).out, /Still in use[\s\S]*by src\/page\.tsx/); fs.rmSync(path.join(p.cwd, "src/page.tsx")); p.put(part("o-used"), p.read(part("o-used")).replace("p-2", "p-4"))
+    assert.match((await run(p, "remove", "o-used")).out, /You changed/); assert.ok(p.has(part("o-used"))); assert.equal((await run(p, "remove", "o-used", "--force")).code, 0); assert.ok(!p.has(part("o-used")))
+  })
+  it("brings along what the new version needs, and holds back what would not fit", async () => {
+    ours("lib-base", 'export const base = cn("p-2 rounded-md")\n', { kind: "lib" }); ours("o-need", uses("base"), { deps: ["lib-base"] }); const p = make(); await run(p, "add", "@holdfast-ui/o-need")
+    p.put(lib("base"), p.read(lib("base")).replace("p-2", "p-9")); p.save()
+    ours("lib-base", 'export const base = cn("p-4 rounded-md")\n', { kind: "lib" }); ours("lib-extra", "export const extra = 1\n", { kind: "lib" }); ours("o-need", uses("base", "p-2 rounded-md flex") + 'import { extra } from "@/registry/base-nova/lib/holdfast-ui/extra"\nvoid extra\n', { deps: ["lib-base", "lib-extra"] })
+    const before = p.read(part("o-need")), r = await run(p, "update"); assert.equal(r.code, 1); assert.match(r.out, /needs the new @holdfast-ui\/lib-base first/); assert.equal(p.read(part("o-need")), before); assert.ok(!p.has(lib("extra")))
+    assert.equal((await run(p, "resolve", "lib-base", "--mine")).code, 0); p.save(); const again = await run(p, "update"); assert.equal(again.code, 0, again.out); assert.match(p.read(part("o-need")), /flex/); assert.ok(p.has(lib("extra")))
+  })
+})
+
 describe("track", { concurrency: true }, () => {
   const known = (name, ...versions) => registry.originals.set(name, versions.map(([date, text]) => ({ date, commit: "abc", kind: "source", text })))
   it("proves the original from git history", async () => {

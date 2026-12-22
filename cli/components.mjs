@@ -154,6 +154,36 @@ export async function trackExisting(project, parts) {
   return { found, offline }
 }
 
+/** Every import in the project that ends in one of these files. */
+function usersOf(project, files) {
+  const names = new Map(files.map((f) => [f.replace(/^.*?((ui|components|lib|hooks)\/(holdfast-ui\/)?[\w-]+)\.\w+$/, "$1"), f])), out = []
+  for (const file of project.sources()) {
+    if (files.includes(file)) continue
+    for (const [, from] of project.read(file).matchAll(/(?:from|import)\s*\(?\s*["']([^"']+)["']/g)) for (const [name, target] of names) if (from.endsWith(`/${name}`) || (from.startsWith(".") && path.posix.join(path.posix.dirname(file), from).endsWith(name))) out.push({ file, target })
+  }
+  return out
+}
+
+/** Takes components out again, with the helpers nothing else uses. */
+export async function remove(project, names, { io, force = false, dryRun = false }) {
+  const lock = project.lock, itemOf = (n) => (lock.items[n] ? n : `${OURS}/${n}`)
+  const missing = names.filter((n) => !Object.values(lock.files).some((f) => f.item === itemOf(n)))
+  if (missing.length) throw new Stop(`Not installed with this command: ${missing.join(", ")}. See "status".`)
+  const gone = new Set(names.map(itemOf)), filesOf = (item) => Object.keys(lock.files).filter((p) => lock.files[p].item === item)
+  const wanted = [...gone].flatMap(filesOf), users = usersOf(project, wanted)
+  if (users.length) throw new Stop(`Still in use, so nothing was removed:\n${users.map((u) => `  ${u.target}  by ${u.file}`).join("\n")}`)
+  // Our helpers and the layouts' own parts: out as well, once nobody imports them.
+  for (let again = true; again; ) {
+    again = false
+    for (const item of new Set(Object.values(lock.files).map((f) => f.item))) if (!gone.has(item) && item.startsWith(`${OURS}/lib-`)) { const all = [...gone].flatMap(filesOf), mine = filesOf(item); if (!usersOf(project, mine).filter((u) => !all.includes(u.file)).length) { gone.add(item); again = true } }
+  }
+  const files = [...gone].flatMap(filesOf).filter((p) => project.has(p)), changed = files.filter((p) => mark(project.read(p), p) !== mark(project.base(p) ?? "", p))
+  if (changed.length && !force) throw new Stop(`You changed ${changed.join(", ")}. Add --force to remove it anyway (a copy goes to ${HOME}/backup).`)
+  if (!dryRun) { project.erase(files); for (const item of gone) { for (const p of filesOf(item)) project.forget(p); delete lock.items[item] } project.saveLock() }
+  for (const p of files) io.out(`- ${p}${dryRun ? "  would be removed" : ""}`)
+  io.out("shadcn/ui parts, variables and packages that came along were left, because other code may use them.")
+}
+
 /** What each tracked file would become. Reads only. */
 async function plan(project, only, io) {
   const lock = project.lock, items = [...new Set(Object.values(lock.files).map((f) => f.item))].filter((n) => !only?.length || only.includes(n) || only.includes(n.replace(`${OURS}/`, "")))
@@ -183,7 +213,9 @@ async function plan(project, only, io) {
       files.push({ path, changed, theirs: now.content, kind: entry.base, ...m, how: m.conflicts.length ? "conflict" : m.how })
     }
     for (const [path, f] of theirs) if (!lock.files[path]) files.push({ path, how: project.has(path) ? "untracked" : "new", text: f.content, theirs: f.content, conflicts: [], notes: [] })
-    out.push({ item: name, files, dependencies: r.dependencies, cssVars: r.cssVars, css: r.css, note: r.note })
+    // Something it did not need before comes along as an item of its own.
+    for (const f of r.files) if (f.item !== name && !lock.files[f.path] && !project.has(f.path)) files.push({ path: f.path, item: f.item, how: "new", text: f.content, theirs: f.content, conflicts: [], notes: [] })
+    out.push({ item: name, needs: [...new Set(r.files.map((f) => f.item))].filter((n) => n !== name && n.startsWith(`${OURS}/`)), files, dependencies: r.dependencies, cssVars: r.cssVars, css: r.css, note: r.note })
   }
   void io
   return { config, items: out }
@@ -209,29 +241,35 @@ function wouldChange(mine, result) {
 export async function update(project, names, { io, dryRun = false, force = false, install = false, json = false }) {
   const { config, items } = await plan(project, names, io)
   const report = { updated: [], kept: [], waiting: [], failed: [] }
+  // Helpers first. What needs one that is still waiting waits too, or the two would not fit.
+  items.sort((a, b) => (a.needs?.length ?? 0) - (b.needs?.length ?? 0))
+  const held = new Set()
   for (const it of items) {
     if (it.error) { report.failed.push({ item: it.item, reason: it.error }); continue }
     const active = it.files.filter((f) => !["deleted", "gone", "untracked"].includes(f.how)), writes = active.filter((f) => ["theirs", "merged", "new"].includes(f.how))
     for (const f of it.files) { if (f.how === "gone") io.out(`! ${f.path} is no longer part of ${it.item}. It stays, and will not be updated any more.`); if (f.how === "untracked") io.out(`! ${f.path} now belongs to ${it.item}, but you already have a file there. It was left alone.`) }
+    const waitsFor = it.needs.filter((n) => held.has(n))
+    if (waitsFor.length && (writes.length || active.some((f) => f.how === "conflict"))) { held.add(it.item); report.failed.push({ item: it.item, reason: `needs the new ${waitsFor.join(", ")} first, which is waiting for you.` }); continue }
     const guesses = writes.filter((f) => f.kind === "inferred"), stuck = active.filter((f) => f.how === "conflict")
     if (!writes.length && !stuck.length) { report.kept.push(it.item); if (!dryRun) for (const f of active) if (f.theirs && project.base(f.path) !== f.theirs) project.record(f.path, { item: it.item, text: f.theirs, kind: f.kind === "inferred" ? "inferred" : "installed", mark: mark(f.theirs, f.path) }); continue }
 
     if (stuck.length || guesses.length) {
       const files = [...stuck, ...guesses].map((f) => ({ path: f.path, reasons: stuck.includes(f) ? f.conflicts.map(words) : [], losing: stuck.includes(f) ? undefined : wouldChange(project.read(f.path), f.text), accept: sha(f.text), kind: f.kind }))
       if (!dryRun) for (const f of active) if (f.how !== "yours" && f.how !== "same") project.commit([{ path: `${HOME}/conflicts/${f.path}.conflict`, text: f.text }, { path: `${HOME}/conflicts/${f.path}.theirs`, text: f.theirs }, { path: `${HOME}/conflicts/${f.path}.json`, text: JSON.stringify({ item: it.item, state: stuck.includes(f) ? "conflict" : f.kind === "inferred" ? "preview" : "ready", accept: sha(f.text) }) + "\n" }])
+      held.add(it.item)
       report.waiting.push({ item: it.item, files })
       continue
     }
     const missing = project.missing(it.dependencies)
-    if (missing.length && !install) { report.failed.push({ item: it.item, reason: `needs ${missing.join(", ")}. Run "${project.installCommand(missing).join(" ")}" first, or add --install.` }); continue }
+    if (missing.length && !install) { held.add(it.item); report.failed.push({ item: it.item, reason: `needs ${missing.join(", ")}. Run "${project.installCommand(missing).join(" ")}" first, or add --install.` }); continue }
     const dirty = force || dryRun ? [] : project.dirty(writes.filter((f) => f.how !== "new").map((f) => f.path))
-    if (dirty.length) { report.failed.push({ item: it.item, reason: `${dirty.join(", ")} has changes that are not committed. Commit them first, or use --force (a copy goes to ${HOME}/backup).` }); continue }
+    if (dirty.length) { held.add(it.item); report.failed.push({ item: it.item, reason: `${dirty.join(", ")} has changes that are not committed. Commit them first, or use --force (a copy goes to ${HOME}/backup).` }); continue }
     if (!dryRun) {
       if (missing.length) project.install(missing)
       const changes = writes.map((f) => ({ path: f.path, text: f.text })), css = config.tailwind.css
       if (css && project.has(css)) { const after = await renderCss(project.read(css), it, config); if (after !== project.read(css)) changes.push({ path: css, text: after }) }
       project.commit(changes)
-      for (const f of active) project.record(f.path, { item: it.item, text: f.theirs, kind: "installed", mark: mark(f.theirs, f.path) })
+      for (const f of active) { project.record(f.path, { item: f.item ?? it.item, text: f.theirs, kind: "installed", mark: mark(f.theirs, f.path) }); project.lock.items[f.item ?? it.item] ??= { since: today() } }
     }
     report.updated.push({ item: it.item, files: writes.map((f) => ({ path: f.path, how: f.how })), notes: writes.flatMap((f) => f.notes) })
     if (it.note) io.out(it.note)

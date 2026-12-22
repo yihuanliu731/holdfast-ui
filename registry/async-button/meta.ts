@@ -26,7 +26,7 @@ export const meta: Meta = {
     of: "AsyncButton",
     items: [
       { name: "action", type: "() => unknown", description: { en: "The work to do. The button follows the promise it returns.", zh: "要执行的事。按钮跟着它返回的 promise 走。" } },
-      { name: "status", type: '"idle" | "pending" | "success" | "error"', description: { en: "Set this to drive the button yourself.", zh: "自己控制状态时传。" } },
+      { name: "status", type: '"idle" | "pending" | "success" | "error"', description: { en: "Set this to drive the button yourself. It stays on “Try again” until you set `idle` again, so do that when the person changes something.", zh: "自己控制状态时传。出错后会一直停在「重试」，直到你改回 `idle`，所以内容一改就要复位。" } },
       { name: "onStatusChange", type: "(status) => void", description: { en: "Called on every change.", zh: "状态每变一次调用一次。" } },
       { name: "onError", type: "(error) => void", description: { en: "Called with what `action` threw.", zh: "`action` 抛错时调用。" } },
       { name: "successDuration", type: "number", default: "1600", description: { en: "How long “Done” stays, in milliseconds.", zh: "「完成了」停留多少毫秒。" } },
