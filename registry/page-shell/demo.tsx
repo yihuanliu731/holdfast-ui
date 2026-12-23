@@ -1,8 +1,11 @@
 import * as React from "react"
-import { ActivityIcon, FolderIcon, HouseIcon, SettingsIcon } from "lucide-react"
+import { ActivityIcon, BellIcon, FolderIcon, HouseIcon, SettingsIcon, WavesIcon } from "lucide-react"
+import { cn } from "cn"
 
+import { Button } from "@/registry/base-nova/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/registry/base-nova/ui/card"
 import { useLocale } from "@/registry/base-nova/lib/holdfast-ui/labels"
+import { StatusTag } from "@/registry/base-nova/components/holdfast-ui/status-tag"
 import { PageHeader, PageShell, type PageShellNavGroup, type PageShellProps } from "@/registry/base-nova/components/holdfast-ui/page-shell"
 
 /** The demo's own words, in the language of the page. */
@@ -22,6 +25,35 @@ const navFor = (t: (en: string, cn: string) => string): PageShellNavGroup[] => [
   { label: t("Workspace", "工作区"), items: [{ label: t("Settings", "设置"), href: "#/settings", icon: <SettingsIcon aria-hidden /> }] },
 ]
 
+/** A person without a photo: the initial on one of the chart colours. */
+export function Face({ name, at = 0, className }: { name: string; at?: number; className?: string }) {
+  const hue = `var(--chart-${(at % 5) + 1})`
+  return (
+    <span aria-hidden className={cn("grid size-6 shrink-0 place-items-center rounded-full text-xs font-medium text-background", className)} style={{ background: `linear-gradient(150deg, color-mix(in oklab, ${hue}, var(--background) 34%), ${hue} 72%)` }}>
+      {name.slice(0, 1)}
+    </span>
+  )
+}
+
+const Brand = () => (
+  <>
+    <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground"><WavesIcon className="size-4" /></span>
+    Kelp
+  </>
+)
+
+function Account({ name }: { name: string }) {
+  return (
+    <div className="flex items-center gap-2 text-sm">
+      <Face name={name} at={3} className="size-8" />
+      <div className="min-w-0 leading-snug">
+        <p className="truncate font-medium">{name}</p>
+        <p className="truncate text-xs text-muted-foreground">me@example.com</p>
+      </div>
+    </div>
+  )
+}
+
 /** The sample site the layout demos sit in, so that they look like one product. */
 export function Frame({ at = "#/projects", children, ...props }: { at?: string; children: React.ReactNode } & Partial<PageShellProps>) {
   const [current, setCurrent] = React.useState(at)
@@ -32,7 +64,14 @@ export function Frame({ at = "#/projects", children, ...props }: { at?: string; 
     return () => window.removeEventListener("hashchange", follow)
   }, [])
   return (
-    <PageShell brand="Kelp" nav={navFor(t)} current={current} footer={<p className="text-sm text-muted-foreground">{t("Ada Lovelace", "林夏")}</p>} {...props}>
+    <PageShell
+      brand={<Brand />}
+      nav={navFor(t)}
+      current={current}
+      footer={<Account name={t("Ada Park", "林夏")} />}
+      actions={<Button variant="ghost" size="icon-sm" aria-label={t("Notifications", "通知")} className="text-muted-foreground pointer-coarse:size-11"><BellIcon aria-hidden /></Button>}
+      {...props}
+    >
       {children}
     </PageShell>
   )
@@ -40,19 +79,54 @@ export function Frame({ at = "#/projects", children, ...props }: { at?: string; 
 
 function Sample({ title }: { title?: string }) {
   const t = useT()
+  const numbers = [
+    [t("Visits this week", "本周访问"), "8,039", "+12%"],
+    [t("Deploys", "部署次数"), "14", "+3"],
+    [t("Median load time", "加载时间中位数"), t("1.2 s", "1.2 秒"), t("−0.3 s", "−0.3 秒")],
+  ]
+  const events = [
+    [t("Grace", "周远"), t("published the new pricing page", "发布了新的价格页"), t("12 min ago", "12 分钟前")],
+    [t("Linus", "沈南"), t("changed the domain to harbour.example", "把域名改成了 harbour.example"), t("2 h ago", "2 小时前")],
+    [t("Margaret", "顾青"), t("invited two people", "邀请了两位成员"), t("yesterday", "昨天")],
+  ]
   return (
     <>
-      <PageHeader title={title ?? t("Harbour redesign", "港湾官网改版")} description={t("Everything about one project, on one page.", "一个项目的所有信息，都在这一页。")} />
-      {[t("Summary", "摘要"), t("Recent activity", "最近动态")].map((name) => (
-        <Card key={name}>
-          <CardHeader>
-            <CardTitle>
-              <h2>{name}</h2>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-muted-foreground">{t("Your content goes here.", "这里放你的内容。")}</CardContent>
-        </Card>
-      ))}
+      <PageHeader
+        title={title ?? t("Harbour redesign", "港湾官网改版")}
+        description={t("Everything about one project, on one page.", "一个项目的所有信息，都在这一页。")}
+        actions={<StatusTag tone="success">{t("Live", "已上线")}</StatusTag>}
+      />
+      <div className="grid gap-4 sm:grid-cols-3">
+        {numbers.map(([name, value, change]) => (
+          <Card key={name} size="sm">
+            <CardContent>
+              <p className="text-muted-foreground">{name}</p>
+              <p className="mt-1 flex items-baseline gap-2">
+                <span className="text-2xl font-semibold tracking-tight tabular-nums">{value}</span>
+                <span className="text-xs text-success tabular-nums">{change}</span>
+              </p>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            <h2>{t("Recent activity", "最近动态")}</h2>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ul className="flex flex-col divide-y">
+            {events.map(([who, what, when], index) => (
+              <li key={who} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                <Face name={who} at={index} className="size-7" />
+                <p className="min-w-0 flex-1 wrap-anywhere"><span className="font-medium">{who}</span> <span className="text-muted-foreground">{what}</span></p>
+                <span className="shrink-0 text-xs text-muted-foreground">{when}</span>
+              </li>
+            ))}
+          </ul>
+        </CardContent>
+      </Card>
     </>
   )
 }

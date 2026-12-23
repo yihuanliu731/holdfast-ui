@@ -100,13 +100,14 @@ export function PageForm({ title, description, children, validate, onSubmit, dir
   }
 
   return (
-    <div data-slot="page-form" className={cn("flex w-full min-w-0 flex-col gap-4", className)}>
+    <div data-slot="page-form" className={cn("flex w-full min-w-0 flex-col gap-6", className)}>
       <PageHeader title={title} description={description} />
       <form noValidate onSubmit={submit} className="flex min-w-0 flex-col gap-4">
         <FormSummary errors={errors} attempt={attempt} />
         <Card>
-          <CardContent className="flex min-w-0 flex-col gap-1">{children(error)}</CardContent>
-          <CardFooter className="flex-col items-stretch gap-3">
+          {/* The last row keeps a line free for its error, which is room enough. */}
+          <CardContent className="-mb-2 flex min-w-0 flex-col gap-1">{children(error)}</CardContent>
+          <CardFooter className="flex-col items-stretch gap-3 bg-transparent">
             {failure !== undefined && (
               <div role="alert" className="flex gap-2 text-destructive">
                 <CircleAlertIcon aria-hidden className="mt-1 size-4 shrink-0" />

@@ -48,7 +48,7 @@ export default function Updates() {
         <Steps>{[t("The original you installed is kept in your project.", "装的时候把原版存在你的项目里。"), t("The new upstream version is rendered in memory with your settings. Nothing is installed to do it.", "上游新版按你的配置在内存里生成，不装任何东西。"), t("All three are put into the same format, so a formatter run does not turn every line into a conflict.", "三份先统一格式，不然跑过格式化的项目每行都冲突。"), t("Imports merge as a set. Class names merge one by one.", "import 按集合合，类名一个个合。"), <Rich key="check">{t("The result is checked: it must parse, no name may be doubled and no import missing, and every class name you changed must still be on the element you changed.", "合完复查：语法要对，名字不能重复，导入不能缺，你改过的每个类名都要还在原来那个元素上。")}</Rich>]}</Steps>
       </Section>
       <Section id="measured" title={t("How often it works by itself", "多少能自动合好")} intro={<Rich>{t(`Every shadcn/ui component that changed between ${from} and ${to}, in the Base UI style, exactly as \`shadcn add\` delivers it. A script edits it, then it is updated. Each row counts the components that have that thing to edit.`, `取 ${from} 到 ${to} 之间变过的全部 shadcn/ui 组件（Base UI 样式，就是官方命令装下来的那份），用脚本改一遍，再更新。每一行只算有这样东西可改的组件。`)}</Rich>}>
-        <div className={`${rows} overflow-x-auto`}>
+        <div tabIndex={0} role="group" aria-label={t("Results", "结果表")} className={`${rows} overflow-x-auto outline-none focus-visible:ring-3 focus-visible:ring-ring/50`}>
           <table className="w-full text-sm">
             <thead className="border-b text-left text-muted-foreground"><tr>{[t("What was edited", "改了什么"), "git merge-file", "regpick 0.93", "holdfast-ui"].map((h, i) => <th key={h} scope="col" className={`px-5 py-3 font-medium ${i ? "text-right" : ""}`}>{h}</th>)}</tr></thead>
             <tbody className="divide-y">

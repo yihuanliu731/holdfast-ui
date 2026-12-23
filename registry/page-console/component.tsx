@@ -51,7 +51,7 @@ export interface PageConsoleProps {
 export function PageConsole({ title, description, actions, tasks, selected, onSelect, approvals, plan, timeline, empty, labels, className }: PageConsoleProps) {
   const t = useLabels(pageConsoleLabels, labels)
   return (
-    <div data-slot="page-console" className={cn("@container flex w-full min-w-0 flex-col gap-4", className)}>
+    <div data-slot="page-console" className={cn("@container flex w-full min-w-0 flex-col gap-4 *:data-[slot=page-header]:mb-2", className)}>
       <PageHeader title={title} description={description} actions={actions} />
       {/* First in the page and on the screen: these are what stops the work. */}
       {approvals && <ApprovalList {...approvals} />}
@@ -72,11 +72,13 @@ export function PageConsole({ title, description, actions, tasks, selected, onSe
                         variant="ghost"
                         aria-current={task.id === selected ? "true" : undefined}
                         onClick={() => onSelect(task.id)}
-                        className={cn(touch, "h-auto w-full shrink flex-col items-start gap-1 border-transparent py-2 text-left whitespace-normal aria-[current=true]:border-border aria-[current=true]:bg-muted")}
+                        className={cn(touch, "h-auto w-full shrink flex-col items-start gap-1.5 border-transparent px-2.5 py-2.5 text-left whitespace-normal aria-[current=true]:bg-muted")}
                       >
                         <span className="max-w-full wrap-anywhere">{task.title}</span>
-                        <StatusTag tone={task.tone}>{task.status}</StatusTag>
-                        {task.detail && <span className="max-w-full text-xs font-normal text-muted-foreground wrap-anywhere">{task.detail}</span>}
+                        <span className="flex max-w-full flex-wrap items-center gap-x-2 gap-y-1">
+                          <StatusTag tone={task.tone}>{task.status}</StatusTag>
+                          {task.detail && <span className="min-w-0 text-xs font-normal text-muted-foreground wrap-anywhere">{task.detail}</span>}
+                        </span>
                       </Button>
                     </li>
                   ))}

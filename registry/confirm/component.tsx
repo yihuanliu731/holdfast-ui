@@ -264,6 +264,7 @@ function Hosted({ request }: { request: Request }) {
   }
 
   const run = async () => {
+    if (progress.has(request) && progress.get(request) !== "failed") return
     if (!onConfirm) return settle(true)
     progress.set(request, "running")
     setBusy(true)

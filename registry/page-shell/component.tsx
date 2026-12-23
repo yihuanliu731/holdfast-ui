@@ -98,7 +98,7 @@ function Navigation({ brand, nav, footer, active, renderLink, t }: Pick<PageShel
   return (
     <Sidebar>
       <SidebarHeader className="flex-row items-center gap-2 px-4 py-3">
-        <div className="min-w-0 flex-1 text-base font-semibold wrap-anywhere">{brand}</div>
+        <div className="flex min-h-7 min-w-0 flex-1 items-center gap-2 text-base font-semibold wrap-anywhere">{brand}</div>
         {/* The drawer has no close button of its own, and a touch screen reader has no Escape. */}
         {isMobile && (
           <Button variant="ghost" size="icon-sm" aria-label={t.closeMenu} className={touch} onClick={() => setOpenMobile(false)}>
@@ -134,7 +134,7 @@ function Navigation({ brand, nav, footer, active, renderLink, t }: Pick<PageShel
           ))}
         </nav>
       </SidebarContent>
-      {footer && <SidebarFooter className="px-4 py-3">{footer}</SidebarFooter>}
+      {footer && <SidebarFooter className="border-t border-sidebar-border px-4 py-3">{footer}</SidebarFooter>}
     </Sidebar>
   )
 }
@@ -161,7 +161,7 @@ export function PageShell({ brand, nav, current, renderLink, footer, location, a
       </a>
       <Navigation brand={brand} nav={nav} footer={footer} active={active} renderLink={renderLink} t={t} />
       <div data-slot="page-shell" className="flex min-w-0 flex-1 flex-col bg-background">
-        <header className="sticky top-0 z-10 flex min-h-12 items-center gap-2 border-b bg-background px-4 py-2 sm:px-6">
+        <header className="sticky top-0 z-10 flex min-h-12 items-center gap-2 border-b bg-background/85 px-4 py-2 backdrop-blur-md sm:px-6">
           <SidebarTrigger aria-label={t.menu} className={cn(touch, "-ml-1.5 shrink-0")} />
           <div className="min-w-0 flex-1 truncate text-sm font-medium">{location ?? active?.label}</div>
           {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
@@ -188,8 +188,8 @@ export function PageHeader({ title, description, actions }: PageHeaderProps) {
   return (
     <div data-slot="page-header" className="flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-0 flex-1 basis-60">
-        <h1 className="text-2xl font-semibold wrap-anywhere">{title}</h1>
-        {description && <p className="text-sm text-muted-foreground wrap-anywhere">{description}</p>}
+        <h1 className="text-2xl leading-tight font-semibold wrap-anywhere">{title}</h1>
+        {description && <p className="mt-1 text-sm text-muted-foreground wrap-anywhere">{description}</p>}
       </div>
       {actions && <div className="flex max-w-full flex-wrap items-center gap-2">{actions}</div>}
     </div>

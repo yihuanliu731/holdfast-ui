@@ -204,7 +204,7 @@ import { Input } from "@/components/ui/input"
 </div>
 ```
 
-FormRow: `label` ReactNode; `children` (control) => ReactNode; `hint` ReactNode; `error` ReactNode; `required` boolean = false; `id` string; `labelPosition` "top" | "left" = "top"; `labels` { required, summary }
+FormRow: `label` ReactNode; `children` (control) => ReactNode; `hint` ReactNode; `error` ReactNode; `required` boolean = false; `id` string; `labelPosition` "top" | "left" | "apart" = "top"; `labels` { required, summary }
 
 FormSummary: `errors` { id, label, message }[]; `attempt` number; `labels` { required, summary }
 
@@ -308,7 +308,7 @@ const [digest, setDigest] = useState(saved)
 
 <PageSettings title="Settings">
   <SettingsGroup title="Email" dirty={digest !== saved} onSave={async () => { await api.save({ digest }); setSaved(digest) }}>
-    <FormRow label="Weekly digest">{(control) => <Checkbox {...control} checked={digest} onCheckedChange={setDigest} />}</FormRow>
+    <FormRow label="Weekly digest" labelPosition="apart">{(control) => <Checkbox {...control} checked={digest} onCheckedChange={setDigest} />}</FormRow>
   </SettingsGroup>
   <DangerZone>
     <DangerAction title="Delete workspace" actionLabel="Delete workspace" ask={{ title: "Delete the workspace?", consequences: ["12 projects", "Access for 4 teammates"] }} run={api.remove} />

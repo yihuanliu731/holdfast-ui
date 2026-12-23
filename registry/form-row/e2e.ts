@@ -122,3 +122,18 @@ test("puts the label beside the control on a wide screen and above it on a narro
     else expect(label.y + label.height).toBeLessThanOrEqual(input.y)
   }
 })
+
+test("apart: the control sits at the far end, also on a phone, and an error gets a line of its own", async ({ page }) => {
+  for (const width of [900, 390]) {
+    await open(page, { c: "form-row", demo: "apart", width })
+    const row = rows(page).nth(1)
+    const box = (await row.boundingBox())!, control = (await page.getByRole("checkbox", { name: "Weekly digest" }).boundingBox())!
+    expect(Math.abs(box.x + box.width - control.x - control.width)).toBeLessThanOrEqual(1)
+    const label = (await row.locator("label").boundingBox())!
+    expect(label.x + label.width).toBeLessThan(control.x)
+    await page.getByRole("button", { name: "Toggle errors" }).click()
+    const error = (await row.getByText("Pick at least one.").boundingBox())!
+    expect(error.y).toBeGreaterThanOrEqual(control.y + control.height - 1)
+    await expect(page.getByRole("checkbox", { name: "Weekly digest" })).toHaveAccessibleDescription(/Every Monday\..*Pick at least one\./)
+  }
+})

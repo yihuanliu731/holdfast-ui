@@ -39,7 +39,7 @@ import { Input } from "@/components/ui/input"
         { name: "error", type: "ReactNode", description: { en: "What is wrong and what to do. Empty means fine.", zh: "哪里不对、怎么改。空着就是没问题。" } },
         { name: "required", type: "boolean", default: "false", description: { en: "Shows “Required” and sets `aria-required`. It does not validate.", zh: "显示「必填」并设置 `aria-required`。不做校验。" } },
         { name: "id", type: "string", description: { en: "The control’s id, for `FormSummary` to link to.", zh: "控件的 id，`FormSummary` 靠它跳过来。" } },
-        { name: "labelPosition", type: '"top" | "left"', default: '"top"', description: { en: "`left` applies from 640 px up.", zh: "`left` 在 640 像素以上生效。" } },
+        { name: "labelPosition", type: '"top" | "left" | "apart"', default: '"top"', description: { en: "`left` puts both side by side from 640 px up. `apart` is for settings: the control at the far end, a line between rows, and no line kept free for an error.", zh: "`left` 在 640 像素以上左右并排。`apart` 给设置页用：控件靠最右，行与行之间有细线，不给报错预留一行。" } },
         { name: "labels", type: "{ required, summary }", description: { en: "Replace the built-in texts.", zh: "换掉自带的文字。" } },
       ],
     },
@@ -58,10 +58,10 @@ import { Input } from "@/components/ui/input"
   ],
   reducedMotion: { en: "Nothing moves.", zh: "本来就没有动画。" },
   knobs: [
-    { prop: "labelPosition", kind: "choice", options: ["top", "left"], default: "top", label: { en: "Label", zh: "标签位置" } },
+    { prop: "labelPosition", kind: "choice", options: ["top", "left", "apart"], default: "top", label: { en: "Label", zh: "标签位置" } },
     { prop: "required", kind: "toggle", default: true, label: { en: "Required", zh: "必填" } },
     { prop: "showError", kind: "toggle", default: false, label: { en: "Show an error", zh: "显示报错" } },
   ],
   credits: [{ name: "GOV.UK Design System, error summary", url: "https://design-system.service.gov.uk/components/error-summary/", note: { en: "List the errors at the top, link each to its field, and move focus there.", zh: "在顶部列出错误，逐条链到输入框，焦点移过去。" } }],
-  changelog: [{ version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
+  changelog: [{ version: "0.2.0", date: "2026-12-23", note: { en: "New: `labelPosition=\"apart\"` for settings.", zh: "新增 `labelPosition=\"apart\"`，给设置页用。" } }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
 }

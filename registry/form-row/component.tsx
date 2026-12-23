@@ -28,8 +28,8 @@ export interface FormRowProps extends Omit<React.ComponentProps<"div">, "childre
   required?: boolean
   /** The id of the control. Set it when a `FormSummary` has to link here. */
   id?: string
-  /** `left` applies from 640 px up; narrower screens always stack. */
-  labelPosition?: "top" | "left"
+  /** `left` puts both side by side from 640 px up. `apart` is the row of a settings page: the control at the far end, a line between rows, no line kept free for an error. */
+  labelPosition?: "top" | "left" | "apart"
   labels?: Partial<(typeof formRowLabels)["en"]>
   children: (control: FormRowControlProps) => React.ReactNode
 }
@@ -44,15 +44,22 @@ export function FormRow({ label, hint, error, required = false, id, labelPositio
   const errorId = `${own}-error`
   const describedBy = [shown(hint) && hintId, shown(error) && errorId].filter(Boolean).join(" ")
   const left = labelPosition === "left"
+  const apart = labelPosition === "apart"
 
   return (
     <div
       data-slot="form-row"
-      className={cn("grid w-full grid-cols-[minmax(0,1fr)] gap-1.5", left && "sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-x-4", className)}
+      data-label={labelPosition}
+      className={cn(
+        "w-full",
+        apart ? "flex flex-wrap items-center gap-x-6 gap-y-1.5 border-t py-3 first:border-t-0 first:pt-0 last:pb-0" : "grid grid-cols-[minmax(0,1fr)] gap-1.5",
+        left && "sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-x-4",
+        className
+      )}
       {...props}
     >
       {/* The padding lines the label text up with the text inside a 32 px (touch: 44 px) control. */}
-      <div data-slot="form-row-heading" className={cn("flex min-w-0 flex-col gap-1", left && "sm:pt-1.5 sm:pointer-coarse:pt-3")}>
+      <div data-slot="form-row-heading" className={cn("flex min-w-0 flex-col gap-1", apart && "flex-1 basis-40 gap-0.5", left && "sm:pt-1.5 sm:pointer-coarse:pt-3")}>
         <Label htmlFor={controlId} className="flex-wrap items-baseline gap-x-1.5 gap-y-0 leading-5 wrap-anywhere">
           {label}
           {/* Hidden from screen readers, which hear `aria-required` on the control. */}
@@ -60,12 +67,12 @@ export function FormRow({ label, hint, error, required = false, id, labelPositio
         </Label>
         {shown(hint) && <div id={hintId} className="text-sm text-muted-foreground wrap-anywhere">{hint}</div>}
       </div>
-      <div className="flex min-w-0 flex-col gap-1.5">
-        <div className="flex min-w-0 flex-col items-start *:max-w-full">
+      <div className={apart ? "contents" : "flex min-w-0 flex-col gap-1.5"}>
+        <div className={cn("flex min-w-0 flex-col items-start *:max-w-full", apart && "max-w-full")}>
           {children({ id: controlId, "aria-describedby": describedBy || undefined, "aria-invalid": shown(error) || undefined, "aria-required": required || undefined })}
         </div>
         {/* Always there and one line high, so an error does not push the page down. */}
-        <div id={errorId} data-slot="form-row-error" aria-live="polite" className="min-h-5 text-sm/5 text-destructive wrap-anywhere">
+        <div id={errorId} data-slot="form-row-error" aria-live="polite" className={cn("min-h-5 text-sm/5 text-destructive wrap-anywhere", apart && "basis-full empty:absolute")}>
           {shown(error) && (
             <div className="flex gap-1.5">
               <CircleAlertIcon aria-hidden className="mt-0.5 size-4 shrink-0" />

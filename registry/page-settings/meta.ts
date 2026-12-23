@@ -25,7 +25,7 @@ const [digest, setDigest] = useState(saved)
 
 <PageSettings title="Settings">
   <SettingsGroup title="Email" dirty={digest !== saved} onSave={async () => { await api.save({ digest }); setSaved(digest) }}>
-    <FormRow label="Weekly digest">{(control) => <Checkbox {...control} checked={digest} onCheckedChange={setDigest} />}</FormRow>
+    <FormRow label="Weekly digest" labelPosition="apart">{(control) => <Checkbox {...control} checked={digest} onCheckedChange={setDigest} />}</FormRow>
   </SettingsGroup>
   <DangerZone>
     <DangerAction title="Delete workspace" actionLabel="Delete workspace" ask={{ title: "Delete the workspace?", consequences: ["12 projects", "Access for 4 teammates"] }} run={api.remove} />
@@ -80,5 +80,5 @@ const [digest, setDigest] = useState(saved)
   reducedMotion: { en: "The spinner stands still.", zh: "转圈图标停住不转。" },
   knobs: [{ prop: "outcome", kind: "choice", options: ["success", "failure"], default: "success", label: { en: "Saving", zh: "保存结果" } }],
   credits: [],
-  changelog: [{ version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
+  changelog: [{ version: "0.2.0", date: "2026-12-23", note: { en: "New look: no grey foot, and settings with the control at the far end.", zh: "新外观：去掉灰色的底栏，控件靠最右。" } }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
 }

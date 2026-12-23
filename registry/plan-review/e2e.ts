@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test"
-import { expect, expectFocusKept, hammer, open, test } from "../../tests/helpers"
+import { expect, expectFocusKept, hammer, open, pressBeforeRedraw, test } from "../../tests/helpers"
 
 const step = (page: Page, text: string) => page.getByRole("listitem").filter({ hasText: text })
 const run = (page: Page) => page.getByRole("button", { name: /^(Run|Running…|Finished)$/ })
@@ -98,4 +98,12 @@ test("says so when the run could not be started, and starts on the next try", as
   await page.getByRole("button", { name: "Run", exact: true }).click()
   await expect(page.getByRole("alert")).toHaveCount(0)
   await expect(page.getByRole("button", { name: "Running…" })).toBeVisible()
+})
+
+test("a press between the plan being handed over and the screen saying so does not start it twice", async ({ page }) => {
+  await open(page, { c: "plan-review", demo: "slow" })
+  await pressBeforeRedraw(run(page))
+  await run(page).click()
+  await expect(run(page)).toHaveText("Running…")
+  await expect(page.getByTestId("calls")).toHaveText("1")
 })

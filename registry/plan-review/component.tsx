@@ -128,6 +128,7 @@ export function PlanReview({ steps, decisions: controlled, defaultDecisions = {}
   const run = useFrozenRun(steps, approved, running)
   const phase = running ? "running" : run ? "done" : "reviewing"
   const starting = React.useRef(false)
+  const [starts, setStarts] = React.useState(0)
   const [problem, setProblem] = React.useState<string>()
   const runButton = React.useRef<HTMLButtonElement>(null)
   const lastFocus = React.useRef<Element>(null)
@@ -151,6 +152,11 @@ export function PlanReview({ steps, decisions: controlled, defaultDecisions = {}
   const blocked = !steps.length ? t.empty : undecided ? t.undecided(undecided) : !approved.length ? t.allSkipped : ""
   const unavailable = phase !== "reviewing" || !!blocked
 
+  // Free again only once the screen shows what came of it, or a press in between would start the plan twice.
+  React.useLayoutEffect(() => {
+    starting.current = false
+  }, [starts])
+
   const start = async () => {
     if (unavailable || starting.current) return
     starting.current = true
@@ -161,7 +167,7 @@ export function PlanReview({ steps, decisions: controlled, defaultDecisions = {}
       const reason = cause instanceof Error ? cause.message : typeof cause === "string" ? cause : ""
       setProblem(reason ? `${t.notStarted} ${reason}` : t.notStarted)
     } finally {
-      starting.current = false
+      setStarts((n) => n + 1)
     }
   }
 

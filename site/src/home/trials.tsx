@@ -75,7 +75,7 @@ export function Trial() {
         <p>{t("The pages are another matter. Another AI (the same model, looking only at the pictures and not told which set was which) compared nine pages with nine. Its verdict: with the Skill they are “much more” consistent and “clearly” better, most of all on a phone. Without it, three of nine lose columns off the edge there, and one of the three pages for chasing payments loses its overdue marks. That is one AI’s opinion of pictures you can see below.", "页面本身就不一样了。另一个 AI（同样的模型，只看图，不知道哪组是哪组）比较了两组各 9 页，结论是：装了的那组一致得多，页面也明显更好，手机上尤其明显。没装的 9 页里有 3 页在手机上看不全，三个催款页里有一个连「逾期」的标记都没了。这只是一个 AI 看图的意见，图都在下面，你可以自己比。")}</p>
         <p className="text-muted-foreground">{t("What it held against the pages with the Skill: wording and small placements still differ, some toolbars wrap on a phone, and one page shows a name twice.", "它对装了的那组也有意见：文案和按钮的小位置仍有出入，手机上有的工具条会折行，有一页把名字显示了两遍。")}</p>
       </div>
-      <div className="overflow-x-auto rounded-xl border bg-card">
+      <div tabIndex={0} role="group" aria-label={t("Results", "结果表")} className="overflow-x-auto rounded-xl border bg-card outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
         <table className="w-full text-sm">
           <thead className="border-b text-left text-muted-foreground"><tr><th scope="col" className="px-4 py-2 font-medium">{t("What a browser test saw", "浏览器测试看到的")}</th>{rows.map(([id, name]) => <th key={id} scope="col" className="px-4 py-2 text-right font-medium">{name}</th>)}</tr></thead>
           <tbody className="divide-y">

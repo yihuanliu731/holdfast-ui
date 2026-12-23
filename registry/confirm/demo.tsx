@@ -90,6 +90,16 @@ export const demos: Record<string, () => React.ReactNode> = {
       </>
     )
   },
+  /** The caller holds the state, and closes only once the work is done. */
+  declared: () => {
+    const [open, setOpen] = React.useState(true), [runs, setRuns] = React.useState(0)
+    return (
+      <>
+        <ConfirmDialog open={open} onOpenChange={setOpen} title="Publish now?" confirmText="Publish" onConfirm={async () => { setRuns((n) => n + 1); await wait(50); setOpen(false) }} />
+        <output data-testid="runs">{runs}</output>
+      </>
+    )
+  },
   // A page inside an app that also has a host, as in the page layouts. The page's own host mounts first.
   leaving: () => {
     const [page, setPage] = React.useState("settings"), [runs, setRuns] = React.useState(0)

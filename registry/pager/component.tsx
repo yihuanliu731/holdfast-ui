@@ -169,8 +169,8 @@ function PageNumbers({ page, pageCount, total, pageSize, onPageChange, pageSizeO
             typeof slot === "number" ? (
               <li key={slot} className="hidden @xl:block">
                 <Button
-                  variant={slot === current ? "default" : "ghost"}
-                  className={cn(touch, "tabular-nums aria-disabled:cursor-default")}
+                  variant="ghost"
+                  className={cn(touch, "tabular-nums aria-disabled:cursor-default", slot === current ? "bg-foreground/8 hover:bg-foreground/8" : "text-muted-foreground")}
                   style={width}
                   aria-label={t.page(slot)}
                   aria-current={slot === current ? "page" : undefined}
@@ -216,13 +216,14 @@ function LoadMore({ hasMore, onLoadMore, loaded, total, auto = false, busy = fal
 
   // The observer and a click can both ask before the parent has had time to say it is busy.
   const asked = React.useRef(false)
+  const [answers, setAnswers] = React.useState(0)
   React.useEffect(() => {
     asked.current = false
-  }, [busy, loaded, error, hasMore])
+  }, [busy, loaded, error, hasMore, answers])
   const ask = (request: () => unknown) => {
     if (busy || asked.current) return
     asked.current = true
-    const answer = request(), again = () => { asked.current = false }
+    const answer = request(), again = () => setAnswers((n) => n + 1)
     // Nothing above changes when `busy` is not passed and the same error comes back.
     if (answer instanceof Promise) answer.finally(again)
     else setTimeout(again, 500)
