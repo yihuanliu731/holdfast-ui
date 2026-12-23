@@ -1,21 +1,21 @@
 # Design standard
 
-Generated from `design/`, version 0.1.1. Rules marked "checked" are counted by `holdfast-ui audit`. The others need eyes.
+Generated from `design/`, version 0.2.0. Rules marked "checked" are counted by `holdfast-ui audit`. The others need eyes.
 
 ## Colour
 
 - **C1** (checked) Use the named variables only: `bg-card`, `text-muted-foreground`, `border`, `text-destructive`. Never a hex value or a palette class such as `gray-500`.
   Good: `<p className="text-muted-foreground">`  Bad: `<p className="text-gray-500">`
-- **C2** The accent (`primary`) is for the main action, the current selection, links and focus. Nothing else.
+- **C2** The accent (`primary`) is for the main action and links. The current item is a quiet `bg-accent` or `bg-muted`. Bright colour belongs to status and data, not to decoration.
   Good: `<Button>Save</Button>, <a className="text-primary">`  Bad: `<Card className="bg-primary">`
 - **C3** One main button per screen. The rest are `outline`, `secondary` or `ghost`.
   Good: `<Button variant="outline">Cancel</Button> <Button>Save</Button>`  Bad: `<Button>Preview</Button> <Button>Share</Button> <Button>Save</Button>`
-- **C4** Status is never colour alone. Use `status-tag`, or put an icon or a word next to it. A state keeps its tone on every page.
+- **C4** Status is never colour alone. Use `status-tag`, or put an icon or a word next to it. A state keeps its tone on every page. Words take `text-warning`, dots and soft grounds the livelier `warning-vivid`.
   Good: `<StatusTag tone="danger">Overdue</StatusTag>`  Bad: `<span className="size-2 rounded-full bg-destructive" />`
 
 ## Type
 
-- **T1** (checked) Six sizes: `text-xs` 12, `text-sm` 14, `text-base` 16, `text-xl` 20, `text-2xl` 24, `text-3xl` 30.
+- **T1** (checked) Six sizes: `text-xs` 12, `text-sm` 14, `text-base` 16, `text-xl` 20, `text-2xl` 24, `text-3xl` 30. The one headline of a landing page may go up to `text-6xl`.
   Good: `text-sm`  Bad: `text-[13px]`
 - **T2** Page title `text-2xl font-semibold`. Section title `text-base font-semibold`. Card title `text-sm font-medium`. Body and controls `text-sm`. Notes `text-xs text-muted-foreground`.
   Good: `<h1 className="text-2xl font-semibold">`  Bad: `<h1 className="text-lg font-bold">`
@@ -35,9 +35,9 @@ Generated from `design/`, version 0.1.1. Rules marked "checked" are counted by `
 
 ## Shape and depth
 
-- **P1** (checked) Controls `rounded-lg`, cards and dialogs `rounded-xl`, `rounded-full` only for tags and avatars.
+- **P1** (checked) Controls `rounded-lg`, cards and dialogs `rounded-xl`, a panel that holds cards `rounded-2xl`, `rounded-full` only for tags and avatars. An inner corner is never rounder than the outer one: something 8 px inside a card takes the next step down.
   Good: `rounded-lg`  Bad: `rounded-[7px]`
-- **P2** Only things that float (menus, dialogs, toasts) have a shadow. Cards have a border.
+- **P2** Depth has three steps, and the theme sets them. Flat areas have no shadow. Cards have a hairline and a faint one. Only things that float (menus, dialogs, toasts) have a deep one.
   Good: `<Card>`  Bad: `<Card className="shadow-lg">`
 - **P3** Control heights: `h-7` compact, `h-8` normal, `h-9` large. On touch screens 44 px, which `holdfast-touch.css` takes care of.
   Good: `<Button size="sm">, <Button>, <Button size="lg">`  Bad: `<Button className="h-14">`

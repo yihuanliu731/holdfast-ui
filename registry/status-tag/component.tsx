@@ -16,13 +16,13 @@ export type StatusTone = "success" | "warning" | "danger" | "info" | "progress" 
 
 // Tick, triangle, square, circle, arc, dash: the outlines still differ at 12 px and without colour.
 const tones = {
-  success: { icon: CheckIcon, look: "bg-success/10 text-success dark:bg-success/15" },
-  warning: { icon: TriangleAlertIcon, look: "bg-warning/10 text-warning dark:bg-warning/15" },
-  danger: { icon: SquareXIcon, look: "bg-destructive/10 text-destructive dark:bg-destructive/15" },
-  info: { icon: InfoIcon, look: "bg-info/10 text-info dark:bg-info/15" },
+  success: { icon: CheckIcon, look: "border-success-vivid/25 bg-success-vivid/12 text-success" },
+  warning: { icon: TriangleAlertIcon, look: "border-warning-vivid/35 bg-warning-vivid/14 text-warning" },
+  danger: { icon: SquareXIcon, look: "border-destructive/20 bg-destructive/8 text-destructive" },
+  info: { icon: InfoIcon, look: "border-info-vivid/25 bg-info-vivid/10 text-info" },
   // Solid theme pairs: text in the accent colour on its own tint is not sure to be readable.
-  progress: { icon: LoaderCircleIcon, look: "bg-secondary text-secondary-foreground" },
-  neutral: { icon: MinusIcon, look: "bg-muted text-muted-foreground" },
+  progress: { icon: LoaderCircleIcon, look: "border-border bg-card text-card-foreground" },
+  neutral: { icon: MinusIcon, look: "border-transparent bg-muted text-muted-foreground" },
 }
 
 export interface StatusTagProps extends Omit<React.ComponentProps<typeof Badge>, "variant" | "render"> {
@@ -41,7 +41,7 @@ export function StatusTag({ tone = "neutral", trend, labels, className, children
     <Badge
       data-tone={tone}
       variant="outline"
-      className={cn("relative h-auto min-h-5 max-w-full shrink border-transparent text-left whitespace-normal tabular-nums wrap-anywhere [&>svg]:shrink-0", look, className)}
+      className={cn("relative h-auto min-h-5.5 max-w-full shrink text-left whitespace-normal tabular-nums wrap-anywhere [&>svg]:shrink-0 [&>svg]:stroke-[2.5]", look, className)}
       {...props}
     >
       {/* A neutral tag with a trend shows the arrow alone: the dash would add nothing. */}

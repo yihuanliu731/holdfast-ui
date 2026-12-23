@@ -35,6 +35,8 @@ const inBlock = (text) => BLOCK.exec(text.replace(/\r\n/g, "\n"))?.[0].slice(STA
 const read = (p) => fs.readFileSync(p, "utf8")
 const walk = (dir, base = dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name), base) : [path.relative(base, path.join(dir, e.name)).split(path.sep).join("/")]))
 const skillFiles = () => walk(path.join(PACKAGE, "skills/holdfast-ui")).map((f) => ({ path: `${SKILL}/${f}`, text: read(path.join(PACKAGE, "skills/holdfast-ui", f)) }))
+/** The finish of the parts is the same in every colour. */
+const withLook = (css) => `${css}\n${read(path.join(PACKAGE, "design/look.css"))}`
 const SHEET = `${HOME}/backup/init/stylesheet.css`
 const ownBase = (p) => `${HOME}/base/own/${p.replace(/^\./, "dot-")}.base`
 
@@ -85,7 +87,7 @@ function planTheme(project, config, accent) {
   const css = config.tailwind.css
   if (!css || !project.has(css)) throw new Stop("components.json does not say where the stylesheet is (tailwind.css).")
   const tokens = JSON.parse(read(path.join(PACKAGE, "design/tokens.json"))), theme = accent ? makeTheme(accent, tokens) : { light: tokens.light, dark: tokens.dark }
-  const text = accent ? themeCss(theme, { radius: tokens.radius }) : read(path.join(PACKAGE, "design/holdfast-ui.css"))
+  const text = accent ? withLook(themeCss(theme, { radius: tokens.radius })) : read(path.join(PACKAGE, "design/holdfast-ui.css"))
   const sheet = path.posix.join(path.posix.dirname(css), "holdfast-ui.css"), root = postcss.parse(project.read(css)), names = new Set([...Object.keys(tokens.light), "radius"].map((n) => `--${n}`)), removed = []
   // Their own values come after an import and would win, so they are set aside.
   for (const { rule, key } of colourRules(root)) {
@@ -205,7 +207,7 @@ export function updateOwn(project, { io, version, dryRun }) {
   const config = own.theme || own.touch
   for (const p of Object.keys(own.files)) {
     const kind = own.files[p].kind
-    if (kind === "css") { const name = path.posix.basename(p); if (name === "holdfast-touch.css") fresh.set(p, read(path.join(PACKAGE, "design", name))); else { const tokens = JSON.parse(read(path.join(PACKAGE, "design/tokens.json"))); fresh.set(p, own.theme?.accent ? themeCss(makeTheme(own.theme.accent, tokens), { radius: tokens.radius }) : read(path.join(PACKAGE, "design", name))) } }
+    if (kind === "css") { const name = path.posix.basename(p); if (name === "holdfast-touch.css") fresh.set(p, read(path.join(PACKAGE, "design", name))); else { const tokens = JSON.parse(read(path.join(PACKAGE, "design/tokens.json"))); fresh.set(p, own.theme?.accent ? withLook(themeCss(makeTheme(own.theme.accent, tokens), { radius: tokens.radius })) : read(path.join(PACKAGE, "design", name))) } }
   }
   void config
   for (const [p, text] of fresh) {

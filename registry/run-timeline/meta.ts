@@ -24,7 +24,7 @@ export const meta: Meta = {
   props: [{
     of: "RunTimeline",
     items: [
-      { name: "steps", type: "{ id, title, detail?, status }[]", description: { en: "`status` is queued, running, waiting, done, failed or skipped. List the steps to come as queued so their place is held.", zh: "`status` 有 queued、running、waiting、done、failed、skipped。还没走到的也先传进来占位。" } },
+      { name: "steps", type: "{ id, title, detail?, time?, status }[]", description: { en: "`status` is queued, running, waiting, done, failed or skipped. List the steps to come as queued so their place is held.", zh: "`status` 有 queued、running、waiting、done、failed、skipped。还没走到的也先传进来占位。" } },
       { name: "onPause", type: "() => void", description: { en: "Shows a pause button while the run is unfinished.", zh: "没跑完时显示暂停按钮。" } },
       { name: "onResume", type: "() => void", description: { en: "Shows a resume button when `paused`.", zh: "`paused` 时显示继续按钮。" } },
       { name: "paused", type: "boolean", default: "false", description: { en: "Whether the run is paused.", zh: "现在是不是暂停着。" } },
@@ -45,5 +45,5 @@ export const meta: Meta = {
     { prop: "maxHeight", kind: "range", min: 160, max: 520, step: 40, unit: "px", default: 320, label: { en: "Height", zh: "高度" } },
   ],
   credits: [{ name: "Inspora: rollback timeline", url: "https://www.inspora.design", note: { en: "The idea of a list that follows the running step.", zh: "列表跟着正在跑的那一步走，这个想法来自它。" } }],
-  changelog: [{ version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
+  changelog: [{ version: "0.2.0", date: "2026-12-23", note: {en: "New look: steps on a rail, a bar for the whole run, `time` for each step. Pause is an icon in the title line.", zh: "新外观：步骤连成一条线，顶上一条总进度，每步可以传 `time`。暂停改成标题行里的图标。"} }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
 }

@@ -1,5 +1,7 @@
 # Holdfast UI
 
+<a href="https://yihuanliu731.github.io/holdfast-ui/zh/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/images/home-dark.webp"><img src=".github/images/home-light.webp" alt="首页：12 个可以直接点的组件"></picture></a>
+
 把一件事办完的 React 组件，一套 AI 能照着做的设计标准，和不会冲掉你改动的更新。
 
 holdfast 是海藻抓住礁石的那个部位：水一直在流，它抓得住。抄进项目里的组件也是这个处境，上游一直在往前走，你改过的地方要留得住。
@@ -32,7 +34,7 @@ npx shadcn@latest add @holdfast-ui/confirm
 ## 把标准交给你的 AI
 
 ```sh
-npx github:yihuanliu731/holdfast-ui#v0.1.1 init
+npx github:yihuanliu731/holdfast-ui#v0.2.0 init
 ```
 
 它先列出要改什么，问过你才动手：一个锁定到某次提交的开发依赖、`.agents/skills` 里的 Skill、让 Claude Code 找得到它的链接、`AGENTS.md` 里一小段规则（有 `CLAUDE.md` 的话也写）。加 `--theme` 会把整站换成我们的配色，加 `--ci` 会检查每个合并请求。`uninit` 可以全部拆掉。

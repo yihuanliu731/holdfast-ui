@@ -5,30 +5,31 @@ import { Input } from "@/components/ui/input"
 import { contrast } from "../../../cli/color.mjs"
 import { CLI } from "../config"
 import { useT } from "../lib/i18n"
-import { ACCENTS, DEFAULT_ACCENT, isHex, themeFor, useAccent, type Mode, type Vars } from "../lib/theme"
+import { ACCENTS, DEFAULT_ACCENT, isHex, themeFor, chooseAccent, chosenNow, useChosenAccent, type Mode, type Vars } from "../lib/theme"
 import { Code, Command } from "../parts/code"
 import { card, PageHeader, Rich, Section } from "../parts/rich"
+import { Docs } from "../parts/docs"
 
 const css = (selector: string, vars: Vars) => `${selector} {\n${Object.entries(vars).map(([k, v]) => `  --${k}: ${v};`).join("\n")}\n}`
 
 export default function Theme() {
   const t = useT()
   const [text, setText] = React.useState(DEFAULT_ACCENT)
-  const [accent, setAccent] = React.useState(DEFAULT_ACCENT)
+  const accent = useChosenAccent()
   const choose = (typed: string) => {
     const value = typed.trim()
     setText(value)
     const hex = value.startsWith("#") ? value : `#${value}`
     if (!isHex(hex)) return
     const full = hex.length === 4 ? `#${[...hex.slice(1)].map((c) => c + c).join("")}` : hex.toLowerCase()
-    setAccent(full)
+    chooseAccent(full)
     history.replaceState(null, "", full === DEFAULT_ACCENT ? location.pathname : `?accent=${encodeURIComponent(full)}`)
   }
   React.useEffect(() => {
     const asked = new URLSearchParams(location.search).get("accent")
     if (isHex(asked)) choose(asked)
+    else setText(chosenNow())
   }, [])
-  useAccent(accent)
   const theme = themeFor(accent)
   const invalid = !isHex(text.startsWith("#") ? text : `#${text}`)
   const pairs = [
@@ -43,11 +44,12 @@ export default function Theme() {
   ]
   const modes: [Mode, string][] = [["light", t("Light", "浅色")], ["dark", t("Dark", "深色")]]
   return (
-    <div className="flex max-w-3xl flex-col gap-10">
+    <Docs contents={[["try", t("Try a colour", "换个颜色")], ["contrast", t("Contrast", "对比度")], ["use", t("Use it", "用到项目里")]]}>
       <PageHeader title={t("Theme", "主题")}>
         {t("Give one colour. Light and dark variables are worked out from it, and the whole page changes so you can look. Where the colour would be hard to read, it is adjusted.", "给一个颜色，算出浅色和深色两套变量，整个页面马上换上给你看。读不清的地方会调一下这个颜色。")}
       </PageHeader>
-      <div className={`${card} flex flex-col gap-3`}>
+      <Section id="try" title={t("Try a colour", "换个颜色")}>
+      <div className={`${card} flex flex-col gap-4`}>
         <div className="flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1 text-xs text-muted-foreground">
             {t("Pick", "取色")}
@@ -61,7 +63,8 @@ export default function Theme() {
           <div className="flex flex-wrap items-center gap-1" role="group" aria-label={t("Examples", "几个例子")}>
             {ACCENTS.map((a) => (
               <Button key={a} variant="ghost" size="icon" aria-label={a} aria-pressed={a === accent} onClick={() => choose(a)} className="rounded-full aria-pressed:ring-2 aria-pressed:ring-foreground">
-                <span className="size-5 rounded-full border border-foreground/20" style={{ background: a }} />
+                {/* holdfast-ui-ignore H1: a colour the visitor picks, lit like a ball */}
+                <span className="size-5 rounded-full ring-1 ring-foreground/10 ring-inset" style={{ background: `radial-gradient(circle at 32% 28%, color-mix(in oklab, ${a}, white 38%), ${a} 62%)` }} />
               </Button>
             ))}
           </div>
@@ -76,10 +79,11 @@ export default function Theme() {
           <span className="flex items-center gap-1 text-sm text-info"><InfoIcon aria-hidden className="size-4" />{t("Note", "提示")}</span>
         </div>
       </div>
+      </Section>
       <Section id="contrast" title={t("Contrast", "对比度")} intro={t("Text needs at least 4.5 to 1.", "文字至少要 4.5 比 1。")}>
         <div className="grid gap-3 md:grid-cols-2">
           {modes.map(([mode, label]) => (
-            <div key={mode} className="rounded-xl border bg-card">
+            <div key={mode} className="overflow-hidden rounded-2xl bg-card shadow-xs ring-1 ring-foreground/8">
               <h3 className="border-b px-4 py-2 text-base font-medium">{label}</h3>
               <ul className="divide-y">
                 {pairs.map(([name, fg, bg]) => {
@@ -103,6 +107,6 @@ export default function Theme() {
         <Command label={t("Theme command", "主题命令")}>{`${CLI} theme "${accent}"`}</Command>
         <Code code={`${css(":root", theme.light)}\n\n${css(".dark", theme.dark)}`} label={t("Theme variables", "主题变量")} />
       </Section>
-    </div>
+    </Docs>
   )
 }

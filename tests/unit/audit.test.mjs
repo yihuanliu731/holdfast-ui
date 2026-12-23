@@ -100,9 +100,9 @@ test("An ignore comment may use the number from the design standard", () => {
 })
 
 test("The scale can be replaced", () => {
-  const cwd = folderWith({ "a.tsx": 'export const a = <div className="p-9 rounded-2xl" />' })
+  const cwd = folderWith({ "a.tsx": 'export const a = <div className="p-9 rounded-3xl" />' })
   assert.equal(audit({ cwd }).counts.problems, 2)
-  assert.equal(audit({ cwd, scale: { spacing: ["9"], radius: ["rounded-2xl"] } }).counts.problems, 0)
+  assert.equal(audit({ cwd, scale: { spacing: ["9"], radius: ["rounded-3xl"] } }).counts.problems, 0)
 })
 
 test("A baseline hides known problems but not new ones, even when lines move", () => {

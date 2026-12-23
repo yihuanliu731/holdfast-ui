@@ -6,7 +6,7 @@ import { cn } from "cn"
 
 import { Badge } from "@/registry/base-nova/ui/badge"
 import { Button } from "@/registry/base-nova/ui/button"
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/registry/base-nova/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/registry/base-nova/ui/card"
 import { useLabels } from "@/registry/base-nova/lib/holdfast-ui/labels"
 import { LiveRegion } from "@/registry/base-nova/lib/holdfast-ui/live-region"
 import { touch } from "@/registry/base-nova/lib/holdfast-ui/motion"
@@ -199,7 +199,7 @@ export function PlanReview({ steps, decisions: controlled, defaultDecisions = {}
             <div className="h-full origin-left bg-primary transition-transform duration-200 motion-reduce:transition-none" style={{ transform: `scaleX(${total ? finished / total : 0})` }} />
           </div>
         )}
-        <ol className="flex flex-col divide-y" onKeyDown={move}>
+        <ol className="flex flex-col" onKeyDown={move}>
           {steps.map((step, index) => {
             const titleId = `${id}-${index}`
             const decision = decisions[step.id]
@@ -210,8 +210,8 @@ export function PlanReview({ steps, decisions: controlled, defaultDecisions = {}
             const skipped = run ? !inRun : decision === "skipped"
             return (
               <li key={step.id} data-status={status ?? undefined} data-decision={decision} aria-current={status === "running" ? "step" : undefined} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2">
-                <div className="flex min-w-0 flex-1 basis-48 gap-2">
-                  {look ? <look.Icon aria-hidden className={cn("mt-1 size-4 shrink-0", look.tone)} /> : <span aria-hidden className="w-4 shrink-0 text-right text-muted-foreground tabular-nums">{index + 1}</span>}
+                <div className="flex min-w-0 flex-1 basis-36 gap-3">
+                  {look ? <look.Icon aria-hidden className={cn("mt-1 size-4 shrink-0", look.tone)} /> : <span aria-hidden className={cn("mt-px grid size-5 shrink-0 place-items-center rounded-full text-xs font-medium tabular-nums transition-colors motion-reduce:transition-none", decision === "approved" ? "bg-success-vivid text-background" : "bg-muted text-muted-foreground")}>{decision === "approved" ? <CheckIcon className="size-3 stroke-3" /> : index + 1}</span>}
                   <div className="min-w-0">
                     <p id={titleId} className={cn("wrap-anywhere", skipped ? "text-muted-foreground line-through" : "font-medium")}>{step.title}</p>
                     {step.detail && <p className="text-xs text-muted-foreground wrap-anywhere">{step.detail}</p>}
@@ -220,11 +220,11 @@ export function PlanReview({ steps, decisions: controlled, defaultDecisions = {}
                 {word ? (
                   <span className={cn("text-xs text-muted-foreground", status === "failed" && "text-destructive")}>{word}</span>
                 ) : (
-                  <div className="ml-6 flex gap-2 sm:ml-0">
-                    <Button type="button" variant="outline" data-action="approve" aria-pressed={decision === "approved"} aria-describedby={titleId} onClick={() => decide(step.id, "approved")} className={cn(touch, "aria-pressed:border-success aria-pressed:text-success dark:aria-pressed:border-success")}>
+                  <div className="ml-8 flex gap-0.5 rounded-lg bg-muted p-0.5 sm:ml-0">
+                    <Button type="button" variant="ghost" size="sm" data-action="approve" aria-pressed={decision === "approved"} aria-describedby={titleId} onClick={() => decide(step.id, "approved")} className={cn(touch, "rounded-md px-2 text-muted-foreground hover:bg-transparent aria-pressed:border-border aria-pressed:bg-card aria-pressed:text-success aria-pressed:shadow-xs dark:hover:bg-transparent dark:aria-pressed:bg-secondary")}>
                       <CheckIcon aria-hidden />{t.approve}
                     </Button>
-                    <Button type="button" variant="outline" data-action="skip" aria-pressed={decision === "skipped"} aria-describedby={titleId} onClick={() => decide(step.id, "skipped")} className={cn(touch, "aria-pressed:border-foreground aria-pressed:bg-muted dark:aria-pressed:border-foreground dark:aria-pressed:bg-muted")}>
+                    <Button type="button" variant="ghost" size="sm" data-action="skip" aria-pressed={decision === "skipped"} aria-describedby={titleId} onClick={() => decide(step.id, "skipped")} className={cn(touch, "rounded-md px-2 text-muted-foreground hover:bg-transparent aria-pressed:border-border aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-xs dark:hover:bg-transparent dark:aria-pressed:bg-secondary")}>
                       <SkipForwardIcon aria-hidden />{t.skip}
                     </Button>
                   </div>
@@ -234,7 +234,7 @@ export function PlanReview({ steps, decisions: controlled, defaultDecisions = {}
           })}
         </ol>
       </CardContent>
-      <CardFooter className="flex-wrap justify-between gap-2">
+      <CardContent className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0 flex-1 basis-48">
           <p id={`${id}-why`} className="text-muted-foreground wrap-anywhere">
             {phase === "running" ? progress : phase === "done" ? t.finished : blocked || t.ready(approved.length, steps.length)}
@@ -268,13 +268,13 @@ export function PlanReview({ steps, decisions: controlled, defaultDecisions = {}
             onKeyDown={(event) => {
               if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault()
             }}
-            className={cn(touch, "transition-colors aria-disabled:cursor-not-allowed aria-disabled:opacity-60")}
+            className={cn(touch, "transition-colors aria-disabled:cursor-not-allowed", phase === "reviewing" ? "aria-disabled:bg-muted aria-disabled:text-muted-foreground" : "aria-disabled:opacity-70")}
           >
             {phase === "running" ? <LoaderCircleIcon aria-hidden className="animate-spin motion-reduce:animate-none" /> : phase === "done" ? <CheckIcon aria-hidden /> : <PlayIcon aria-hidden />}
             {phase === "running" ? t.running : phase === "done" ? t.finished : t.run}
           </Button>
         </div>
-      </CardFooter>
+      </CardContent>
       <LiveRegion message={phase === "done" ? `${t.finished}. ${progress}` : progress} />
     </Card>
   )

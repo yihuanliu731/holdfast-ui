@@ -8,7 +8,7 @@ export const meta: Meta = {
     zh: "agent 停下来问你时的卡片：命令原样、理由和风险都在上面，可以批准这一次、按写明的范围总是允许，或者带理由拒绝。手滑不会批出去。",
   },
   group: "agent",
-  requires: ["badge", "button", "card", "input"],
+  requires: ["button", "card", "input"],
   uses: [],
   npm: ["cn", "lucide-react"],
   whenToUse: [
@@ -60,5 +60,5 @@ export const meta: Meta = {
   credits: [
     { name: "OpenAI Codex CLI", url: "https://github.com/openai/codex", note: { en: "Do not let typing turn into approval; write the scope of “don’t ask again”.", zh: "别让打字变成批准；「以后别问」要写明范围。" } },
   ],
-  changelog: [{ version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
+  changelog: [{ version: "0.2.0", date: "2026-12-23", note: {en: "New look: the command in a terminal, risks set apart.", zh: "新外观：命令放进终端样式的框，风险单独标出来。"} }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
 }

@@ -1,3 +1,5 @@
+import * as React from "react"
+import { MoveHorizontalIcon } from "lucide-react"
 import { useLocale } from "@/registry/base-nova/lib/holdfast-ui/labels"
 import trials from "../../data/trials.json"
 import { BASE, href, useT } from "../lib/i18n"
@@ -5,34 +7,55 @@ import { link, Section } from "../parts/rich"
 
 const picture = "w-full rounded-lg border bg-card"
 
+/** One picture on top of the other, and an edge to drag. */
+function Compare({ before, after, label }: { before: string; after: string; label: string }) {
+  const t = useT()
+  const [at, setAt] = React.useState(46)
+  const tag = "absolute bottom-3 rounded-full bg-popover/90 px-2.5 py-1 text-xs font-medium shadow-xs ring-1 ring-foreground/10"
+  return (
+    <div className="relative overflow-hidden rounded-xl bg-card shadow-lg ring-1 ring-foreground/10 select-none">
+      <img src={after} width={1440} height={600} loading="lazy" alt="" className="block w-full" />
+      <img src={before} width={1440} height={600} loading="lazy" alt="" className="absolute inset-0 h-full w-full" style={{ clipPath: `inset(0 ${100 - at}% 0 0)` }} />
+      <span className={`${tag} left-3`}>{t("Before", "改前")}</span>
+      <span className={`${tag} right-3`}>{t("After", "改后")}</span>
+      {/* holdfast-ui-ignore H3: the whole picture is the slider, which no part offers */}
+      <input type="range" min={0} max={100} value={at} onChange={(event) => setAt(Number(event.target.value))} aria-label={label} className="peer absolute inset-0 z-10 h-full w-full cursor-ew-resize opacity-0" />
+      <span aria-hidden className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-primary peer-focus-visible:w-1" style={{ left: `${at}%` }}>
+        <span className="absolute top-1/2 left-1/2 grid size-9 -translate-1/2 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg"><MoveHorizontalIcon className="size-4" /></span>
+      </span>
+    </div>
+  )
+}
+
 /** Three sites that existed before, each converted by one agent. */
 export function OldSites({ more = false }: { more?: boolean }) {
   const t = useT()
   const locale = useLocale()
+  const [id, setId] = React.useState(trials.sites[0].id)
+  const site = trials.sites.find((s) => s.id === id)!
   return (
-    <Section
-      id="old-sites"
-      title={t("Give your AI one standard, and a site becomes one site", "给 AI 一套标准，整站就是一个样")}
-      intro={t("Three sites, one AI each, one sentence: “Bring this whole site to our design standard.” The sites were made for this test, to look the way old projects do.", "三个样例网站，照老项目的样子做的，各派一个 AI，要求是一句话：「用我们的设计标准把这个网站整站改一遍。」")}
-    >
-      <div className="grid gap-6 md:grid-cols-3 md:gap-3">
-        {trials.sites.map((s) => (
-          <div key={s.id} className="flex min-w-0 flex-col gap-2">
-            <h3 className="text-sm font-medium md:min-h-10">{s.name[locale]}</h3>
-            {(["before", "after"] as const).map((when) => (
-              <figure key={when} className="flex flex-col gap-1">
-                <img src={`${BASE}trials/${s.id}-${when}.webp`} width={960} height={400} loading="lazy" alt="" className={picture} />
-                <figcaption className="text-xs text-muted-foreground tabular-nums">
-                  {when === "before" ? t(`Before: ${s.before} places off the standard`, `改前：${s.before} 处不合标准`) : t(`After: ${s.after}`, `改后：${s.after} 处`)}
-                </figcaption>
-              </figure>
-            ))}
-            <p className="text-sm text-muted-foreground tabular-nums">{t(`${s.pages} pages. The site’s own ${s.tests} tests passed before and after, unchanged.`, `${s.pages} 页。网站自带的 ${s.tests} 条测试改前改后都通过，测试没动过。`)}</p>
-          </div>
-        ))}
+    <section aria-labelledby="old-sites" className="flex min-w-0 flex-col gap-10">
+      <div className="flex max-w-2xl flex-col gap-3">
+        {/* holdfast-ui-ignore H6: headline of a landing page */}
+        <h2 id="old-sites" className="text-3xl font-medium tracking-tight sm:text-4xl">{t("One sentence, and the whole site follows", "一句话，整站换成同一套")}</h2>
+        <p className="text-base text-balance text-muted-foreground">{t("“Bring this whole site to our design standard.” One AI with the Skill did the rest. The three sites were made for this test, to look the way old projects do.", "「用我们的设计标准把这个网站整站改一遍。」装了 Skill 的 AI 接着做完了。三个样例网站是为这次测试照老项目的样子做的。")}</p>
       </div>
-      {more && <p className="text-sm"><a className={link} href={href(locale, "skill/")}>{t("How to use the Skill, and all results", "Skill 怎么用，以及全部实测结果")}</a></p>}
-    </Section>
+      <div className="grid gap-6 rounded-2xl bg-muted p-3 sm:p-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
+        <fieldset className="flex flex-col gap-1">
+          <legend className="sr-only">{t("Site", "网站")}</legend>
+          {trials.sites.map((s) => (
+            <label key={s.id} className="flex cursor-pointer flex-col gap-1 rounded-xl p-3 text-sm text-muted-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-xs has-checked:ring-1 has-checked:ring-foreground/8 has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
+              <input type="radio" name="old-site" autoComplete="off" className="sr-only" checked={s.id === id} onChange={() => setId(s.id)} />
+              <span className="font-medium">{s.name[locale]}</span>
+              <span className="tabular-nums">{t(`${s.before} places off the standard → ${s.after}`, `不合标准 ${s.before} 处 → ${s.after} 处`)}</span>
+              <span className="text-xs text-muted-foreground tabular-nums">{t(`${s.pages} pages, its own ${s.tests} tests still pass`, `${s.pages} 页，自带的 ${s.tests} 条测试照样通过`)}</span>
+            </label>
+          ))}
+        </fieldset>
+        <Compare key={site.id} before={`${BASE}trials/${site.id}-before.webp`} after={`${BASE}trials/${site.id}-after.webp`} label={t(`${site.name.en}: how much of the old one to show`, `${site.name.zh}：露出多少改前的样子`)} />
+      </div>
+      {more && <p className="-mt-4 text-sm"><a className={link} href={href(locale, "skill/")}>{t("How to use the Skill, and all results", "Skill 怎么用，以及全部实测结果")}</a></p>}
+    </section>
   )
 }
 
@@ -45,7 +68,7 @@ export function Trial() {
     <Section
       id="trial"
       title={t("New pages, with and without the Skill", "新页面，装和没装的对比")}
-      intro={t(`Three requests, three agents each with the Skill and three without. ${trials.model}, ${trials.date}, in a small and tidy project. Every run is shown.`, `三句话，装了的三个 AI，没装的三个 AI。${trials.model}，${trials.date}，放在一个小而整齐的项目里。每一次都在这里。`)}
+      intro={t(`Three requests, three agents each with the Skill and three without. ${trials.model}, ${trials.date}, in a small and tidy project. Every run is shown, in the theme of version 0.1.`, `三句话，装了的三个 AI，没装的三个 AI。${trials.model}，${trials.date}，放在一个小而整齐的项目里。每一次都在这里，用的是 0.1 版的主题。`)}
     >
       <div className="flex max-w-3xl flex-col gap-3 text-sm">
         <p>{t("On the basics there is no difference. In a project this small, a strong model handles a failed request without help.", "基本功没有差别。项目这么小，强模型不用帮忙也会处理失败。")}</p>

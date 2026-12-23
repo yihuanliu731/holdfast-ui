@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { CircleAlertIcon, MinusIcon } from "lucide-react"
+import { CircleAlertIcon, MinusIcon, TriangleAlertIcon } from "lucide-react"
 import { cn } from "cn"
 
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/registry/base-nova/ui/alert-dialog"
@@ -144,8 +144,13 @@ function ConfirmView({ open, onOpenChange, title, description, consequences, con
           backdropKeepsTime
         )}
       >
-        <AlertDialogHeader className="shrink-0 place-items-start text-left wrap-anywhere">
-          <AlertDialogTitle>{title}</AlertDialogTitle>
+        <AlertDialogHeader className="flex shrink-0 flex-row items-center gap-3 text-left wrap-anywhere">
+          {tone === "danger" && (
+            <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-lg border border-destructive/20 bg-destructive/8 text-destructive">
+              <TriangleAlertIcon className="size-4.5" />
+            </span>
+          )}
+          <AlertDialogTitle className="min-w-0 flex-1 self-center">{title}</AlertDialogTitle>
         </AlertDialogHeader>
         <div
           ref={(node) => {
@@ -156,13 +161,13 @@ function ConfirmView({ open, onOpenChange, title, description, consequences, con
           className="flex min-h-0 flex-col gap-3 overflow-y-auto wrap-anywhere empty:hidden [@media(max-height:30rem)]:overflow-visible"
         >
           {!!(description || consequences?.length) && (
-            <AlertDialogDescription render={<div />} className="flex flex-col gap-2 text-left">
+            <AlertDialogDescription render={<div />} className="flex flex-col gap-3 text-left">
               {description && <div>{description}</div>}
               {!!consequences?.length && (
-                <ul className="flex flex-col gap-1 text-foreground">
+                <ul className="flex flex-col gap-1.5 rounded-lg bg-muted px-3 py-2.5 text-foreground">
                   {consequences.map((line, i) => (
                     <li key={i} className="flex gap-2">
-                      <MinusIcon aria-hidden className={cn("mt-1 size-4 shrink-0", tone === "danger" ? "text-destructive" : "text-muted-foreground")} />
+                      <MinusIcon aria-hidden className={cn("mt-0.5 size-4 shrink-0", tone === "danger" ? "text-destructive" : "text-muted-foreground")} />
                       <span className="min-w-0">{line}</span>
                     </li>
                   ))}
@@ -181,7 +186,7 @@ function ConfirmView({ open, onOpenChange, title, description, consequences, con
             </div>
           )}
         </div>
-        <AlertDialogFooter className="shrink-0 sm:flex-wrap">
+        <AlertDialogFooter className="shrink-0 border-t-0 bg-transparent pt-0 sm:flex-wrap">
           <AlertDialogCancel ref={cancel} aria-disabled={busy || undefined} className={cn(touch, wraps, "aria-disabled:cursor-not-allowed aria-disabled:opacity-50")}>
             {cancelText ?? t.cancel}
           </AlertDialogCancel>
@@ -195,7 +200,7 @@ function ConfirmView({ open, onOpenChange, title, description, consequences, con
             action={() => (open && !confirmDisabled ? onConfirm() : undefined)}
             onError={reportError}
             aria-disabled={busy || confirmDisabled || undefined}
-            className={cn(wraps, confirmDisabled && !busy && "aria-disabled:cursor-not-allowed aria-disabled:opacity-50")}
+            className={cn(wraps, "px-3", tone === "danger" && "bg-destructive text-background shadow-xs hover:bg-destructive/80 dark:bg-destructive dark:hover:bg-destructive/80", confirmDisabled && !busy && "aria-disabled:cursor-not-allowed aria-disabled:opacity-50")}
           >
             {yes}
           </AsyncButton>

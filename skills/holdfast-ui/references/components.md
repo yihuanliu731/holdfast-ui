@@ -1,6 +1,6 @@
 # The components
 
-Version 0.1.1. Import from `@/components/holdfast-ui/<name>`. Use only the props listed here.
+Version 0.2.0. Import from `@/components/holdfast-ui/<name>`. Use only the props listed here.
 
 The built-in texts ("Loading…", "Try again", "Required") are in English and Chinese. They follow the page once the app is wrapped:
 
@@ -391,7 +391,7 @@ import { RunTimeline } from "@/components/holdfast-ui/run-timeline"
 <RunTimeline steps={run.steps} paused={run.paused} onPause={run.pause} onResume={run.resume} />
 ```
 
-RunTimeline: `steps` { id, title, detail?, status }[]; `onPause` () => void; `onResume` () => void; `paused` boolean = false; `maxHeight` number | string = 320; `title` string = "Run"; `labels` Partial<labels>; `className` string
+RunTimeline: `steps` { id, title, detail?, time?, status }[]; `onPause` () => void; `onResume` () => void; `paused` boolean = false; `maxHeight` number | string = 320; `title` string = "Run"; `labels` Partial<labels>; `className` string
 
 ## search-select
 

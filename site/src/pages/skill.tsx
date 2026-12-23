@@ -2,7 +2,8 @@ import { CLI, skillsAdd } from "../config"
 import { OldSites, Trial } from "../home/trials"
 import { useT } from "../lib/i18n"
 import { Command } from "../parts/code"
-import { card, PageHeader, Rich, Section } from "../parts/rich"
+import { Docs, line, rows, Steps } from "../parts/docs"
+import { PageHeader, Rich, Section } from "../parts/rich"
 
 export default function Skill() {
   const t = useT()
@@ -12,11 +13,11 @@ export default function Skill() {
     ["audit", t("Counts the places that break the standard and says what to write instead.", "数出不合标准的地方，说明该换成什么。"), t("After writing. Put it in CI to block merges.", "写完以后；接进 CI 才会拦合并。")],
   ]
   return (
-    <div className="flex max-w-4xl flex-col gap-10">
+    <Docs contents={[["setup", t("Put it in your project", "放进项目")], ["layers", t("Three layers", "分三层")], ["existing", t("Bringing an existing site over", "改造已有网站")], ["old-sites", t("Three sites, before and after", "三个网站改前改后")], ["trial", t("With and without", "装和没装的对比")]]}>
       <PageHeader title="Skill">
         {t("Put it in your project and commit it. After that, the AI writing your interface follows the standard and reaches for these components without being told each time.", "下载到项目里，和代码一起提交。以后让 AI 写界面，它照这套标准做、用这些组件，不用每次交代。")}
       </PageHeader>
-      <p className={`${card} text-sm`}>{t("A Skill is a set of instructions. An AI may not follow it every time, which is why there is also a check that reads the code.", "Skill 是一份说明，AI 不一定每次都听，所以另外配了一个读代码的检查命令。")}</p>
+      <p className="-mt-8 text-sm text-muted-foreground">{t("A Skill is a set of instructions. An AI may not follow it every time, which is why there is also a check that reads the code.", "Skill 是一份说明，AI 不一定每次都听，所以另外配了一个读代码的检查命令。")}</p>
       <Section id="setup" title={t("Put it in your project", "放进项目")}>
         <p className="text-sm">{t("It prints what it will add and change, and waits for a yes.", "先打印要新增和改动的清单，确认后才动手。")}</p>
         <Command label={t("Set up with init", "用 init 放进项目")}>{`${CLI} init`}</Command>
@@ -25,9 +26,9 @@ export default function Skill() {
         <p className="text-sm text-muted-foreground"><Rich>{t("`uninit` takes out what `init` put in. Component source you installed stays, it is yours.", "`uninit` 把 `init` 放进去的东西拆掉。装过的组件源码是你的，默认留下。")}</Rich></p>
       </Section>
       <Section id="layers" title={t("Three layers", "分三层")}>
-        <dl className="divide-y rounded-xl border bg-card">
+        <dl className={rows}>
           {layers.map(([name, does, when]) => (
-            <div key={name} className="grid gap-1 px-4 py-3 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
+            <div key={name} className={`${line} sm:grid-cols-[10rem_minmax(0,1fr)]`}>
               <dt className="text-sm font-medium">{name}</dt>
               <dd className="flex flex-col gap-1 text-sm"><span>{does}</span><span className="text-muted-foreground">{when}</span></dd>
             </div>
@@ -35,17 +36,11 @@ export default function Skill() {
         </dl>
       </Section>
       <Section id="existing" title={t("Bringing an existing site over", "改造已有网站")}>
-        <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-sm">
-          <li>{t("Find out what the project is built with. Nothing gets migrated on its own.", "先认清项目用的什么技术，不擅自迁移。")}</li>
-          <li>{t("Run the check and take a screenshot of every page, as the starting point.", "跑一次检查，每页截图，记下起点。")}</li>
-          <li>{t("Write a plan and wait for you to agree.", "写改造计划，你同意了才动手。")}</li>
-          <li>{t("Change one page at a time, each in its own commit, running the existing tests after each.", "一页一页改，每页单独提交，改完跑已有测试。")}</li>
-          <li>{t("Report the before and after, with what is left and why.", "给出前后对照，剩下的写明原因。")}</li>
-        </ol>
+        <Steps>{[t("Find out what the project is built with. Nothing gets migrated on its own.", "先认清项目用的什么技术，不擅自迁移。"), t("Run the check and take a screenshot of every page, as the starting point.", "跑一次检查，每页截图，记下起点。"), t("Write a plan and wait for you to agree.", "写改造计划，你同意了才动手。"), t("Change one page at a time, each in its own commit, running the existing tests after each.", "一页一页改，每页单独提交，改完跑已有测试。"), t("Report the before and after, with what is left and why.", "给出前后对照，剩下的写明原因。")]}</Steps>
         <p className="text-sm">{t("It does not change business logic, endpoints, routes or your wording, and it does not delete tests.", "不改业务逻辑、接口、路由，不改你的文字内容，不删测试。")}</p>
       </Section>
       <OldSites />
       <Trial />
-    </div>
+    </Docs>
   )
 }

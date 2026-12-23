@@ -43,5 +43,5 @@ export const meta: Meta = {
   reducedMotion: { en: "The spinner stands still and the progress bar jumps.", zh: "转圈图标停住，进度条直接跳到位。" },
   knobs: [{ prop: "speed", kind: "range", min: 300, max: 3000, step: 300, unit: "ms", default: 900, label: { en: "Time per step", zh: "每步耗时" } }],
   credits: [{ name: "Inspora: agent plan", url: "https://www.inspora.design", note: { en: "Approve or skip each step, then run.", zh: "逐步批准或跳过，再运行。" } }],
-  changelog: [{ version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
+  changelog: [{ version: "0.2.0", date: "2026-12-23", note: {en: "New look: approve and skip are one switch.", zh: "新外观：批准和跳过合成一个开关。"} }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
 }
