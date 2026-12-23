@@ -24,7 +24,7 @@ export const meta: Meta = {
   props: [{
     of: "RunTimeline",
     items: [
-      { name: "steps", type: "{ id, title, detail?, status }[]", description: { en: "`status` is queued, running, waiting, done, failed or skipped. List the steps to come as queued so their place is held.", zh: "`status` 有 queued、running、waiting、done、failed、skipped。还没走到的也先传进来占位。" } },
+      { name: "steps", type: "{ id, title, detail?, time?, status }[]", description: { en: "`status` is queued, running, waiting, done, failed or skipped. List the steps to come as queued so their place is held.", zh: "`status` 有 queued、running、waiting、done、failed、skipped。还没走到的也先传进来占位。" } },
       { name: "onPause", type: "() => void", description: { en: "Shows a pause button while the run is unfinished.", zh: "没跑完时显示暂停按钮。" } },
       { name: "onResume", type: "() => void", description: { en: "Shows a resume button when `paused`.", zh: "`paused` 时显示继续按钮。" } },
       { name: "paused", type: "boolean", default: "false", description: { en: "Whether the run is paused.", zh: "现在是不是暂停着。" } },

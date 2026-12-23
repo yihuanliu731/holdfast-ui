@@ -391,7 +391,7 @@ import { RunTimeline } from "@/components/holdfast-ui/run-timeline"
 <RunTimeline steps={run.steps} paused={run.paused} onPause={run.pause} onResume={run.resume} />
 ```
 
-RunTimeline: `steps` { id, title, detail?, status }[]; `onPause` () => void; `onResume` () => void; `paused` boolean = false; `maxHeight` number | string = 320; `title` string = "Run"; `labels` Partial<labels>; `className` string
+RunTimeline: `steps` { id, title, detail?, time?, status }[]; `onPause` () => void; `onResume` () => void; `paused` boolean = false; `maxHeight` number | string = 320; `title` string = "Run"; `labels` Partial<labels>; `className` string
 
 ## search-select
 

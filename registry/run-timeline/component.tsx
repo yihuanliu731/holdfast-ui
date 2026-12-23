@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { ArrowDownToLineIcon, CircleCheckIcon, CircleDashedIcon, CircleSlashIcon, HandIcon, LoaderCircleIcon, OctagonXIcon, PauseIcon, PlayIcon } from "lucide-react"
+import { ArrowDownToLineIcon, CheckIcon, CircleDashedIcon, CircleSlashIcon, HandIcon, LoaderCircleIcon, PauseIcon, PlayIcon, XIcon } from "lucide-react"
 import { cn } from "cn"
 
 import { Badge } from "@/registry/base-nova/ui/badge"
@@ -54,6 +54,8 @@ export interface RunStep {
   id: string
   title: string
   detail?: string
+  /** How long it took, ready to read: "4.2 s". */
+  time?: string
   status: RunStepStatus
 }
 
@@ -73,13 +75,13 @@ export interface RunTimelineProps {
 }
 
 // A different shape for every status, so that colour is never the only clue.
-const looks: Record<RunStepStatus, { Icon: typeof HandIcon; tone: string }> = {
-  queued: { Icon: CircleDashedIcon, tone: "text-muted-foreground" },
-  running: { Icon: LoaderCircleIcon, tone: "text-info animate-spin motion-reduce:animate-none" },
-  waiting: { Icon: HandIcon, tone: "text-warning" },
-  done: { Icon: CircleCheckIcon, tone: "text-success" },
-  failed: { Icon: OctagonXIcon, tone: "text-destructive" },
-  skipped: { Icon: CircleSlashIcon, tone: "text-muted-foreground" },
+const looks: Record<RunStepStatus, { Icon: typeof HandIcon; node: string; bar: string; spin?: boolean }> = {
+  queued: { Icon: CircleDashedIcon, node: "text-muted-foreground", bar: "bg-border" },
+  running: { Icon: LoaderCircleIcon, node: "bg-info/10 text-info ring-1 ring-info/25 ring-inset", bar: "bg-info animate-pulse motion-reduce:animate-none", spin: true },
+  waiting: { Icon: HandIcon, node: "bg-chart-3/15 text-warning ring-1 ring-chart-3/35 ring-inset", bar: "bg-chart-3" },
+  done: { Icon: CheckIcon, node: "bg-success text-success-foreground", bar: "bg-success" },
+  failed: { Icon: XIcon, node: "bg-destructive/12 text-destructive ring-1 ring-destructive/25 ring-inset", bar: "bg-destructive" },
+  skipped: { Icon: CircleSlashIcon, node: "text-muted-foreground", bar: "bg-border" },
 }
 
 /** The step being worked on, or else the furthest one reached. */
@@ -197,8 +199,13 @@ export function RunTimeline({ steps, onPause, onResume, paused = false, maxHeigh
         <CardTitle className="min-w-0"><h2 className="wrap-anywhere">{title ?? t.title}</h2></CardTitle>
         <div className="flex items-center gap-2">
           {paused && <Badge variant="outline"><PauseIcon aria-hidden />{t.paused}</Badge>}
-          <Badge variant="secondary" className="tabular-nums">{t.progress(done, steps.length)}</Badge>
+          <span className="text-xs text-muted-foreground tabular-nums">{t.progress(done, steps.length)}</span>
         </div>
+        {steps.length > 0 && steps.length <= 40 && (
+          <div aria-hidden className="flex w-full basis-full gap-0.5 pt-1">
+            {steps.map((step) => <span key={step.id} className={cn("h-1 min-w-0 flex-1 rounded-full transition-colors duration-200 motion-reduce:transition-none", looks[step.status].bar)} />)}
+          </div>
+        )}
       </CardHeader>
       <CardContent className="relative min-w-0">
         <div
@@ -214,8 +221,8 @@ export function RunTimeline({ steps, onPause, onResume, paused = false, maxHeigh
             <p className="text-muted-foreground">{t.empty}</p>
           ) : (
             <ol className="flex flex-col">
-              {steps.map((step) => {
-                const { Icon, tone } = looks[step.status]
+              {steps.map((step, index) => {
+                const { Icon, node, spin } = looks[step.status]
                 return (
                   <li
                     key={step.id}
@@ -225,9 +232,12 @@ export function RunTimeline({ steps, onPause, onResume, paused = false, maxHeigh
                     }}
                     data-status={step.status}
                     aria-current={step.id === current ? "step" : undefined}
-                    className="flex gap-3 rounded-lg px-2 py-2 aria-[current=step]:bg-muted"
+                    className="relative flex gap-3 rounded-lg px-2 py-2 aria-[current=step]:bg-muted"
                   >
-                    <Icon aria-hidden className={cn("mt-1 size-4 shrink-0", tone)} />
+                    {index < steps.length - 1 && <span aria-hidden className={cn("absolute top-8 -bottom-1.5 left-[1.125rem] w-px -translate-x-1/2", step.status === "done" ? "bg-success/40" : "bg-border")} />}
+                    <span aria-hidden className={cn("relative grid size-5 shrink-0 place-items-center rounded-full", node)}>
+                      <Icon className={cn(spin && "animate-spin motion-reduce:animate-none", step.status === "queued" || step.status === "skipped" ? "size-4" : "size-3")} />
+                    </span>
                     <div className="min-w-0 flex-1">
                       <p className={cn("wrap-anywhere", step.status === "queued" || step.status === "skipped" ? "text-muted-foreground" : "font-medium")}>{step.title}</p>
                       {/* Present from the start, so a step keeps its height when it begins. */}
@@ -236,6 +246,7 @@ export function RunTimeline({ steps, onPause, onResume, paused = false, maxHeigh
                         {step.detail && ` · ${step.detail}`}
                       </p>
                     </div>
+                    {step.time && <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{step.time}</span>}
                   </li>
                 )
               })}

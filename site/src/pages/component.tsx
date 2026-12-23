@@ -34,9 +34,9 @@ export default function Component({ data }: { data: ComponentData }) {
   // Written by scripts/gen.mjs, the same file an AI reads.
   const markdown = `${BASE}${locale === "zh" ? "zh/" : ""}c/${meta.name}.md`
   return (
-    <div className="grid gap-8 lg:grid-cols-[11rem_minmax(0,1fr)]">
+    <div className="grid gap-8 lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-12">
       <nav aria-label={t("Components", "组件")} className="hidden lg:block">
-        <ul className="sticky top-6 flex flex-col gap-0.5">
+        <ul className="sticky top-22 flex flex-col gap-0.5">
           {(meta.group === "page" ? layouts : parts).map((c) => (
             <li key={c.name}>
               <a href={href(locale, `components/${c.name}/`)} aria-current={c.name === meta.name ? "page" : undefined} className="block rounded-lg px-2.5 py-1.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring aria-[current=page]:bg-accent aria-[current=page]:font-medium aria-[current=page]:text-accent-foreground">
@@ -46,7 +46,7 @@ export default function Component({ data }: { data: ComponentData }) {
           ))}
         </ul>
       </nav>
-      <article className={`flex min-w-0 flex-col gap-10 ${meta.group === "page" ? "" : "max-w-3xl"}`}>
+      <article className={`flex min-w-0 flex-col gap-10 ${meta.group === "page" ? "" : "max-w-4xl"}`}>
         <div className="flex flex-col gap-4">
           <PageHeader title={meta.title[locale]}><Rich>{meta.summary[locale]}</Rich></PageHeader>
           <Example data={data} />

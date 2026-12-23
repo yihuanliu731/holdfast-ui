@@ -111,13 +111,13 @@ export function Example({ data }: { data: ComponentData }) {
   return (
     <section aria-labelledby="example" className="flex min-w-0 flex-col gap-3">
       <h2 id="example" className="sr-only">{t("Example", "例子")}</h2>
-      <div className="overflow-hidden rounded-xl border bg-card">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-3 py-2">
+      <div className="overflow-hidden rounded-2xl bg-card p-1.5 shadow-xs ring-1 ring-foreground/8">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-1.5 pt-1 pb-2.5">
           {scenes.length > 1 && (
             <fieldset className="flex gap-0.5 rounded-lg bg-muted p-0.5">
               <legend className="sr-only">{t("Scene", "场景")}</legend>
               {scenes.map((s) => (
-                <label key={s} className="cursor-pointer rounded-md px-2.5 py-1 text-sm has-checked:bg-card has-checked:font-medium has-focus-visible:outline-2 has-focus-visible:outline-ring pointer-coarse:py-2.5">
+                <label key={s} className="cursor-pointer rounded-md px-2.5 py-1 text-sm text-muted-foreground has-checked:bg-card has-checked:font-medium has-checked:text-foreground has-checked:shadow-xs has-focus-visible:outline-2 has-focus-visible:outline-ring pointer-coarse:py-2.5">
                   <input type="radio" name="scene" className="sr-only" checked={state.scene === s} onChange={() => patch({ scene: s })} />
                   {sceneName[s]}
                 </label>
@@ -129,7 +129,7 @@ export function Example({ data }: { data: ComponentData }) {
             {ACCENTS.map((accent) => (
               <label key={accent} className="grid size-7 cursor-pointer place-items-center rounded-full has-checked:ring-2 has-checked:ring-foreground has-focus-visible:outline-2 has-focus-visible:outline-ring pointer-coarse:size-11">
                 <input type="radio" name="accent" className="sr-only" aria-label={accent} checked={state.accent === accent} onChange={() => patch({ accent })} />
-                <span aria-hidden className="size-4 rounded-full border border-foreground/20" style={{ background: accent }} />
+                <span aria-hidden className="size-5 rounded-full ring-1 ring-foreground/10 ring-inset" style={{ background: `radial-gradient(circle at 32% 28%, color-mix(in oklab, ${accent}, white 38%), ${accent} 62%)` }} />
               </label>
             ))}
           </fieldset>
@@ -139,19 +139,19 @@ export function Example({ data }: { data: ComponentData }) {
           </div>
         </div>
         {state.narrow ? (
-          <div className="flex justify-center overflow-x-auto bg-background py-4">
+          <div className="flex justify-center overflow-x-auto rounded-xl bg-muted py-6 ring-1 ring-foreground/5 ring-inset">
             {/* A frame, not a narrow box: media queries answer to the window. */}
-            <iframe key={preview} src={preview} title={t("Preview at 320 px", "320 像素宽的预览")} className="h-[28rem] w-80 shrink-0 rounded-lg border bg-background" />
+            <iframe key={preview} src={preview} title={t("Preview at 320 px", "320 像素宽的预览")} className="h-[28rem] w-80 shrink-0 rounded-xl bg-background shadow-lg ring-1 ring-foreground/10" />
           </div>
         ) : data.meta.group === "page" ? (
-          <iframe key={preview} src={preview} title={t("Preview", "预览")} className="block h-[40rem] w-full bg-background" />
+          <iframe key={preview} src={preview} title={t("Preview", "预览")} className="block h-[40rem] w-full rounded-xl bg-background ring-1 ring-foreground/8" />
         ) : (
-          <div data-testid="stage" className="flex min-h-44 min-w-0 flex-wrap items-center justify-center gap-3 bg-background p-4 sm:p-8">
+          <div data-testid="stage" className="flex min-h-80 min-w-0 flex-wrap items-center justify-center gap-3 rounded-xl bg-muted p-4 ring-1 ring-foreground/5 ring-inset sm:p-12">
             <Scene data={data} scene={state.scene} values={state.values} />
           </div>
         )}
         {knobs.length > 0 && (
-          <div className="border-t p-3">
+          <div className="px-2 pt-3 pb-2">
             {live ? (
               <div className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {knobs.map((knob) => <Control key={knob.prop} knob={knob} value={state.values[knob.prop]} onChange={(value) => patch({ values: { ...state.values, [knob.prop]: value } })} />)}

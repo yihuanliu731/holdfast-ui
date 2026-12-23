@@ -1,4 +1,4 @@
-/* holdfast-ui theme "Clearwater". Generated from design/tokens.json. */
+/* holdfast-ui theme "Ink". Generated from design/tokens.json and design/look.css. */
 @theme inline {
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
@@ -10,81 +10,111 @@
 
 :root {
   --radius: 0.625rem;
-  --background: #f3f6f7;
-  --foreground: #17222a;
+  --background: #ffffff;
+  --foreground: #131316;
   --card: #ffffff;
-  --card-foreground: #17222a;
+  --card-foreground: #131316;
   --popover: #ffffff;
-  --popover-foreground: #17222a;
-  --primary: #0f5f6e;
-  --primary-foreground: #ffffff;
-  --secondary: #e4ecee;
-  --secondary-foreground: #17343c;
-  --muted: #eaf0f1;
-  --muted-foreground: #54646b;
-  --accent: #e4eef0;
-  --accent-foreground: #12343c;
-  --destructive: #b3261e;
-  --border: #d9e2e4;
-  --input: #c2d0d3;
-  --ring: #2f8494;
-  --success: #1f6b45;
+  --popover-foreground: #131316;
+  --primary: #18181b;
+  --primary-foreground: #fafafa;
+  --secondary: #f1f1f3;
+  --secondary-foreground: #1f1f23;
+  --muted: #f5f5f6;
+  --muted-foreground: #686871;
+  --accent: #f1f1f3;
+  --accent-foreground: #18181b;
+  --destructive: #cf2318;
+  --border: #e8e8eb;
+  --input: #dcdce1;
+  --ring: #3b82f6;
+  --success: #0a7541;
   --success-foreground: #ffffff;
-  --warning: #8f4d00;
+  --warning: #985400;
   --warning-foreground: #ffffff;
-  --info: #1d5f9f;
+  --info: #1560cf;
   --info-foreground: #ffffff;
-  --chart-1: #0f5f6e;
-  --chart-2: #1d5f9f;
-  --chart-3: #8f4d00;
-  --chart-4: #1f6b45;
-  --chart-5: #7a3e6b;
-  --sidebar: #eaf0f1;
-  --sidebar-foreground: #17222a;
-  --sidebar-primary: #0f5f6e;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #dbe6e8;
-  --sidebar-accent-foreground: #12343c;
-  --sidebar-border: #d3dee0;
-  --sidebar-ring: #2f8494;
+  --chart-1: #1560cf;
+  --chart-2: #0f9d8a;
+  --chart-3: #e08a00;
+  --chart-4: #8b46d8;
+  --chart-5: #e0427a;
+  --sidebar: #f7f7f8;
+  --sidebar-foreground: #131316;
+  --sidebar-primary: #18181b;
+  --sidebar-primary-foreground: #fafafa;
+  --sidebar-accent: #ececef;
+  --sidebar-accent-foreground: #18181b;
+  --sidebar-border: #e8e8eb;
+  --sidebar-ring: #3b82f6;
 }
 
 .dark {
-  --background: #0f1517;
-  --foreground: #e3ebec;
-  --card: #161e20;
-  --card-foreground: #e3ebec;
-  --popover: #1a2426;
-  --popover-foreground: #e3ebec;
-  --primary: #7cc9d5;
-  --primary-foreground: #06242a;
-  --secondary: #223033;
-  --secondary-foreground: #dbe7e9;
-  --muted: #1d2729;
-  --muted-foreground: #9dadb1;
-  --accent: #223236;
-  --accent-foreground: #e3f1f3;
-  --destructive: #ff9a8f;
-  --border: #283538;
-  --input: #3a4a4e;
-  --ring: #5ba7b4;
-  --success: #7fcba0;
-  --success-foreground: #062414;
-  --warning: #f0b45c;
-  --warning-foreground: #2a1800;
-  --info: #8bbdf0;
-  --info-foreground: #071d33;
-  --chart-1: #7cc9d5;
-  --chart-2: #8bbdf0;
-  --chart-3: #f0b45c;
-  --chart-4: #7fcba0;
-  --chart-5: #dba0cb;
-  --sidebar: #131b1d;
-  --sidebar-foreground: #e3ebec;
-  --sidebar-primary: #7cc9d5;
-  --sidebar-primary-foreground: #06242a;
-  --sidebar-accent: #223033;
-  --sidebar-accent-foreground: #e3f1f3;
-  --sidebar-border: #263235;
-  --sidebar-ring: #5ba7b4;
+  --background: #0b0b0d;
+  --foreground: #f2f2f4;
+  --card: #151518;
+  --card-foreground: #f2f2f4;
+  --popover: #1b1b1f;
+  --popover-foreground: #f2f2f4;
+  --primary: #f4f4f5;
+  --primary-foreground: #141417;
+  --secondary: #26262b;
+  --secondary-foreground: #ececef;
+  --muted: #1e1e22;
+  --muted-foreground: #a1a1ab;
+  --accent: #26262b;
+  --accent-foreground: #f4f4f5;
+  --destructive: #ff8b7f;
+  --border: #27272c;
+  --input: #36363d;
+  --ring: #5b9dff;
+  --success: #5fd39c;
+  --success-foreground: #04220f;
+  --warning: #f3b750;
+  --warning-foreground: #261700;
+  --info: #7fb4ff;
+  --info-foreground: #04182f;
+  --chart-1: #7fb4ff;
+  --chart-2: #4fd0bd;
+  --chart-3: #f3b750;
+  --chart-4: #bd93f2;
+  --chart-5: #f58bb0;
+  --sidebar: #101013;
+  --sidebar-foreground: #f2f2f4;
+  --sidebar-primary: #f4f4f5;
+  --sidebar-primary-foreground: #141417;
+  --sidebar-accent: #232328;
+  --sidebar-accent-foreground: #f4f4f5;
+  --sidebar-border: #242429;
+  --sidebar-ring: #5b9dff;
+}
+
+/*
+ * The finish of the shadcn/ui parts: hairlines, soft layered shadows, and buttons
+ * with a little depth. It all sits in the base layer and only sets what the parts
+ * leave open, so any class on a part still wins, and the parts themselves stay
+ * exactly as upstream published them.
+ */
+@layer base {
+  :root {
+    --hf-lift: 0 1px 1px -0.5px rgb(17 17 26 / 0.05), 0 3px 6px -3px rgb(17 17 26 / 0.06), 0 10px 20px -12px rgb(17 17 26 / 0.07);
+    --hf-press: 0 1px 2px -1px rgb(17 17 26 / 0.08);
+    --hf-float: 0 2px 4px -2px rgb(17 17 26 / 0.08), 0 16px 32px -12px rgb(17 17 26 / 0.18), 0 32px 64px -24px rgb(17 17 26 / 0.16);
+    --hf-shine: rgb(255 255 255 / 0.16);
+  }
+  .dark {
+    --hf-lift: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 8px 20px -12px rgb(0 0 0 / 0.6);
+    --hf-press: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 1px 2px rgb(0 0 0 / 0.4);
+    --hf-float: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 24px 56px -16px rgb(0 0 0 / 0.8);
+    --hf-shine: rgb(255 255 255 / 0.5);
+  }
+  [data-slot="card"] { --tw-shadow: var(--hf-lift); }
+  :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="select-content"], [data-slot="combobox-content"]) { --tw-shadow: var(--hf-float); }
+  [class~="group/button"]:is([class~="bg-primary"], [class~="border-border"]) { --tw-shadow: var(--hf-press); box-shadow: var(--hf-press); }
+  [class~="group/button"][class~="bg-primary"] {
+    --tw-shadow: inset 0 1px 0 var(--hf-shine), 0 1px 2px -1px rgb(17 17 26 / 0.35);
+    box-shadow: inset 0 1px 0 var(--hf-shine), 0 1px 2px -1px rgb(17 17 26 / 0.35);
+    background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0));
+  }
+  :is(h1, h2, h3, [data-slot$="-title"]) { letter-spacing: -0.014em; }
 }

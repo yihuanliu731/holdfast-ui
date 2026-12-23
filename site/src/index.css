@@ -25,5 +25,5 @@
 
 @layer base {
   * { @apply border-border outline-ring/50; }
-  body { @apply bg-background text-foreground font-sans antialiased; line-height: 1.65; }
+  body { @apply bg-background text-foreground font-sans antialiased; line-height: 1.55; }
 }

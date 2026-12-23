@@ -7,7 +7,6 @@ import { Button as Yours } from "virtual:showcase/yours"
 import data from "../../data/showcase.json"
 import { useT } from "../lib/i18n"
 import { Code, highlight } from "../parts/code"
-import { card, Rich } from "../parts/rich"
 import { compare } from "./diff"
 
 const mine = compare(data.original, data.yours)
@@ -16,7 +15,7 @@ const upstream = compare(data.original, data.theirs)
 function Buttons({ Button, label }: { Button: typeof Merged; label: string }) {
   const t = useT()
   return (
-    <div role="group" aria-label={label} className="flex min-h-16 flex-wrap items-center gap-2 rounded-lg border border-dashed bg-background p-3">
+    <div role="group" aria-label={label} className="flex min-h-16 flex-wrap items-center gap-2 rounded-lg bg-muted p-3">
       <Button>{t("Save", "保存")}</Button>
       <Button variant="outline">{t("Cancel", "取消")}</Button>
       {/* Only versions that have the new size can draw it. */}
@@ -32,63 +31,75 @@ function MergedSource() {
     return data.merged.trimEnd().split("\n").map((line) => ({ line, from: !theirs.has(line) ? "mine" : !original.has(line) ? "upstream" : undefined }))
   }, [])
   return lines.map(({ line, from }, i) => (
-    <span key={i} data-from={from} className={cn("block min-h-5 border-l-2 border-transparent pl-2", from === "mine" && "border-primary bg-accent", from === "upstream" && "border-info bg-muted")}>
+    <span key={i} data-from={from} className={cn("block min-h-5 border-l-2 border-transparent pl-2", from === "mine" && "border-chart-4 bg-chart-4/8", from === "upstream" && "border-chart-1 bg-chart-1/8")}>
       {highlight(line)}
     </span>
   ))
 }
 
+/** One class name, coloured by who wrote it. */
+function Word({ children, by, gone }: { children: string; by?: "mine" | "upstream"; gone?: boolean }) {
+  return <span className={cn("inline-block rounded-md px-1.5 py-0.5 ring-1 ring-inset", !by && "text-muted-foreground ring-border", by === "mine" && "bg-chart-4/12 text-chart-4 ring-chart-4/30", by === "upstream" && "bg-chart-1/12 text-chart-1 ring-chart-1/30", gone && "line-through opacity-60")}>{children}</span>
+}
+
+const REPLAY = [["git merge-file", 1], ["regpick", 1], ["Holdfast", 29]] as const
+
 export function Merge() {
   const t = useT()
-  const list = "flex list-disc flex-col gap-1 pl-5 text-sm"
+  const words = "flex flex-wrap gap-1 font-mono text-xs"
+  const panel = "flex min-w-0 flex-col gap-4 rounded-xl bg-card p-4 shadow-xs ring-1 ring-foreground/8 sm:p-5"
   return (
-    <section aria-labelledby="try-merge" className="flex min-w-0 flex-col gap-4">
-      <div className="flex flex-col gap-2">
-        <h2 id="try-merge" className="text-xl font-semibold">{t("You changed a button. Upstream changed it too.", "你改过的按钮，上游也改了")}</h2>
-        <p className="max-w-2xl text-sm text-muted-foreground">
-          {t(
-            "The update command merges class by class. Both files are real: shadcn/ui's button as published on 2026-01-05 and on 2026-12-18. The edits under “yours” were made for this example.",
-            "更新命令按类名一个个合。两端的文件是真的：shadcn/ui 的按钮在 2026-01-05 和 2026-12-18 的版本。「你改的」这几处是为演示改的。",
-          )}
-        </p>
+    <section aria-labelledby="try-merge" className="flex min-w-0 flex-col gap-10">
+      <div className="grid items-end gap-6 lg:grid-cols-2">
+        <div className="flex flex-col gap-3">
+          <h2 id="try-merge" className="text-3xl font-medium tracking-tight sm:text-4xl">{t("Upstream moves on. Your edits stay.", "上游继续更新，你的改动留在原地")}</h2>
+          <p className="text-base text-muted-foreground">{t("You copied a button and changed it. Months later the original changed too. One command merges them class by class.", "你抄来一个按钮，改了几处。几个月后原版也变了。一条命令，按一个个类名合到一起。")}</p>
+        </div>
+        <dl className="flex flex-col gap-2 text-sm" aria-label={t("Merged without help, of 32 components", "32 个组件里自动合好的个数")}>
+          {REPLAY.map(([name, n]) => (
+            <div key={name} className="grid grid-cols-[7.5rem_minmax(0,1fr)_3.5rem] items-center gap-3">
+              <dt className={cn(n === 29 ? "font-medium" : "text-muted-foreground")}>{name}</dt>
+              <dd aria-hidden className="h-7 overflow-hidden rounded-md bg-muted"><span className={cn("block h-full rounded-md", n === 29 ? "bg-primary" : "bg-foreground/20")} style={{ width: `${(n / 32) * 100}%` }} /></dd>
+              <dd className="text-right font-medium tabular-nums">{n} / 32</dd>
+            </div>
+          ))}
+          <p className="pt-1 text-xs text-muted-foreground">{t("A year of real shadcn/ui updates, replayed onto 32 components a script had restyled.", "把 shadcn/ui 一年的真实更新，重放到脚本改过外观的 32 个组件上。")}</p>
+        </dl>
       </div>
-      <div className="grid items-stretch gap-3 lg:grid-cols-3">
-        <div className={cn(card, "flex flex-col gap-3")}>
-          <h3 className="text-base font-medium">{t("What you changed", "你改的")}</h3>
-          <ul className={list}>{mine.swaps.map((s) => <li key={s}><code className="font-mono text-xs">{s}</code></li>)}</ul>
-          <div className="mt-auto"><Buttons Button={Yours} label={t("Your buttons", "你改过的按钮")} /></div>
+      <div className="grid gap-4 rounded-2xl bg-muted p-3 ring-1 ring-foreground/5 ring-inset sm:p-6 lg:grid-cols-[minmax(0,1fr)_2.5rem_minmax(0,1.15fr)] lg:items-center">
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className={panel}>
+            <h3 className="flex items-center gap-2 text-sm font-medium"><span aria-hidden className="size-2 rounded-full bg-chart-4" />{t("What you changed", "你改的")}</h3>
+            <p className={words}>{mine.swaps.map((swap) => { const [from, to] = swap.split(" → "); return <React.Fragment key={swap}><Word gone>{from}</Word><Word by="mine">{to}</Word></React.Fragment> })}</p>
+            <Buttons Button={Yours} label={t("Your buttons", "你改过的按钮")} />
+          </div>
+          <div className={panel}>
+            <h3 className="flex items-center gap-2 text-sm font-medium"><span aria-hidden className="size-2 rounded-full bg-chart-1" />{t("What upstream changed", "上游改的")}</h3>
+            <p className={words}>{upstream.added.map((a) => <Word key={a} by="upstream">{`size: ${a}`}</Word>)}{upstream.imports.map((a) => <Word key={a} by="upstream">{`from "${a}"`}</Word>)}</p>
+            <Buttons Button={Theirs} label={t("Upstream buttons", "上游的按钮")} />
+          </div>
         </div>
-        <div className={cn(card, "order-last flex flex-col gap-3 border-primary ring-1 ring-primary lg:order-none")}>
-          <h3 className="flex items-center gap-2 text-base font-medium"><GitMergeIcon aria-hidden className="size-4 text-primary" />{t("Merged: both kept", "合出来的：两边都在")}</h3>
-          <ul className={list}>
-            <li>{t("your corners, height and shadow", "你的圆角、高度、阴影")}</li>
-            <li>{t("upstream's new sizes and imports", "上游的新尺寸和新写法")}</li>
-          </ul>
-          <div className="mt-auto"><Buttons Button={Merged} label={t("Merged buttons", "合出来的按钮")} /></div>
-        </div>
-        <div className={cn(card, "flex flex-col gap-3")}>
-          <h3 className="text-base font-medium">{t("What upstream changed", "上游改的")}</h3>
-          <ul className={list}>
-            {upstream.added.length > 0 && <li><Rich>{`${t("new sizes", "新增尺寸")} ${upstream.added.map((a) => `\`${a}\``).join(" ")}`}</Rich></li>}
-            {upstream.imports.length > 0 && <li><Rich>{`${t("imports now come from", "导入改从这里来")} ${upstream.imports.map((a) => `\`${a}\``).join(" ")}`}</Rich></li>}
-            {upstream.reordered > 0 && <li>{t("class names put in a new order", "类名重新排了序")}</li>}
-          </ul>
-          <div className="mt-auto"><Buttons Button={Theirs} label={t("Upstream buttons", "上游的按钮")} /></div>
+        <svg aria-hidden viewBox="0 0 40 200" preserveAspectRatio="none" className="hidden h-full max-h-64 w-full lg:block"><path d="M0 40C24 40 14 100 40 100" className="stroke-chart-4" fill="none" strokeWidth="1.500" vectorEffect="non-scaling-stroke" /><path d="M0 160C24 160 14 100 40 100" className="stroke-chart-1" fill="none" strokeWidth="1.500" vectorEffect="non-scaling-stroke" /></svg>
+        <div className={cn(panel, "shadow-lg sm:p-6")}>
+          <h3 className="flex items-center gap-2 text-base font-medium"><GitMergeIcon aria-hidden className="size-4" />{t("Merged: both kept", "合出来的：两边都在")}</h3>
+          <p className={words}>{mine.swaps.map((swap) => <Word key={swap} by="mine">{swap.split(" → ")[1]}</Word>)}{upstream.added.map((a) => <Word key={a} by="upstream">{`size: ${a}`}</Word>)}{upstream.imports.map((a) => <Word key={a} by="upstream">{`from "${a}"`}</Word>)}</p>
+          <Buttons Button={Merged} label={t("Merged buttons", "合出来的按钮")} />
+          <p className="text-sm text-muted-foreground">{t("Your corners, height and shadow. Upstream's new sizes and imports. When both sides set the same thing differently, it stops and asks.", "你的圆角、高度和阴影都在，上游的新尺寸和新写法也进来了。两边把同一处改成不同的值，它就停下来问你。")}</p>
+          <details className="group -mx-1">
+            <summary className="flex min-h-9 cursor-pointer items-center gap-2 rounded-lg px-1 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-11">
+              <ArrowDownIcon aria-hidden className="size-4 group-open:rotate-180" />{t("Read the merged file", "看合出来的完整源码")}
+            </summary>
+            <div className="flex flex-col gap-2 pt-2">
+              <p className="flex flex-wrap gap-x-4 text-xs text-muted-foreground">
+                <span><span aria-hidden className="mr-1.5 inline-block size-2 rounded-full bg-chart-4" />{t("holds your edit", "带着你的改动")}</span>
+                <span><span aria-hidden className="mr-1.5 inline-block size-2 rounded-full bg-chart-1" />{t("came from upstream", "来自上游")}</span>
+              </p>
+              <Code code={data.merged} label={t("Merged button.tsx", "合出来的 button.tsx")}><MergedSource /></Code>
+            </div>
+          </details>
         </div>
       </div>
-      <details className="group rounded-xl border bg-card">
-        <summary className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring">
-          <ArrowDownIcon aria-hidden className="size-4 group-open:rotate-180" />
-          {t("Read the merged file", "看合出来的完整源码")}
-        </summary>
-        <div className="flex flex-col gap-2 p-3 pt-0">
-          <p className="flex flex-wrap gap-x-4 text-xs text-muted-foreground">
-            <span><span aria-hidden className="mr-1.5 inline-block size-2.5 rounded-sm bg-primary" />{t("holds your edit", "带着你的改动")}</span>
-            <span><span aria-hidden className="mr-1.5 inline-block size-2.5 rounded-sm bg-info" />{t("came from upstream", "来自上游")}</span>
-          </p>
-          <Code code={data.merged} label={t("Merged button.tsx", "合出来的 button.tsx")}><MergedSource /></Code>
-        </div>
-      </details>
+      <p className="-mt-6 text-xs text-muted-foreground">{t("Both files are real: shadcn/ui's button as published on 2026-01-05 and on 2026-12-18. The three edits were made for this example.", "两端的文件是真的：shadcn/ui 的按钮在 2026-01-05 和 2026-12-18 的版本。那三处改动是为演示改的。")}</p>
     </section>
   )
 }

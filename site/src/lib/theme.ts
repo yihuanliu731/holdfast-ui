@@ -7,7 +7,7 @@ export type Vars = Record<string, string>
 
 export const DEFAULT_ACCENT: string = tokens.light.primary
 // holdfast-ui-ignore H1: these are the examples a visitor picks from, not colours of the page
-export const ACCENTS = [DEFAULT_ACCENT, "#2f55d4", "#7a3e9d", "#a33d5b", "#b45309", "#17222a"]
+export const ACCENTS = [DEFAULT_ACCENT, "#1d6bf0", "#7c3aed", "#db2777", "#c2410c", "#0f766e"]
 export const isHex = (value: string | null): value is string => /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(value ?? "")
 
 export function themeFor(accent: string): Record<Mode, Vars> {

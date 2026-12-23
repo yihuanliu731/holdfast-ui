@@ -10,13 +10,14 @@ const write = (p, text) => { fs.mkdirSync(path.dirname(path.join(root, p)), { re
 const tokens = JSON.parse(read("design/tokens.json"))
 const block = (selector, vars, extra = "") => `${selector} {\n${extra}${Object.entries(vars).map(([k, v]) => `  --${k}: ${v};`).join("\n")}\n}\n`
 const added = ["success", "warning", "info"].flatMap((n) => [n, `${n}-foreground`])
-export const themeCss = `/* holdfast-ui theme "${tokens.name}". Generated from design/tokens.json. */
+export const themeCss = `/* holdfast-ui theme "${tokens.name}". Generated from design/tokens.json and design/look.css. */
 @theme inline {
 ${added.map((n) => `  --color-${n}: var(--${n});`).join("\n")}
 }
 
 ${block(":root", tokens.light, `  --radius: ${tokens.radius};\n`)}
-${block(".dark", tokens.dark)}`
+${block(".dark", tokens.dark)}
+${read("design/look.css")}`
 export const touchCss = `/* 44 px targets and 16 px inputs on touch screens, for the shadcn/ui parts. Generated. */
 @media (pointer: coarse) {
   /* A Button used as a trigger gets the trigger's data-slot, so buttons are found by their class. */

@@ -4,9 +4,8 @@ import * as React from "react"
 import { BanIcon, CheckIcon, LoaderCircleIcon, ShieldAlertIcon, TriangleAlertIcon } from "lucide-react"
 import { cn } from "cn"
 
-import { Badge } from "@/registry/base-nova/ui/badge"
 import { Button } from "@/registry/base-nova/ui/button"
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/registry/base-nova/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/registry/base-nova/ui/card"
 import { Input } from "@/registry/base-nova/ui/input"
 import { useLabels } from "@/registry/base-nova/lib/holdfast-ui/labels"
 import { LiveRegion } from "@/registry/base-nova/lib/holdfast-ui/live-region"
@@ -188,7 +187,9 @@ function RequestCard({ request, onDecide, labels, className }: ApprovalCardProps
         className={cn("w-full min-w-0 outline-none focus-visible:ring-3 focus-visible:ring-ring/50", className)}
       >
         <CardContent className="flex items-start gap-2">
-          <Icon aria-hidden className={cn("mt-1 size-4 shrink-0", denied ? "text-destructive" : "text-success")} />
+          <span aria-hidden className={cn("grid size-5 shrink-0 animate-in place-items-center rounded-full duration-200 zoom-in-50 motion-reduce:animate-none", denied ? "bg-destructive/12 text-destructive" : "bg-success/12 text-success")}>
+            <Icon className="size-3" />
+          </span>
           <p className="min-w-0 wrap-anywhere">
             <span className="font-medium">{answer.decision === "once" ? t.approved : answer.decision === "always" ? t.approvedAlways(request.scope ?? "") : t.denied}</span>
             <span className="text-muted-foreground"> · {request.title}{answer.note && ` · ${answer.note}`}</span>
@@ -227,8 +228,11 @@ function RequestCard({ request, onDecide, labels, className }: ApprovalCardProps
         if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault()
       }}
     >
-      <CardHeader className="flex flex-wrap items-center justify-between gap-2">
-        <CardTitle className="min-w-0">
+      <CardHeader className="flex items-start gap-3">
+        <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-lg bg-chart-3/15 text-warning ring-1 ring-chart-3/30 ring-inset">
+          <ShieldAlertIcon className="size-4.5" />
+        </span>
+        <CardTitle className="min-w-0 flex-1">
           <h2
             id={titleId}
             ref={(element) => list?.setTitle(request.id, element)}
@@ -237,33 +241,36 @@ function RequestCard({ request, onDecide, labels, className }: ApprovalCardProps
           >
             {request.title}
           </h2>
+          <p className="flex items-center gap-1.5 text-xs font-normal text-muted-foreground">
+            <span aria-hidden className="size-1.5 shrink-0 animate-pulse rounded-full bg-chart-3 motion-reduce:animate-none" />
+            {t.waiting}
+          </p>
         </CardTitle>
-        <Badge variant="outline"><ShieldAlertIcon aria-hidden className="text-warning" />{t.waiting}</Badge>
       </CardHeader>
       <CardContent className="flex min-w-0 flex-col gap-3">
+        {/* Always dark, like the terminal it will run in. */}
         <pre
           role="region"
           aria-label={`${t.command}: ${request.title}`}
           // Focusable so the arrow keys can scroll a long command.
           tabIndex={0}
-          className="max-h-40 overflow-auto rounded-lg bg-muted px-3 py-2 font-mono text-xs outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="dark flex max-h-40 gap-2 overflow-auto rounded-lg bg-card px-3 py-2.5 font-mono text-xs text-card-foreground ring-1 ring-border ring-inset outline-none focus-visible:ring-3 focus-visible:ring-ring"
         >
+          <span aria-hidden className="text-success select-none">$</span>
           <code>{request.command}</code>
         </pre>
         {request.reason && <p className="text-muted-foreground wrap-anywhere">{request.reason}</p>}
         {!!request.risks?.length && (
-          <ul aria-label={t.risks} className="flex flex-col gap-1">
+          <ul aria-label={t.risks} className="flex flex-col gap-1.5 rounded-lg bg-chart-3/12 px-3 py-2 text-warning">
             {request.risks.map((risk, index) => (
               <li key={index} className="flex items-start gap-2">
-                <TriangleAlertIcon aria-hidden className="mt-1 size-4 shrink-0 text-warning" />
+                <TriangleAlertIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
                 <span className="min-w-0 wrap-anywhere">{risk}</span>
               </li>
             ))}
           </ul>
         )}
-      </CardContent>
-      <CardFooter className="flex-col items-stretch gap-2">
-        <div ref={actions} className="flex flex-wrap items-center gap-2">
+        <div ref={actions} className="flex flex-wrap items-center gap-2 pt-1">
           {button("once", t.once, "default")}
           {request.scope && button("always", t.always(request.scope), "outline")}
           {button("deny", t.deny, "outline")}
@@ -301,7 +308,7 @@ function RequestCard({ request, onDecide, labels, className }: ApprovalCardProps
           />
         )}
         {failed && <p role="alert" className="text-destructive">{t.failed}</p>}
-      </CardFooter>
+      </CardContent>
     </Card>
   )
 }

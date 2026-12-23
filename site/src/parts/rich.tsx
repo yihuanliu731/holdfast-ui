@@ -10,7 +10,7 @@ export function Rich({ children }: { children: string }) {
 export function Section({ id, title, children, intro }: { id: string; title: string; intro?: React.ReactNode; children: React.ReactNode }) {
   return (
     <section aria-labelledby={id} className="flex min-w-0 flex-col gap-4">
-      <h2 id={id} className="text-xl font-semibold">{title}</h2>
+      <h2 id={id} className="text-xl font-medium tracking-tight">{title}</h2>
       {intro && <p className="max-w-2xl text-sm text-muted-foreground">{intro}</p>}
       {children}
     </section>
@@ -20,11 +20,11 @@ export function Section({ id, title, children, intro }: { id: string; title: str
 export function PageHeader({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
     <header className="flex flex-col gap-2">
-      <h1 className="text-2xl font-semibold sm:text-3xl">{title}</h1>
+      <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">{title}</h1>
       {children && <p className="max-w-2xl text-muted-foreground">{children}</p>}
     </header>
   )
 }
 
 export const link = "rounded-sm text-primary underline underline-offset-4 decoration-primary/40 hover:decoration-primary focus-visible:outline-2 focus-visible:outline-ring"
-export const card = "rounded-xl border bg-card p-4 sm:p-5"
+export const card = "rounded-xl bg-card p-4 shadow-xs ring-1 ring-foreground/8 sm:p-5"

@@ -69,7 +69,7 @@ function prerendering(): Plugin {
 
 export default defineConfig({
   root: here,
-  base: "/holdfast-ui/",
+  base: process.env.SITE_BASE ?? "/holdfast-ui/",
   plugins: [showcase(), upstreamDates(), react(), tailwind(), prerendering()],
   resolve: { alias, dedupe: ["react", "react-dom"] },
   build: { target: "es2022", outDir, emptyOutDir: true },
