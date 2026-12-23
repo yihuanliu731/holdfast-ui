@@ -1,5 +1,7 @@
 # Holdfast UI
 
+<a href="https://yihuanliu731.github.io/holdfast-ui/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/images/home-dark.webp"><img src=".github/images/home-light.webp" alt="The home page: twelve live components"></picture></a>
+
 React components that finish the job, a design standard your AI can follow, and updates that keep your edits.
 
 A holdfast is what keeps seaweed on its rock while the water keeps moving. Components you copy into your project have the same problem: upstream moves on, and your changes should stay.
@@ -32,7 +34,7 @@ The address always serves the newest components that passed every test. Without 
 ## Give your AI the standard
 
 ```sh
-npx github:yihuanliu731/holdfast-ui#v0.1.1 init
+npx github:yihuanliu731/holdfast-ui#v0.2.0 init
 ```
 
 It lists what it will change and asks first: a development dependency fixed to one commit, the Skill in `.agents/skills`, a link so Claude Code finds it, and a short section in `AGENTS.md` (and `CLAUDE.md`, if you have one). `--theme` also switches the whole site to our colours, `--ci` checks pull requests. `uninit` takes all of it out again.

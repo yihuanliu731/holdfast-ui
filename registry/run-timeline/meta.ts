@@ -45,5 +45,5 @@ export const meta: Meta = {
     { prop: "maxHeight", kind: "range", min: 160, max: 520, step: 40, unit: "px", default: 320, label: { en: "Height", zh: "高度" } },
   ],
   credits: [{ name: "Inspora: rollback timeline", url: "https://www.inspora.design", note: { en: "The idea of a list that follows the running step.", zh: "列表跟着正在跑的那一步走，这个想法来自它。" } }],
-  changelog: [{ version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
+  changelog: [{ version: "0.2.0", date: "2026-12-23", note: {en: "New look: steps on a rail, a bar for the whole run, `time` for each step. Pause is an icon in the title line.", zh: "新外观：步骤连成一条线，顶上一条总进度，每步可以传 `time`。暂停改成标题行里的图标。"} }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
 }

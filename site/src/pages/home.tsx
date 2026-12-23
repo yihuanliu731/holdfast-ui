@@ -11,7 +11,7 @@ import { Swatches } from "../home/swatches"
 import { OldSites } from "../home/trials"
 import { Wall } from "../home/wall"
 import { href, useT } from "../lib/i18n"
-import { DEFAULT_ACCENT, useAccent } from "../lib/theme"
+import { DEFAULT_ACCENT, useChosenAccent } from "../lib/theme"
 import { CopyButton } from "../parts/code"
 
 const section = "mx-auto flex w-full max-w-7xl flex-col gap-10 px-4 sm:px-6"
@@ -29,13 +29,12 @@ function Heading({ id, title, children }: { id: string; title: string; children:
 export default function Home() {
   const t = useT()
   const locale = useLocale()
-  const [accent, setAccent] = React.useState(DEFAULT_ACCENT)
-  useAccent(accent)
-  const command = `${CLI} init`
+  const accent = useChosenAccent()
+  const command = `${CLI} init${accent === DEFAULT_ACCENT ? "" : ` --accent "${accent}"`}`
   return (
     <div className="flex flex-col gap-20 pb-24 sm:gap-24">
       <div className="relative">
-        <Kelp className="pointer-events-none absolute inset-x-0 top-0 h-[34rem] w-full [--kelp-far:color-mix(in_oklab,var(--chart-2),var(--background)_78%)] [--kelp-near:color-mix(in_oklab,var(--chart-2),var(--background)_58%)] [mask-image:linear-gradient(to_bottom,black_70%,transparent)]" />
+        <Kelp className="pointer-events-none absolute inset-x-0 top-0 h-[34rem] w-full [--kelp-far:color-mix(in_oklab,var(--kelp,var(--chart-2)),var(--background)_78%)] [--kelp-near:color-mix(in_oklab,var(--kelp,var(--chart-2)),var(--background)_58%)] [mask-image:linear-gradient(to_bottom,black_70%,transparent)]" />
         <div className="relative mx-auto flex max-w-3xl flex-col items-center gap-6 px-4 pt-20 pb-12 text-center sm:pt-24 sm:pb-16">
           <a href={href(locale, "updates/")} className="inline-flex items-center gap-2 rounded-full bg-card py-1 pr-3 pl-1 text-sm text-muted-foreground shadow-xs ring-1 ring-foreground/10 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
             <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground tabular-nums">{VERSION}</span>
@@ -58,7 +57,7 @@ export default function Home() {
         </div>
         <div className="relative mx-auto max-w-[96rem] px-2 sm:px-4">
           <div className="max-h-[46rem] overflow-hidden rounded-2xl bg-muted p-3 [mask-image:linear-gradient(to_bottom,black_86%,transparent)] sm:p-5"><Wall /></div>
-          <div className="pointer-events-none sticky bottom-6 z-10 -mt-20 flex justify-center max-sm:static max-sm:mt-0"><Swatches value={accent} onChange={setAccent} /></div>
+          <div className="pointer-events-none sticky bottom-6 z-10 -mt-20 flex justify-center max-sm:static max-sm:mt-0"><Swatches command={command} /></div>
         </div>
       </div>
 

@@ -45,7 +45,7 @@ export function OldSites({ more = false }: { more?: boolean }) {
           <legend className="sr-only">{t("Site", "网站")}</legend>
           {trials.sites.map((s) => (
             <label key={s.id} className="flex cursor-pointer flex-col gap-1 rounded-xl p-3 text-sm text-muted-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-xs has-checked:ring-1 has-checked:ring-foreground/8 has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
-              <input type="radio" name="old-site" className="sr-only" checked={s.id === id} onChange={() => setId(s.id)} />
+              <input type="radio" name="old-site" autoComplete="off" className="sr-only" checked={s.id === id} onChange={() => setId(s.id)} />
               <span className="font-medium">{s.name[locale]}</span>
               <span className="tabular-nums">{t(`${s.before} places off the standard → ${s.after}`, `不合标准 ${s.before} 处 → ${s.after} 处`)}</span>
               <span className="text-xs text-muted-foreground tabular-nums">{t(`${s.pages} pages, its own ${s.tests} tests still pass`, `${s.pages} 页，自带的 ${s.tests} 条测试照样通过`)}</span>
@@ -68,7 +68,7 @@ export function Trial() {
     <Section
       id="trial"
       title={t("New pages, with and without the Skill", "新页面，装和没装的对比")}
-      intro={t(`Three requests, three agents each with the Skill and three without. ${trials.model}, ${trials.date}, in a small and tidy project. Every run is shown.`, `三句话，装了的三个 AI，没装的三个 AI。${trials.model}，${trials.date}，放在一个小而整齐的项目里。每一次都在这里。`)}
+      intro={t(`Three requests, three agents each with the Skill and three without. ${trials.model}, ${trials.date}, in a small and tidy project. Every run is shown, in the theme of version 0.1.`, `三句话，装了的三个 AI，没装的三个 AI。${trials.model}，${trials.date}，放在一个小而整齐的项目里。每一次都在这里，用的是 0.1 版的主题。`)}
     >
       <div className="flex max-w-3xl flex-col gap-3 text-sm">
         <p>{t("On the basics there is no difference. In a project this small, a strong model handles a failed request without help.", "基本功没有差别。项目这么小，强模型不用帮忙也会处理失败。")}</p>

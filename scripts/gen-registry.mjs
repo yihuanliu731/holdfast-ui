@@ -29,8 +29,8 @@ const states = ["success", "warning", "info"]
 const statusVars = (code) => {
   const used = states.filter((s) => new RegExp(`-${s}\\b`).test(code))
   if (!used.length) return {}
-  const pick = (mode) => Object.fromEntries(used.flatMap((s) => [[s, tokens[mode][s]], [`${s}-foreground`, tokens[mode][`${s}-foreground`]]]))
-  return { cssVars: { theme: Object.fromEntries(used.flatMap((s) => [[`color-${s}`, `var(--${s})`], [`color-${s}-foreground`, `var(--${s}-foreground)`]])), light: pick("light"), dark: pick("dark") } }
+  const names = used.flatMap((s) => [s, `${s}-foreground`, `${s}-vivid`]), pick = (mode) => Object.fromEntries(names.map((n) => [n, tokens[mode][n]]))
+  return { cssVars: { theme: Object.fromEntries(names.map((n) => [`color-${n}`, `var(--${n})`])), light: pick("light"), dark: pick("dark") } }
 }
 const imports = (code, re) => [...new Set([...code.matchAll(re)].map((m) => m[1]))]
 const ourUrl = (style, name) => `${SITE}/r/${style}/${name}.json`
@@ -48,7 +48,7 @@ for (const style of STYLES) {
     const code = read(`registry/${name}/component.tsx`), m = metas[name]
     put({ name, type: "registry:component", title: m.title.en, description: m.summary.en, dependencies: packages(code), registryDependencies: deps(code), ...statusVars(code), files: [{ path: `registry/base-nova/components/holdfast-ui/${name}.tsx`, type: "registry:component", content: published(code) }], meta: { version } })
   }
-  put({ name: "theme", type: "registry:theme", title: tokens.name, description: "The colours of the holdfast-ui design standard, light and dark.", cssVars: { theme: Object.fromEntries(states.flatMap((s) => [[`color-${s}`, `var(--${s})`], [`color-${s}-foreground`, `var(--${s}-foreground)`]])), light: { radius: tokens.radius, ...tokens.light }, dark: tokens.dark }, meta: { version } })
+  put({ name: "theme", type: "registry:theme", title: tokens.name, description: "The colours of the holdfast-ui design standard, light and dark.", cssVars: { theme: Object.fromEntries(states.flatMap((s) => [s, `${s}-foreground`, `${s}-vivid`]).map((n) => [`color-${n}`, `var(--${n})`])), light: { radius: tokens.radius, ...tokens.light }, dark: tokens.dark }, meta: { version } })
   write(`site/public/r/${style}/registry.json`, JSON.stringify({ $schema: "https://ui.shadcn.com/schema/registry.json", name: "holdfast-ui", homepage: SITE, items: items.map(({ files, ...i }) => ({ ...i, files: files?.map(({ content, ...f }) => { void content; return f }) })) }, null, 2) + "\n")
 }
 

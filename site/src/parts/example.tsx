@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Slider } from "@/components/ui/slider"
 import { BASE, useT } from "../lib/i18n"
 import type { ComponentData } from "../lib/registry"
-import { ACCENTS, DEFAULT_ACCENT, isHex, setDark, useAccent, useDark } from "../lib/theme"
+import { ACCENTS, chooseAccent, DEFAULT_ACCENT, isHex, setDark, useChosenAccent, useDark } from "../lib/theme"
 import { Code } from "./code"
 import { Rich } from "./rich"
 import { usageFor } from "./usage"
@@ -92,10 +92,12 @@ export function Example({ data }: { data: ComponentData }) {
   const t = useT()
   const locale = useLocale()
   const { knobs, name } = data.meta
-  const [state, setState] = React.useState<State>(() => readState(knobs, ""))
+  const [local, setState] = React.useState<State>(() => readState(knobs, ""))
   const [ready, setReady] = React.useState(false)
   const dark = useDark()
-  useAccent(state.accent)
+  const accent = useChosenAccent()
+  // The colour is the whole site's; the rest belongs to this example.
+  const state = React.useMemo(() => ({ ...local, accent }), [local, accent])
   React.useEffect(() => { setState(readState(knobs, location.search)); setReady(true) }, [knobs])
   React.useEffect(() => {
     if (!ready) return
@@ -119,7 +121,7 @@ export function Example({ data }: { data: ComponentData }) {
               <legend className="sr-only">{t("Scene", "场景")}</legend>
               {scenes.map((s) => (
                 <label key={s} className="cursor-pointer rounded-md px-2.5 py-1 text-sm text-muted-foreground has-checked:bg-card has-checked:font-medium has-checked:text-foreground has-checked:shadow-xs has-focus-visible:outline-2 has-focus-visible:outline-ring pointer-coarse:py-2.5">
-                  <input type="radio" name="scene" className="sr-only" checked={state.scene === s} onChange={() => patch({ scene: s })} />
+                  <input type="radio" name="scene" autoComplete="off" className="sr-only" checked={state.scene === s} onChange={() => patch({ scene: s })} />
                   {sceneName[s]}
                 </label>
               ))}
@@ -129,7 +131,7 @@ export function Example({ data }: { data: ComponentData }) {
             <legend className="sr-only">{t("Theme colour", "主题色")}</legend>
             {ACCENTS.map((accent) => (
               <label key={accent} className="grid size-7 cursor-pointer place-items-center rounded-full has-checked:ring-2 has-checked:ring-foreground has-focus-visible:outline-2 has-focus-visible:outline-ring pointer-coarse:size-11">
-                <input type="radio" name="accent" className="sr-only" aria-label={accent} checked={state.accent === accent} onChange={() => patch({ accent })} />
+                <input type="radio" name="accent" className="sr-only" aria-label={accent} autoComplete="off" checked={state.accent === accent} onChange={() => chooseAccent(accent)} />
                 {/* holdfast-ui-ignore H1: a colour the visitor picks, lit like a ball */}
                 <span aria-hidden className="size-5 rounded-full ring-1 ring-foreground/10 ring-inset" style={{ background: `radial-gradient(circle at 32% 28%, color-mix(in oklab, ${accent}, white 38%), ${accent} 62%)` }} />
               </label>

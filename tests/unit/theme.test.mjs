@@ -74,12 +74,15 @@ test("warns when the accent is hard to tell from a status colour", () => {
   assert.deepEqual(close("#7c3aed"), [])
 })
 
-test("keeps the soft surfaces neutral, whatever the accent", () => {
-  const purple = makeTheme("#7c3aed", tokens).light
-  for (const name of ["secondary", "muted", "accent", "border"]) for (const c of [purple[name].slice(1).match(/../g).map((x) => parseInt(x, 16))]) assert.ok(Math.max(...c) - Math.min(...c) <= 6, name)
-  assert.equal(purple.background, tokens.light.background)
-  const [r, g, b] = makeTheme("#777777", tokens).light.accent.slice(1).match(/../g)
-  assert.ok(r === g && g === b)
+test("washes the soft surfaces with a colourful accent, and leaves them alone for a grey one", () => {
+  const spread = (hex) => { const c = hex.slice(1).match(/../g).map((x) => parseInt(x, 16)); return Math.max(...c) - Math.min(...c) }
+  const purple = makeTheme("#7c3aed", tokens)
+  for (const mode of ["light", "dark"]) {
+    assert.ok(spread(purple[mode].accent) > 12, "the selected item shows the hue")
+    assert.ok(spread(purple[mode].muted) > spread(tokens[mode].muted), "large grounds take a little")
+    assert.equal(purple[mode].background, tokens[mode].background)
+  }
+  assert.equal(makeTheme("#777777", tokens).light.accent, tokens.light.accent)
 })
 
 test("takes the accent in any common notation, and refuses what is not a solid colour", () => {

@@ -98,12 +98,13 @@ function Projects() {
   const [search, setSearch] = React.useState("")
   const [filters, setFilters] = React.useState<{ status?: string }>({})
   const [page, setPage] = React.useState(1)
-  const fail = React.useRef(false)
+  const fail = React.useRef(false), first = React.useRef(true)
   const words: Record<string, string> = { success: t("Live", "已上线"), progress: t("Building", "构建中"), danger: t("Failed", "失败"), warning: t("Needs review", "待审核"), neutral: t("Draft", "草稿") }
   const list = useAsyncData(async () => {
     const broken = fail.current
     fail.current = false
-    await wait(450)
+    if (!first.current) await wait(450)
+    first.current = false
     if (broken) throw new Error("network")
     return ROWS.filter(([en, zh, , , tone]) => t(en, zh).toLowerCase().includes(search.trim().toLowerCase()) && (!filters.status || tone === filters.status))
   }, [search, filters.status])
@@ -121,7 +122,7 @@ function Projects() {
           onChange={(next) => { setFilters(next); setPage(1) }}
           search={{ value: search, onChange: (next) => { setSearch(next); setPage(1) }, placeholder: t("Search projects", "搜索项目") }}
         />
-        <DataView {...list} filtered={Boolean(search || filters.status)} onClearFilters={() => { setSearch(""); setFilters({}) }}>
+        <DataView className="min-h-65" {...list} filtered={Boolean(search || filters.status)} onClearFilters={() => { setSearch(""); setFilters({}) }}>
           {(rows) => (
             <ul className="-mx-2 flex min-h-65 flex-col">
               {rows.slice((current - 1) * PER_PAGE, current * PER_PAGE).map(([en, zh, who, whoZh, tone, visits, change], i) => (

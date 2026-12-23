@@ -211,7 +211,7 @@ export function PlanReview({ steps, decisions: controlled, defaultDecisions = {}
             return (
               <li key={step.id} data-status={status ?? undefined} data-decision={decision} aria-current={status === "running" ? "step" : undefined} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2">
                 <div className="flex min-w-0 flex-1 basis-36 gap-3">
-                  {look ? <look.Icon aria-hidden className={cn("mt-1 size-4 shrink-0", look.tone)} /> : <span aria-hidden className={cn("mt-px grid size-5 shrink-0 place-items-center rounded-full text-xs font-medium tabular-nums transition-colors motion-reduce:transition-none", decision === "approved" ? "bg-chart-2 text-background" : "bg-muted text-muted-foreground")}>{decision === "approved" ? <CheckIcon className="size-3 stroke-3" /> : index + 1}</span>}
+                  {look ? <look.Icon aria-hidden className={cn("mt-1 size-4 shrink-0", look.tone)} /> : <span aria-hidden className={cn("mt-px grid size-5 shrink-0 place-items-center rounded-full text-xs font-medium tabular-nums transition-colors motion-reduce:transition-none", decision === "approved" ? "bg-success-vivid text-background" : "bg-muted text-muted-foreground")}>{decision === "approved" ? <CheckIcon className="size-3 stroke-3" /> : index + 1}</span>}
                   <div className="min-w-0">
                     <p id={titleId} className={cn("wrap-anywhere", skipped ? "text-muted-foreground line-through" : "font-medium")}>{step.title}</p>
                     {step.detail && <p className="text-xs text-muted-foreground wrap-anywhere">{step.detail}</p>}

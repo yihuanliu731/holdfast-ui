@@ -16,10 +16,10 @@ export type StatusTone = "success" | "warning" | "danger" | "info" | "progress" 
 
 // Tick, triangle, square, circle, arc, dash: the outlines still differ at 12 px and without colour.
 const tones = {
-  success: { icon: CheckIcon, look: "border-chart-2/25 bg-chart-2/12 text-success" },
-  warning: { icon: TriangleAlertIcon, look: "border-chart-3/35 bg-chart-3/14 text-warning" },
+  success: { icon: CheckIcon, look: "border-success-vivid/25 bg-success-vivid/12 text-success" },
+  warning: { icon: TriangleAlertIcon, look: "border-warning-vivid/35 bg-warning-vivid/14 text-warning" },
   danger: { icon: SquareXIcon, look: "border-destructive/20 bg-destructive/8 text-destructive" },
-  info: { icon: InfoIcon, look: "border-chart-1/25 bg-chart-1/10 text-info" },
+  info: { icon: InfoIcon, look: "border-info-vivid/25 bg-info-vivid/10 text-info" },
   // Solid theme pairs: text in the accent colour on its own tint is not sure to be readable.
   progress: { icon: LoaderCircleIcon, look: "border-border bg-card text-card-foreground" },
   neutral: { icon: MinusIcon, look: "border-transparent bg-muted text-muted-foreground" },

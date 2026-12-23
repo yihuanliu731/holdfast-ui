@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input"
 import { contrast } from "../../../cli/color.mjs"
 import { CLI } from "../config"
 import { useT } from "../lib/i18n"
-import { ACCENTS, DEFAULT_ACCENT, isHex, themeFor, useAccent, type Mode, type Vars } from "../lib/theme"
+import { ACCENTS, DEFAULT_ACCENT, isHex, themeFor, chooseAccent, chosenNow, useChosenAccent, type Mode, type Vars } from "../lib/theme"
 import { Code, Command } from "../parts/code"
 import { card, PageHeader, Rich, Section } from "../parts/rich"
 import { Docs } from "../parts/docs"
@@ -15,21 +15,21 @@ const css = (selector: string, vars: Vars) => `${selector} {\n${Object.entries(v
 export default function Theme() {
   const t = useT()
   const [text, setText] = React.useState(DEFAULT_ACCENT)
-  const [accent, setAccent] = React.useState(DEFAULT_ACCENT)
+  const accent = useChosenAccent()
   const choose = (typed: string) => {
     const value = typed.trim()
     setText(value)
     const hex = value.startsWith("#") ? value : `#${value}`
     if (!isHex(hex)) return
     const full = hex.length === 4 ? `#${[...hex.slice(1)].map((c) => c + c).join("")}` : hex.toLowerCase()
-    setAccent(full)
+    chooseAccent(full)
     history.replaceState(null, "", full === DEFAULT_ACCENT ? location.pathname : `?accent=${encodeURIComponent(full)}`)
   }
   React.useEffect(() => {
     const asked = new URLSearchParams(location.search).get("accent")
     if (isHex(asked)) choose(asked)
+    else setText(chosenNow())
   }, [])
-  useAccent(accent)
   const theme = themeFor(accent)
   const invalid = !isHex(text.startsWith("#") ? text : `#${text}`)
   const pairs = [

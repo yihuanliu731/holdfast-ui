@@ -91,5 +91,5 @@ const q = useQuery({
     { prop: "delay", kind: "range", min: 0, max: 5000, step: 100, unit: "ms", default: 900, label: { en: "Takes", zh: "耗时" } },
   ],
   credits: [{ name: "60fps feedback-states checklist", url: "https://60fps.design", note: { en: "Which states exist and what each one owes the reader.", zh: "有哪些状态、每种该交代什么。" } }],
-  changelog: [{ version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
+  changelog: [{ version: "0.2.0", date: "2026-12-23", note: {en: "New look for the notice above old data.", zh: "旧数据上方的提示换了样子。"} }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
 }

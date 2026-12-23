@@ -77,9 +77,9 @@ export interface RunTimelineProps {
 // A different shape for every status, so that colour is never the only clue.
 const looks: Record<RunStepStatus, { Icon: typeof HandIcon; node: string; bar: string; spin?: boolean }> = {
   queued: { Icon: CircleDashedIcon, node: "text-muted-foreground", bar: "bg-border" },
-  running: { Icon: LoaderCircleIcon, node: "bg-chart-1/14 text-info", bar: "bg-chart-1 animate-pulse motion-reduce:animate-none", spin: true },
-  waiting: { Icon: HandIcon, node: "bg-chart-3/18 text-warning", bar: "bg-chart-3" },
-  done: { Icon: CheckIcon, node: "bg-chart-2 text-background", bar: "bg-chart-2" },
+  running: { Icon: LoaderCircleIcon, node: "bg-info-vivid/14 text-info", bar: "bg-info-vivid animate-pulse motion-reduce:animate-none", spin: true },
+  waiting: { Icon: HandIcon, node: "bg-warning-vivid/18 text-warning", bar: "bg-warning-vivid" },
+  done: { Icon: CheckIcon, node: "bg-success-vivid text-background", bar: "bg-success-vivid" },
   failed: { Icon: XIcon, node: "bg-destructive/12 text-destructive", bar: "bg-destructive" },
   skipped: { Icon: CircleSlashIcon, node: "text-muted-foreground", bar: "bg-border" },
 }
@@ -240,7 +240,7 @@ export function RunTimeline({ steps, onPause, onResume, paused = false, maxHeigh
                     aria-current={step.id === current ? "step" : undefined}
                     className="relative flex gap-3 rounded-lg px-2 py-2 aria-[current=step]:bg-muted"
                   >
-                    {index < steps.length - 1 && <span aria-hidden className={cn("absolute top-8 -bottom-1 left-4.5 w-px -translate-x-1/2", step.status === "done" ? "bg-chart-2/40" : "bg-border")} />}
+                    {index < steps.length - 1 && <span aria-hidden className={cn("absolute top-8 -bottom-1 left-4.5 w-px -translate-x-1/2", step.status === "done" ? "bg-success-vivid/40" : "bg-border")} />}
                     <span aria-hidden className={cn("relative grid size-5 shrink-0 place-items-center rounded-full", node)}>
                       <Icon className={cn(spin && "animate-spin motion-reduce:animate-none", step.status === "queued" || step.status === "skipped" ? "size-4 opacity-60" : "size-3 stroke-3")} />
                     </span>

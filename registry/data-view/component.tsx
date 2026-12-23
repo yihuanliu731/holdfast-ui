@@ -162,7 +162,7 @@ export function DataView<T>({ status, data, children, isEmpty, filtered = false,
     body = (
       <>
         {failed ? (
-          <div data-slot="data-view-notice" className={cn("flex flex-wrap items-center gap-2 rounded-lg py-1.5 pr-1.5 pl-3 text-sm", attempt > 1 ? "bg-destructive/8 text-destructive" : "bg-chart-3/12 text-warning")}>
+          <div data-slot="data-view-notice" className={cn("flex flex-wrap items-center gap-2 rounded-lg py-1.5 pr-1.5 pl-3 text-sm", attempt > 1 ? "bg-destructive/8 text-destructive" : "bg-warning-vivid/12 text-warning")}>
             {alarm}
             <p className="min-w-40 flex-1 py-1 leading-5 wrap-anywhere">{problem}</p>
             {retry}

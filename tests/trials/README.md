@@ -33,3 +33,5 @@ The test files and the API code were not touched, and no `holdfast-ui-ignore` wa
 - `result.json`: every run and every verdict, also those from before the tests were corrected.
 - `blind-review.md`: the comparison, word for word.
 - `metrics.spec.ts`, `run.mjs`, `colors.mjs`, `pw.config.ts`: the browser tests. They were corrected once after the first look at the results, because they did not know some ways of saying that something failed and some ways into a page. Someone who did not write the Skill made the correction, for all eighteen alike.
+
+The pictures of the eighteen pages show the theme of version 0.1, with which they were made. The three converted sites were photographed again for 0.2: only their copy of `holdfast-ui.css` was exchanged for the new one, no page was touched.

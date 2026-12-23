@@ -148,6 +148,15 @@ for (const [locale, button] of [["", "Approve once"], ["zh/", "批准这一次"]
   })
 }
 
+test("the project list is there from the start, so nothing below it jumps", async ({ page }) => {
+  await page.goto(url(), { waitUntil: "commit" })
+  const list = page.locator("[data-slot=data-view]").first()
+  await expect(list).toBeVisible()
+  const early = (await list.boundingBox())!.height
+  await expect(page.getByText("Harbour site").first()).toBeVisible()
+  expect(Math.abs((await list.boundingBox())!.height - early)).toBeLessThan(8)
+})
+
 test("the project list on the home page keeps its rows when a refresh fails, and recovers", async ({ page }) => {
   await page.goto(url())
   const row = page.getByRole("listitem").filter({ hasText: "Harbour site" }).filter({ hasText: "8,039" })
@@ -202,6 +211,28 @@ test("a chosen theme colour recolours the page and is checked for contrast", asy
   await page.getByLabel("Hex value").fill("#7a3e9d")
   await expect.poll(primary).not.toBe(before)
   await expect(page.getByText("too low")).toHaveCount(0)
+})
+
+test("a colour chosen on the home page holds everywhere, after a reload, and in the command", async ({ page }) => {
+  const primary = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--primary").trim())
+  const dot = (colour: string) => page.locator(`input[name=home-accent][aria-label="${colour}"]`)
+  await page.goto(url())
+  await page.waitForLoadState("networkidle")
+  const before = await primary()
+  await dot("#1d6bf0").check({ force: true })
+  // Not always the very colour of the dot: it is made darker where text on it would be hard to read.
+  await expect.poll(primary).not.toBe(before)
+  const blue = await primary()
+  await expect(page.getByText(/init --accent "#1d6bf0"$/)).toBeVisible()
+  await expect(page.getByRole("button", { name: "Copy the command for it" })).toBeVisible()
+  await page.reload()
+  await expect(dot("#1d6bf0")).toBeChecked()
+  expect(await primary()).toBe(blue)
+  await page.goto(url("standard/"))
+  expect(await primary()).toBe(blue)
+  await page.goto(url())
+  await dot("#18181b").check({ force: true })
+  await expect.poll(primary).toBe(before)
 })
 
 test("copies a whole component page as Markdown", async ({ page, context, browserName }) => {

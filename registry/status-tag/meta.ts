@@ -38,5 +38,5 @@ export const meta: Meta = {
     { prop: "trend", kind: "choice", options: ["none", "up", "down"], default: "none", label: { en: "Trend", zh: "涨跌" } },
   ],
   credits: [],
-  changelog: [{ version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
+  changelog: [{ version: "0.2.0", date: "2026-12-23", note: {en: "New look: clearer tints, one edge.", zh: "新外观：底色更清楚，只有一道边。"} }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
 }

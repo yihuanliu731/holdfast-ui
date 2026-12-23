@@ -1,6 +1,6 @@
 # The standard
 
-Version 0.1.1. Rules marked "checked" are counted by `audit`. The others need eyes.
+Version 0.2.0. Rules marked "checked" are counted by `audit`. The others need eyes.
 
 ## Colour
 
@@ -10,7 +10,7 @@ Version 0.1.1. Rules marked "checked" are counted by `audit`. The others need ey
   Good: `<Button>Save</Button>, <a className="text-primary">`  Bad: `<Card className="bg-primary">`
 - **C3** One main button per screen. The rest are `outline`, `secondary` or `ghost`.
   Good: `<Button variant="outline">Cancel</Button> <Button>Save</Button>`  Bad: `<Button>Preview</Button> <Button>Share</Button> <Button>Save</Button>`
-- **C4** Status is never colour alone. Use `status-tag`, or put an icon or a word next to it. A state keeps its tone on every page.
+- **C4** Status is never colour alone. Use `status-tag`, or put an icon or a word next to it. A state keeps its tone on every page. Words take `text-warning`, dots and soft grounds the livelier `warning-vivid`.
   Good: `<StatusTag tone="danger">Overdue</StatusTag>`  Bad: `<span className="size-2 rounded-full bg-destructive" />`
 
 ## Type

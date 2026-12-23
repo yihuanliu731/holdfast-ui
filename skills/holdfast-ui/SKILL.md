@@ -3,7 +3,7 @@ name: holdfast-ui
 description: The design standard and components of this project. Read it before writing or changing anything people see - a new page, a form, a list or table, a dialog, a button, filters, loading or error states, styling, colours, spacing, dark mode, mobile layout - in React with Tailwind and shadcn/ui, even when nobody mentions design.
 license: MIT
 metadata:
-  version: 0.1.1
+  version: 0.2.0
 ---
 
 # Holdfast UI

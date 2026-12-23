@@ -9,7 +9,7 @@ const write = (p, text) => { fs.mkdirSync(path.dirname(path.join(root, p)), { re
 
 const tokens = JSON.parse(read("design/tokens.json"))
 const block = (selector, vars, extra = "") => `${selector} {\n${extra}${Object.entries(vars).map(([k, v]) => `  --${k}: ${v};`).join("\n")}\n}\n`
-const added = ["success", "warning", "info"].flatMap((n) => [n, `${n}-foreground`])
+const added = ["success", "warning", "info"].flatMap((n) => [n, `${n}-foreground`, `${n}-vivid`])
 export const themeCss = `/* holdfast-ui theme "${tokens.name}". Generated from design/tokens.json and design/look.css. */
 @theme inline {
 ${added.map((n) => `  --color-${n}: var(--${n});`).join("\n")}

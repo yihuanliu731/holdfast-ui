@@ -5,7 +5,7 @@ import { useLocale } from "@/registry/base-nova/lib/holdfast-ui/labels"
 import { Button } from "@/components/ui/button"
 import { REPO_URL, VERSION } from "../config"
 import { BASE, href, useT } from "../lib/i18n"
-import { setDark, useDark } from "../lib/theme"
+import { setDark, useAccent, useDark } from "../lib/theme"
 
 const NAV = [
   ["components/", "Components", "组件"],
@@ -32,6 +32,7 @@ export function Layout({ page, children }: { page: string; children: React.React
   const t = useT()
   const locale = useLocale()
   const dark = useDark()
+  useAccent()
   const other = locale === "zh" ? "en" : "zh"
   const [query, setQuery] = React.useState("")
   // `<details>` works without JavaScript, but does not close by itself.

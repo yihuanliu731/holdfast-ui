@@ -229,7 +229,7 @@ function RequestCard({ request, onDecide, labels, className }: ApprovalCardProps
       }}
     >
       <CardHeader className="flex items-start gap-3">
-        <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-lg border border-chart-3/30 bg-chart-3/12 text-warning">
+        <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-lg border border-warning-vivid/30 bg-warning-vivid/12 text-warning">
           <ShieldAlertIcon className="size-4.5" />
         </span>
         <CardTitle className="min-w-0 flex-1">
@@ -242,7 +242,7 @@ function RequestCard({ request, onDecide, labels, className }: ApprovalCardProps
             {request.title}
           </h2>
           <p className="mt-0.5 flex items-center gap-1.5 text-xs font-normal text-muted-foreground">
-            <span aria-hidden className="size-1.5 shrink-0 animate-pulse rounded-full bg-chart-3 motion-reduce:animate-none" />
+            <span aria-hidden className="size-1.5 shrink-0 animate-pulse rounded-full bg-warning-vivid motion-reduce:animate-none" />
             {t.waiting}
           </p>
         </CardTitle>
@@ -254,14 +254,14 @@ function RequestCard({ request, onDecide, labels, className }: ApprovalCardProps
           aria-label={`${t.command}: ${request.title}`}
           // Focusable so the arrow keys can scroll a long command.
           tabIndex={0}
-          className="dark flex max-h-40 gap-2 overflow-auto rounded-lg bg-card px-3 py-2.5 font-mono text-xs leading-5 text-card-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring"
+          className="dark flex max-h-40 gap-2 overflow-auto rounded-lg bg-background px-3 py-2.5 font-mono text-xs leading-5 text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring"
         >
           <span aria-hidden className="text-success select-none">$</span>
           <code>{request.command}</code>
         </pre>
         {request.reason && <p className="text-muted-foreground wrap-anywhere">{request.reason}</p>}
         {!!request.risks?.length && (
-          <ul aria-label={t.risks} className="flex flex-col gap-1.5 rounded-lg bg-chart-3/12 px-3 py-2 text-warning">
+          <ul aria-label={t.risks} className="flex flex-col gap-1.5 rounded-lg bg-warning-vivid/12 px-3 py-2 text-warning">
             {request.risks.map((risk, index) => (
               <li key={index} className="flex items-start gap-2">
                 <TriangleAlertIcon aria-hidden className="mt-0.5 size-4 shrink-0" />

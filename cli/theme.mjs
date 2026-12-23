@@ -17,8 +17,14 @@ const MODES = ["light", "dark"]
 const STATUS = ["success", "warning", "info", "destructive"]
 /** The opacity of the tinted background behind a status tag. Keep in step with registry/status-tag. */
 const TINT = { light: 0.1, dark: 0.15 }
-/** These take the accent's hue and keep their own lightness and strength. */
-const TINTED = ["secondary", "secondary-foreground", "accent", "accent-foreground", "sidebar-accent", "sidebar-accent-foreground"]
+/**
+ * How much of the accent's hue each soft surface takes, as OKLCH chroma. Their lightness
+ * stays. The selected item gets the most, large grounds just enough to belong.
+ */
+const WASH = {
+  muted: 0.012, border: 0.012, input: 0.016, secondary: 0.018, "secondary-foreground": 0.03, accent: 0.034, "accent-foreground": 0.07,
+  sidebar: 0.007, "sidebar-border": 0.012, "sidebar-accent": 0.034, "sidebar-accent-foreground": 0.07,
+}
 const ACCENT_SURFACES = ["background", "card", "popover", "muted", "sidebar"]
 const RING_SURFACES = ["background", "card", "popover"]
 
@@ -82,13 +88,9 @@ export function makeTheme(accent, tokens = defaults) {
     const away = mode === "light" ? -1 : 1
     const note = (token, from, to, message) => notes.push({ kind: "adjusted", mode, token, from, to, message: `${mode}: --${token} ${from} → ${to}. ${message}` })
 
-    // A grey accent gives grey surfaces instead of an arbitrary hue.
-    const strength = Math.min(1, seed.c / 0.05)
-    for (const name of TINTED) {
-      if (!vars[name]) continue
-      const base = hexToOklch(vars[name])
-      vars[name] = oklchToHex({ l: base.l, c: base.c * strength, h: seed.h })
-    }
+    // A grey accent leaves the surfaces grey instead of picking an arbitrary hue.
+    const strength = Math.min(1, Math.max(0, (seed.c - 0.02) / 0.08))
+    if (strength) for (const [name, chroma] of Object.entries(WASH)) if (vars[name]) vars[name] = oklchToHex({ l: hexToOklch(vars[name]).l, c: chroma * strength, h: seed.h })
 
     const fit = (token, surfaceNames, min, use) => {
       const surfaces = surfaceNames.map((n) => vars[n]).filter(Boolean)
@@ -204,7 +206,7 @@ export function checkTheme(cssText) {
  */
 export function themeCss(theme, { radius = defaults.radius, header = "holdfast-ui theme" } = {}) {
   const block = (selector, vars, extra = []) => `${selector} {\n${[...extra, ...Object.entries(vars).map(([k, v]) => `  --${k}: ${v};`)].join("\n")}\n}\n`
-  const added = ["success", "warning", "info"].flatMap((n) => [n, `${n}-foreground`])
+  const added = ["success", "warning", "info"].flatMap((n) => [n, `${n}-foreground`, `${n}-vivid`])
   return `/* ${header.replaceAll("*/", "")} */
 @theme inline {
 ${added.map((n) => `  --color-${n}: var(--${n});`).join("\n")}
