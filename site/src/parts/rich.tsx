@@ -20,8 +20,9 @@ export function Section({ id, title, children, intro }: { id: string; title: str
 export function PageHeader({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
     <header className="flex flex-col gap-2">
+      {/* holdfast-ui-ignore H6: headline of a landing page */}
       <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">{title}</h1>
-      {children && <p className="max-w-2xl text-muted-foreground">{children}</p>}
+      {children && <p className="max-w-2xl text-balance text-muted-foreground">{children}</p>}
     </header>
   )
 }

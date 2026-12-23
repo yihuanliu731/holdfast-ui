@@ -209,7 +209,7 @@ function RequestCard({ request, onDecide, labels, className }: ApprovalCardProps
       aria-busy={pending === decision || undefined}
       onClick={(event) => void decide(decision, event.detail === 0)}
       // `transition-colors`: a half-faded button must not be readable as ready.
-      className={cn(touch, "h-auto min-h-8 max-w-full shrink py-1 text-left whitespace-normal transition-colors aria-disabled:opacity-60", pending === decision && "aria-disabled:cursor-progress")}
+      className={cn(touch, "h-auto min-h-8 max-w-full shrink px-3 py-1 text-left whitespace-normal transition-colors aria-disabled:opacity-60", pending === decision && "aria-disabled:cursor-progress")}
     >
       {pending === decision && <LoaderCircleIcon aria-hidden className="animate-spin motion-reduce:animate-none" />}
       <span className="min-w-0 wrap-anywhere">{pending === decision ? t.sending : text}</span>
@@ -229,7 +229,7 @@ function RequestCard({ request, onDecide, labels, className }: ApprovalCardProps
       }}
     >
       <CardHeader className="flex items-start gap-3">
-        <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-lg bg-chart-3/15 text-warning ring-1 ring-chart-3/30 ring-inset">
+        <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-lg border border-chart-3/30 bg-chart-3/12 text-warning">
           <ShieldAlertIcon className="size-4.5" />
         </span>
         <CardTitle className="min-w-0 flex-1">
@@ -241,7 +241,7 @@ function RequestCard({ request, onDecide, labels, className }: ApprovalCardProps
           >
             {request.title}
           </h2>
-          <p className="flex items-center gap-1.5 text-xs font-normal text-muted-foreground">
+          <p className="mt-0.5 flex items-center gap-1.5 text-xs font-normal text-muted-foreground">
             <span aria-hidden className="size-1.5 shrink-0 animate-pulse rounded-full bg-chart-3 motion-reduce:animate-none" />
             {t.waiting}
           </p>
@@ -254,7 +254,7 @@ function RequestCard({ request, onDecide, labels, className }: ApprovalCardProps
           aria-label={`${t.command}: ${request.title}`}
           // Focusable so the arrow keys can scroll a long command.
           tabIndex={0}
-          className="dark flex max-h-40 gap-2 overflow-auto rounded-lg bg-card px-3 py-2.5 font-mono text-xs text-card-foreground ring-1 ring-border ring-inset outline-none focus-visible:ring-3 focus-visible:ring-ring"
+          className="dark flex max-h-40 gap-2 overflow-auto rounded-lg bg-card px-3 py-2.5 font-mono text-xs leading-5 text-card-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring"
         >
           <span aria-hidden className="text-success select-none">$</span>
           <code>{request.command}</code>

@@ -357,14 +357,14 @@ export function FilterBar<V extends object>({ filters, value, onChange, search, 
               variant="secondary"
               size="sm"
               aria-label={t.remove(chip.text)}
-              className={cn(touch, "h-auto min-h-7 max-w-full shrink py-1 text-left whitespace-normal wrap-anywhere")}
+              className={cn(touch, "h-auto min-h-7 max-w-full shrink rounded-full py-1 pr-1.5 pl-3 text-left font-normal whitespace-normal wrap-anywhere")}
               onClick={() => {
                 lost.current = { key: chip.key, index }
                 apply(change(applied, chip.filter, chip.next))
               }}
             >
               <span className="min-w-0">{chip.text}</span>
-              <XIcon aria-hidden />
+              <XIcon aria-hidden className="text-muted-foreground" />
             </Button>
           ))}
           <Button

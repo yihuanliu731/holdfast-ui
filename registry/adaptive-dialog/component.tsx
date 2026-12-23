@@ -150,7 +150,7 @@ export function AdaptiveDialog({ open: controlled, onOpenChange, trigger, title,
         style={covered as React.CSSProperties | undefined}
         className={cn(narrow, wide[placement], widths[size], motion.dialog, backdropKeepsTime, "[@media(max-height:30rem)]:overflow-y-auto", className)}
       >
-        <DialogHeader className="shrink-0 gap-1.5 border-b p-4 pr-16 wrap-anywhere">
+        <DialogHeader className="shrink-0 gap-1 p-4 pr-16 pb-1 wrap-anywhere">
           <DialogTitle className="leading-snug">{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
@@ -161,7 +161,7 @@ export function AdaptiveDialog({ open: controlled, onOpenChange, trigger, title,
         >
           {children}
         </div>
-        {footer && <DialogFooter className="mx-0 mb-0 shrink-0 rounded-b-[inherit] pb-[max(1rem,env(safe-area-inset-bottom))]">{footer}</DialogFooter>}
+        {footer && <DialogFooter className="mx-0 mb-0 shrink-0 rounded-b-[inherit] bg-transparent pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">{footer}</DialogFooter>}
         {/* Last in the DOM, so that the first field, not this button, gets the focus on open. */}
         <DialogClose aria-label={t.close} render={<Button variant="ghost" size="icon-sm" className={cn("absolute top-2.5 right-2.5", touch)} />}>
           <XIcon aria-hidden />

@@ -1,6 +1,6 @@
 // The first thing a visitor sees: the components themselves, all of them live.
 import * as React from "react"
-import { ArrowUpRightIcon, BellIcon, DownloadIcon, FolderIcon, HouseIcon, RocketIcon, SearchIcon, SettingsIcon, Trash2Icon, UsersIcon } from "lucide-react"
+import { ChevronsUpDownIcon, BellIcon, DownloadIcon, FolderIcon, HouseIcon, RocketIcon, SearchIcon, SettingsIcon, Trash2Icon, UsersIcon } from "lucide-react"
 import { cn } from "cn"
 import { ApprovalCard } from "@/registry/base-nova/components/holdfast-ui/approval-card"
 import { AsyncButton } from "@/registry/base-nova/components/holdfast-ui/async-button"
@@ -24,9 +24,9 @@ const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 
 /** A face without a photo: two theme colours and the initials. */
 export function Face({ name, at, className }: { name: string; at: number; className?: string }) {
-  const a = (at % 5) + 1, b = ((at + 2) % 5) + 1
+  const hue = `var(--chart-${(at % 5) + 1})`
   return (
-    <span aria-hidden className={cn("grid size-7 shrink-0 place-items-center rounded-full text-xs font-medium text-background ring-2 ring-card", className)} style={{ background: `linear-gradient(135deg, var(--chart-${a}), var(--chart-${b}))` }}>
+    <span aria-hidden className={cn("grid size-7 shrink-0 place-items-center rounded-full text-xs font-medium text-background", className)} style={{ background: `linear-gradient(150deg, color-mix(in oklab, ${hue}, var(--background) 34%), ${hue} 72%)` }}>
       {name.slice(0, 1)}
     </span>
   )
@@ -123,18 +123,18 @@ function Projects() {
         />
         <DataView {...list} filtered={Boolean(search || filters.status)} onClearFilters={() => { setSearch(""); setFilters({}) }}>
           {(rows) => (
-            <ul className="flex min-h-65 flex-col divide-y">
+            <ul className="-mx-2 flex min-h-65 flex-col">
               {rows.slice((current - 1) * PER_PAGE, current * PER_PAGE).map(([en, zh, who, whoZh, tone, visits, change], i) => (
-                <li key={en} className="flex h-13 items-center gap-3">
+                <li key={en} className="relative flex h-13 items-center gap-3 rounded-lg px-2 transition-colors duration-100 after:absolute after:inset-x-2 after:bottom-0 after:h-px after:bg-border last:after:hidden hover:bg-muted">
                   <Face name={t(who, whoZh)} at={i + current} />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium">{t(en, zh)}</span>
-                    <span className="block truncate text-xs text-muted-foreground">{t(who, whoZh)}</span>
+                    <span className="block truncate leading-5 font-medium">{t(en, zh)}</span>
+                    <span className="block truncate text-xs leading-4 text-muted-foreground">{t(who, whoZh)}</span>
                   </span>
-                  <StatusTag tone={tone as StatusTone} className="hidden sm:inline-flex">{words[tone]}</StatusTag>
-                  <span className="w-20 text-right">
-                    <span className="block font-medium tabular-nums">{visits.toLocaleString("en-US")}</span>
-                    <span className={cn("block text-xs tabular-nums", change > 0 ? "text-success" : change < 0 ? "text-destructive" : "text-muted-foreground")}>{change > 0 ? "+" : ""}{change}%</span>
+                  <span className="hidden w-20 sm:block"><StatusTag tone={tone as StatusTone}>{words[tone]}</StatusTag></span>
+                  <span className="w-14 text-right">
+                    <span className="block leading-5 font-medium tabular-nums">{visits.toLocaleString("en-US")}</span>
+                    <span className={cn("block text-xs leading-4 tabular-nums", change > 0 ? "text-success" : change < 0 ? "text-destructive" : "text-muted-foreground")}>{change > 0 ? "+" : ""}{change}%</span>
                   </span>
                 </li>
               ))}
@@ -154,12 +154,13 @@ function Usage() {
     <Card>
       <CardHeader>
         <p className="text-muted-foreground">{t("Deploys this month", "本月部署")}</p>
-        <CardTitle className="flex items-center gap-2 text-3xl font-medium tabular-nums">1,284<StatusTag tone="success" trend="up">14.8%</StatusTag></CardTitle>
+        <CardTitle className="flex items-center gap-2.5 text-3xl leading-9 font-medium tracking-tight tabular-nums">1,284<StatusTag tone="success" trend="up">14.8%</StatusTag></CardTitle>
       </CardHeader>
       <CardContent>
-        <div aria-hidden className="flex h-24 items-end gap-1.5">
-          {bars.map((height, i) => <span key={i} className={cn("flex-1 rounded-sm", i === bars.length - 2 ? "bg-chart-1" : "bg-chart-1/20")} style={{ height: `${height}%` }} />)}
+        <div aria-hidden className="group/bars flex h-24 items-end gap-1">
+          {bars.map((height, i) => <span key={i} className={cn("flex-1 rounded-t-sm bg-linear-to-b transition-opacity duration-150 group-hover/bars:not-hover:opacity-50", i === bars.length - 2 ? "from-chart-1 to-chart-1/80" : "from-chart-1/35 to-chart-1/15")} style={{ height: `${height}%` }} />)}
         </div>
+        <p aria-hidden className="mt-2 flex justify-between border-t pt-2 text-xs text-muted-foreground tabular-nums"><span>{t("Dec 12", "12/12")}</span><span>{t("Today", "今天")}</span></p>
       </CardContent>
     </Card>
   )
@@ -178,8 +179,8 @@ function Buttons() {
             <Trash2Icon aria-hidden />{t("Delete", "删除")}
           </Button>
         </div>
-        <div className="flex flex-wrap gap-1.5">
-          <StatusTag tone="success">{t("Live", "已上线")}</StatusTag><StatusTag tone="progress">{t("Building", "构建中")}</StatusTag><StatusTag tone="warning">{t("Needs review", "待审核")}</StatusTag><StatusTag tone="danger">{t("Failed", "失败")}</StatusTag><StatusTag tone="info">{t("Beta", "测试版")}</StatusTag><StatusTag>{t("Draft", "草稿")}</StatusTag>
+        <div className="flex flex-wrap gap-1.5 border-t pt-4">
+          <StatusTag tone="success">{t("Live", "已上线")}</StatusTag><StatusTag tone="progress">{t("Building", "构建中")}</StatusTag><StatusTag tone="warning">{t("Needs review", "待审核")}</StatusTag><StatusTag tone="danger">{t("Failed", "失败")}</StatusTag><StatusTag tone="info">{t("Beta", "测试版")}</StatusTag>
         </div>
       </CardContent>
     </Card>
@@ -216,16 +217,16 @@ function Menu() {
   return (
     <Card className="[--card-spacing:--spacing(2)]">
       <CardContent className="flex flex-col gap-0.5">
-        <div className="mb-1.5 flex h-8 items-center gap-2 rounded-lg bg-muted px-2.5 text-muted-foreground"><SearchIcon aria-hidden className="size-4" /><span className="flex-1">{t("Search", "搜索")}</span><Kbd>⌘K</Kbd></div>
+        <div className="mb-1.5 flex h-8 items-center gap-2.5 rounded-md bg-muted pr-1.5 pl-2.5 text-muted-foreground"><SearchIcon aria-hidden className="size-4" /><span className="flex-1">{t("Search", "搜索")}</span><Kbd className="bg-card text-muted-foreground shadow-xs">⌘K</Kbd></div>
         {items.map(([Icon, label, count], i) => (
-          <Button key={i} variant="ghost" aria-pressed={at === i} onClick={() => setAt(i)} className="w-full justify-start gap-2.5 text-muted-foreground aria-pressed:bg-accent aria-pressed:text-foreground">
+          <Button key={i} variant="ghost" aria-pressed={at === i} onClick={() => setAt(i)} className="w-full justify-start gap-2.5 rounded-md font-normal text-muted-foreground aria-pressed:bg-accent aria-pressed:font-medium aria-pressed:text-foreground">
             <Icon aria-hidden /><span className="flex-1 text-left">{label}</span>{count && <span className="text-xs text-muted-foreground tabular-nums">{count}</span>}
           </Button>
         ))}
-        <div className="mt-2 flex items-center gap-2.5 rounded-lg px-2 py-1.5">
+        <div className="-mx-2 mt-2 -mb-2 flex items-center gap-2 border-t px-3 py-2.5">
           <Face name={t("Ada", "林夏")} at={3} />
           <span className="min-w-0 flex-1 leading-tight"><span className="block truncate font-medium">{t("Ada Park", "林夏")}</span><span className="block truncate text-xs text-muted-foreground">Kelp</span></span>
-          <ArrowUpRightIcon aria-hidden className="size-4 text-muted-foreground" />
+          <ChevronsUpDownIcon aria-hidden className="size-4 text-muted-foreground" />
         </div>
       </CardContent>
     </Card>

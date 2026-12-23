@@ -136,24 +136,26 @@ test("the merged source stays readable when opened", async ({ page }) => {
   }
 })
 
-for (const [locale, button] of [["", "Delete project"], ["zh/", "删除项目"]]) {
+for (const [locale, button] of [["", "Approve once"], ["zh/", "批准这一次"]]) {
   test(`the first phone screen shows the title, the command and something to press: /${locale}`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(url(locale))
     const action = page.getByRole("button", { name: button })
-    for (const target of [page.locator("h1"), page.getByText(/^npx github:yihuanliu731\/holdfast-ui#v[\d.]+ init$/), page.getByRole("link", { name: locale ? "看全部组件" : "See the components" })]) await expect(target).toBeInViewport({ ratio: 1 })
-    await action.click()
-    await expect(page.getByRole("alertdialog")).toBeVisible()
+    for (const target of [page.locator("h1"), page.getByText(/^npx github:yihuanliu731\/holdfast-ui#v[\d.]+ init$/), page.getByRole("link", { name: locale ? "浏览组件" : "Browse components" })]) await expect(target).toBeInViewport({ ratio: 1 })
+    await action.focus()
+    await page.keyboard.press("Enter")
+    await expect(page.locator("[data-slot=approval-record]").first()).toBeVisible()
   })
 }
 
-test("the member list on the home page keeps its rows when a refresh fails, and recovers", async ({ page }) => {
+test("the project list on the home page keeps its rows when a refresh fails, and recovers", async ({ page }) => {
   await page.goto(url())
-  await expect(page.getByText("Ada")).toBeVisible()
-  await page.getByRole("button", { name: "Refresh" }).click()
+  const row = page.getByRole("listitem").filter({ hasText: "Harbour site" }).filter({ hasText: "8,039" })
+  await expect(row).toBeVisible()
+  await page.getByRole("button", { name: "Make it fail" }).click()
   const retry = page.getByRole("button", { name: "Try again" })
   await expect(retry).toBeVisible()
-  await expect(page.getByText("Ada")).toBeVisible()
+  await expect(row).toBeVisible()
   await retry.click()
   await expect(retry).toHaveCount(0)
 })

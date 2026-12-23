@@ -39,7 +39,7 @@ function MergedSource() {
 
 /** One class name, coloured by who wrote it. */
 function Word({ children, by, gone }: { children: string; by?: "mine" | "upstream"; gone?: boolean }) {
-  return <span className={cn("inline-block rounded-md px-1.5 py-0.5 ring-1 ring-inset", !by && "text-muted-foreground ring-border", by === "mine" && "bg-chart-4/12 text-chart-4 ring-chart-4/30", by === "upstream" && "bg-chart-1/12 text-chart-1 ring-chart-1/30", gone && "line-through opacity-60")}>{children}</span>
+  return <span className={cn("inline-block rounded-md px-1.5 py-0.5 ring-1 ring-inset", !by && "text-muted-foreground ring-border", by === "mine" && "bg-chart-4/10 text-foreground ring-chart-4/40", by === "upstream" && "bg-chart-1/10 text-foreground ring-chart-1/40", gone && "border-dashed line-through")}>{children}</span>
 }
 
 const REPLAY = [["git merge-file", 1], ["regpick", 1], ["Holdfast", 29]] as const
@@ -52,10 +52,12 @@ export function Merge() {
     <section aria-labelledby="try-merge" className="flex min-w-0 flex-col gap-10">
       <div className="grid items-end gap-6 lg:grid-cols-2">
         <div className="flex flex-col gap-3">
+          {/* holdfast-ui-ignore H6: headline of a landing page */}
           <h2 id="try-merge" className="text-3xl font-medium tracking-tight sm:text-4xl">{t("Upstream moves on. Your edits stay.", "上游继续更新，你的改动留在原地")}</h2>
-          <p className="text-base text-muted-foreground">{t("You copied a button and changed it. Months later the original changed too. One command merges them class by class.", "你抄来一个按钮，改了几处。几个月后原版也变了。一条命令，按一个个类名合到一起。")}</p>
+          <p className="text-base text-balance text-muted-foreground">{t("You copied a button and changed it. Months later the original changed too. One command merges them class by class.", "你抄来一个按钮，改了几处。几个月后原版也变了。一条命令，按一个个类名合到一起。")}</p>
         </div>
-        <dl className="flex flex-col gap-2 text-sm" aria-label={t("Merged without help, of 32 components", "32 个组件里自动合好的个数")}>
+        <div className="flex flex-col gap-3">
+          <dl className="flex flex-col gap-2 text-sm">
           {REPLAY.map(([name, n]) => (
             <div key={name} className="grid grid-cols-[7.5rem_minmax(0,1fr)_3.5rem] items-center gap-3">
               <dt className={cn(n === 29 ? "font-medium" : "text-muted-foreground")}>{name}</dt>
@@ -63,10 +65,11 @@ export function Merge() {
               <dd className="text-right font-medium tabular-nums">{n} / 32</dd>
             </div>
           ))}
-          <p className="pt-1 text-xs text-muted-foreground">{t("A year of real shadcn/ui updates, replayed onto 32 components a script had restyled.", "把 shadcn/ui 一年的真实更新，重放到脚本改过外观的 32 个组件上。")}</p>
-        </dl>
+          </dl>
+          <p className="text-xs text-muted-foreground">{t("A year of real shadcn/ui updates, replayed onto 32 components a script had restyled.", "把 shadcn/ui 一年的真实更新，重放到脚本改过外观的 32 个组件上。")}</p>
+        </div>
       </div>
-      <div className="grid gap-4 rounded-2xl bg-muted p-3 ring-1 ring-foreground/5 ring-inset sm:p-6 lg:grid-cols-[minmax(0,1fr)_2.5rem_minmax(0,1.15fr)] lg:items-center">
+      <div className="grid gap-4 rounded-2xl bg-muted p-3 sm:p-6 lg:grid-cols-[minmax(0,1fr)_2.5rem_minmax(0,1.15fr)] lg:items-center">
         <div className="flex min-w-0 flex-col gap-4">
           <div className={panel}>
             <h3 className="flex items-center gap-2 text-sm font-medium"><span aria-hidden className="size-2 rounded-full bg-chart-4" />{t("What you changed", "你改的")}</h3>

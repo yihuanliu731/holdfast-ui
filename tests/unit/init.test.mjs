@@ -47,9 +47,10 @@ describe("init and uninit", { concurrency: 3 }, () => {
   it("does not change colours or CI unless asked", async () => { const p = make(), css = p.read("src/index.css"); await run(p, "init", "--yes"); assert.equal(p.read("src/index.css"), css); assert.ok(!p.has(".github")) })
   it("makes the theme win over values that were there, and puts them back", async () => {
     const p = make(); await run(p, "init", "--yes", "--theme"); const css = p.read("src/index.css")
-    assert.doesNotMatch(css, /--primary:/); assert.match(css, /--mine: 1px/); assert.match(css, /@import "tailwindcss";[\s\S]*@import "\.\/holdfast-ui\.css";/); assert.match(p.read("src/holdfast-ui.css"), /--primary: #0f5f6e/)
+    assert.doesNotMatch(css, /--primary:/); assert.match(css, /--mine: 1px/); assert.match(css, /@import "tailwindcss";[\s\S]*@import "\.\/holdfast-ui\.css";/); assert.match(p.read("src/holdfast-ui.css"), /--primary: #18181b/)
     p.put("src/index.css", css + "\n.later { color: red }\n"); await run(p, "uninit", "--yes"); const back = p.read("src/index.css"); assert.match(back, /--primary: black/); assert.match(back, /\.later/); assert.doesNotMatch(back, /holdfast/)
   })
+  it("brings the finish of the parts along in any colour", async () => { const p = make(); await run(p, "init", "--yes", "--accent", "#7c3aed"); const css = p.read("src/holdfast-ui.css"); assert.match(css, /--primary: #7c3aed/); assert.match(css, /--shadow-xl:/); assert.match(css, /group\/button/) })
   it("refuses the theme on Tailwind v3", async () => { const r = await run(make({ pkg: { dependencies: { tailwindcss: "3.4.1" } } }), "init", "--yes", "--theme"); assert.equal(r.code, 2); assert.match(r.out, /needs Tailwind CSS v4/) })
   it("is happy to be run twice", async () => { const p = make(); await run(p, "init", "--yes"); p.save(); const r = await run(p, "init", "--yes"); assert.match(r.out, /already in place/); assert.equal(clean(p), "") })
   it("keeps what you changed when it leaves", async () => { const p = make(); await run(p, "init", "--yes"); p.put(SKILL, p.read(SKILL) + "\nOur own note.\n"); const r = await run(p, "uninit", "--yes"); assert.match(r.out, /stays: you changed it/); assert.ok(p.has(SKILL)) })

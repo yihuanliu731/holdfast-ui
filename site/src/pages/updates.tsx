@@ -3,6 +3,7 @@ import { CLI } from "../config"
 import { useLocale } from "@/registry/base-nova/lib/holdfast-ui/labels"
 import { href, useT } from "../lib/i18n"
 import { Code } from "../parts/code"
+import { Docs, line, rows, Steps } from "../parts/docs"
 import { link, PageHeader, Rich, Section } from "../parts/rich"
 
 export default function Updates() {
@@ -33,34 +34,28 @@ export default function Updates() {
     "all of these": t("All of these", "以上全部"),
   }
   return (
-    <div className="flex max-w-3xl flex-col gap-10">
+    <Docs contents={[["commands", t("Commands", "命令")], ["how", t("Three versions, one result", "三个版本，合成一个")], ["measured", t("How often it works by itself", "多少能自动合好")], ["stops", t("When it stops and asks", "什么时候停下来问你")], ["limits", t("Limits", "限制")], ["others", t("Other tools for this", "同类工具")]]}>
       <PageHeader title={t("How updates work", "更新是怎么回事")}>
         {t("The components are files in your project, so you edit them. Then upstream changes, and you want both.", "组件是你项目里的文件，你会改它。后来上游也改了，你两边都想要。")}
       </PageHeader>
-      <p className="text-sm">
+      <p className="-mt-8 text-sm">
         <a className={link} href={`${href(locale)}#try-merge`}>{t("See one merged on the home page", "首页有一个合好的实例")}</a>
       </p>
       <Section id="commands" title={t("Commands", "命令")}>
         <Code code={commands} label={t("Update commands", "更新命令")} wrap>{commands}</Code>
       </Section>
       <Section id="how" title={t("Three versions, one result", "三个版本，合成一个")}>
-        <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-sm">
-          <li>{t("The original you installed is kept in your project.", "装的时候把原版存在你的项目里。")}</li>
-          <li>{t("The new upstream version is rendered in memory with your settings. Nothing is installed to do it.", "上游新版按你的配置在内存里生成，不装任何东西。")}</li>
-          <li>{t("All three are put into the same format, so a formatter run does not turn every line into a conflict.", "三份先统一格式，不然跑过格式化的项目每行都冲突。")}</li>
-          <li>{t("Imports merge as a set. Class names merge one by one.", "import 按集合合，类名一个个合。")}</li>
-          <li><Rich>{t("The result is checked: it must parse, no name may be doubled and no import missing, and every class name you changed must still be on the element you changed.", "合完复查：语法要对，名字不能重复，导入不能缺，你改过的每个类名都要还在原来那个元素上。")}</Rich></li>
-        </ol>
+        <Steps>{[t("The original you installed is kept in your project.", "装的时候把原版存在你的项目里。"), t("The new upstream version is rendered in memory with your settings. Nothing is installed to do it.", "上游新版按你的配置在内存里生成，不装任何东西。"), t("All three are put into the same format, so a formatter run does not turn every line into a conflict.", "三份先统一格式，不然跑过格式化的项目每行都冲突。"), t("Imports merge as a set. Class names merge one by one.", "import 按集合合，类名一个个合。"), <Rich key="check">{t("The result is checked: it must parse, no name may be doubled and no import missing, and every class name you changed must still be on the element you changed.", "合完复查：语法要对，名字不能重复，导入不能缺，你改过的每个类名都要还在原来那个元素上。")}</Rich>]}</Steps>
       </Section>
       <Section id="measured" title={t("How often it works by itself", "多少能自动合好")} intro={<Rich>{t(`Every shadcn/ui component that changed between ${from} and ${to}, in the Base UI style, exactly as \`shadcn add\` delivers it. A script edits it, then it is updated. Each row counts the components that have that thing to edit.`, `取 ${from} 到 ${to} 之间变过的全部 shadcn/ui 组件（Base UI 样式，就是官方命令装下来的那份），用脚本改一遍，再更新。每一行只算有这样东西可改的组件。`)}</Rich>}>
-        <div className="overflow-x-auto rounded-xl border bg-card">
+        <div className={`${rows} overflow-x-auto`}>
           <table className="w-full text-sm">
-            <thead className="border-b text-left text-muted-foreground"><tr>{[t("What was edited", "改了什么"), "git merge-file", "regpick 0.93", "holdfast-ui"].map((h, i) => <th key={h} scope="col" className={`px-4 py-2 font-medium ${i ? "text-right" : ""}`}>{h}</th>)}</tr></thead>
+            <thead className="border-b text-left text-muted-foreground"><tr>{[t("What was edited", "改了什么"), "git merge-file", "regpick 0.93", "holdfast-ui"].map((h, i) => <th key={h} scope="col" className={`px-5 py-3 font-medium ${i ? "text-right" : ""}`}>{h}</th>)}</tr></thead>
             <tbody className="divide-y">
               {measured.map((r) => (
                 <tr key={r.edit}>
-                  <th scope="row" className="px-4 py-2 text-left font-normal">{edits[r.edit]}</th>
-                  {[r.git, r.regpick, r["holdfast-ui"]].map((n, i) => <td key={i} className={`px-4 py-2 text-right whitespace-nowrap tabular-nums ${i === 2 ? "font-medium" : ""}`}>{n} / {r.files}</td>)}
+                  <th scope="row" className="px-5 py-3 text-left font-normal">{edits[r.edit]}</th>
+                  {[r.git, r.regpick, r["holdfast-ui"]].map((n, i) => <td key={i} className={`px-5 py-3 text-right whitespace-nowrap tabular-nums ${i === 2 ? "font-medium" : ""}`}>{n} / {r.files}</td>)}
                 </tr>
               ))}
             </tbody>
@@ -86,15 +81,15 @@ export default function Updates() {
         </ul>
       </Section>
       <Section id="others" title={t("Other tools for this", "同类工具")}>
-        <dl className="divide-y rounded-xl border bg-card">
+        <dl className={rows}>
           {others.map(([name, does]) => (
-            <div key={name} className="grid gap-1 px-4 py-3 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-4">
+            <div key={name} className={`${line} sm:grid-cols-[8rem_minmax(0,1fr)]`}>
               <dt className="font-mono text-sm font-medium">{name}</dt>
               <dd className="text-sm">{does}</dd>
             </div>
           ))}
         </dl>
       </Section>
-    </div>
+    </Docs>
   )
 }

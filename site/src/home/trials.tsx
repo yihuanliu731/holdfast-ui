@@ -11,13 +11,14 @@ const picture = "w-full rounded-lg border bg-card"
 function Compare({ before, after, label }: { before: string; after: string; label: string }) {
   const t = useT()
   const [at, setAt] = React.useState(46)
-  const tag = "absolute top-3 rounded-full bg-popover/90 px-2.5 py-1 text-xs font-medium shadow-xs ring-1 ring-foreground/10"
+  const tag = "absolute bottom-3 rounded-full bg-popover/90 px-2.5 py-1 text-xs font-medium shadow-xs ring-1 ring-foreground/10"
   return (
     <div className="relative overflow-hidden rounded-xl bg-card shadow-lg ring-1 ring-foreground/10 select-none">
-      <img src={after} width={1440} height={820} loading="lazy" alt="" className="block w-full" />
-      <img src={before} width={1440} height={820} loading="lazy" alt="" className="absolute inset-0 h-full w-full" style={{ clipPath: `inset(0 ${100 - at}% 0 0)` }} />
+      <img src={after} width={1440} height={600} loading="lazy" alt="" className="block w-full" />
+      <img src={before} width={1440} height={600} loading="lazy" alt="" className="absolute inset-0 h-full w-full" style={{ clipPath: `inset(0 ${100 - at}% 0 0)` }} />
       <span className={`${tag} left-3`}>{t("Before", "改前")}</span>
       <span className={`${tag} right-3`}>{t("After", "改后")}</span>
+      {/* holdfast-ui-ignore H3: the whole picture is the slider, which no part offers */}
       <input type="range" min={0} max={100} value={at} onChange={(event) => setAt(Number(event.target.value))} aria-label={label} className="peer absolute inset-0 z-10 h-full w-full cursor-ew-resize opacity-0" />
       <span aria-hidden className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-primary peer-focus-visible:w-1" style={{ left: `${at}%` }}>
         <span className="absolute top-1/2 left-1/2 grid size-9 -translate-1/2 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg"><MoveHorizontalIcon className="size-4" /></span>
@@ -35,10 +36,11 @@ export function OldSites({ more = false }: { more?: boolean }) {
   return (
     <section aria-labelledby="old-sites" className="flex min-w-0 flex-col gap-10">
       <div className="flex max-w-2xl flex-col gap-3">
+        {/* holdfast-ui-ignore H6: headline of a landing page */}
         <h2 id="old-sites" className="text-3xl font-medium tracking-tight sm:text-4xl">{t("One sentence, and the whole site follows", "一句话，整站换成同一套")}</h2>
-        <p className="text-base text-muted-foreground">{t("“Bring this whole site to our design standard.” One AI with the Skill did the rest. The three sites were made for this test, to look the way old projects do.", "「用我们的设计标准把这个网站整站改一遍。」装了 Skill 的 AI 接着做完了。三个样例网站是为这次测试照老项目的样子做的。")}</p>
+        <p className="text-base text-balance text-muted-foreground">{t("“Bring this whole site to our design standard.” One AI with the Skill did the rest. The three sites were made for this test, to look the way old projects do.", "「用我们的设计标准把这个网站整站改一遍。」装了 Skill 的 AI 接着做完了。三个样例网站是为这次测试照老项目的样子做的。")}</p>
       </div>
-      <div className="grid gap-6 rounded-2xl bg-muted p-3 ring-1 ring-foreground/5 ring-inset sm:p-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
+      <div className="grid gap-6 rounded-2xl bg-muted p-3 sm:p-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
         <fieldset className="flex flex-col gap-1">
           <legend className="sr-only">{t("Site", "网站")}</legend>
           {trials.sites.map((s) => (

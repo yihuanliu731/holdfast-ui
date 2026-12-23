@@ -24,7 +24,7 @@
   --muted-foreground: #686871;
   --accent: #f1f1f3;
   --accent-foreground: #18181b;
-  --destructive: #cf2318;
+  --destructive: #c41f14;
   --border: #e8e8eb;
   --input: #dcdce1;
   --ring: #3b82f6;
@@ -34,11 +34,11 @@
   --warning-foreground: #ffffff;
   --info: #1560cf;
   --info-foreground: #ffffff;
-  --chart-1: #1560cf;
-  --chart-2: #0f9d8a;
-  --chart-3: #e08a00;
-  --chart-4: #8b46d8;
-  --chart-5: #e0427a;
+  --chart-1: #2b7fff;
+  --chart-2: #0e9f6e;
+  --chart-3: #f59e0b;
+  --chart-4: #8b5cf6;
+  --chart-5: #ec4899;
   --sidebar: #f7f7f8;
   --sidebar-foreground: #131316;
   --sidebar-primary: #18181b;
@@ -74,11 +74,11 @@
   --warning-foreground: #261700;
   --info: #7fb4ff;
   --info-foreground: #04182f;
-  --chart-1: #7fb4ff;
-  --chart-2: #4fd0bd;
-  --chart-3: #f3b750;
-  --chart-4: #bd93f2;
-  --chart-5: #f58bb0;
+  --chart-1: #5b9dff;
+  --chart-2: #34d399;
+  --chart-3: #fbbf24;
+  --chart-4: #a78bfa;
+  --chart-5: #f472b6;
   --sidebar: #101013;
   --sidebar-foreground: #f2f2f4;
   --sidebar-primary: #f4f4f5;
@@ -90,31 +90,35 @@
 }
 
 /*
- * The finish of the shadcn/ui parts: hairlines, soft layered shadows, and buttons
- * with a little depth. It all sits in the base layer and only sets what the parts
- * leave open, so any class on a part still wins, and the parts themselves stay
- * exactly as upstream published them.
+ * The finish of the shadcn/ui parts: hairlines, soft layered shadows, buttons with
+ * a little depth. It changes the shadow scale and fills in what the parts leave
+ * open, from the base layer, so any class on a part still wins and the parts
+ * themselves stay exactly as upstream published them.
  */
+@theme {
+  --shadow-2xs: 0 1px 1px rgb(17 17 26 / 0.03);
+  --shadow-xs: 0 1px 2px rgb(17 17 26 / 0.06);
+  --shadow-sm: 0 1px 2px rgb(17 17 26 / 0.04), 0 4px 8px -4px rgb(17 17 26 / 0.06);
+  --shadow-md: 0 1px 3px rgb(17 17 26 / 0.05), 0 8px 24px -8px rgb(17 17 26 / 0.14);
+  --shadow-lg: 0 2px 4px -1px rgb(17 17 26 / 0.05), 0 16px 32px -12px rgb(17 17 26 / 0.16);
+  --shadow-xl: 0 4px 8px -2px rgb(17 17 26 / 0.06), 0 24px 48px -16px rgb(17 17 26 / 0.2);
+}
 @layer base {
-  :root {
-    --hf-lift: 0 1px 1px -0.5px rgb(17 17 26 / 0.05), 0 3px 6px -3px rgb(17 17 26 / 0.06), 0 10px 20px -12px rgb(17 17 26 / 0.07);
-    --hf-press: 0 1px 2px -1px rgb(17 17 26 / 0.08);
-    --hf-float: 0 2px 4px -2px rgb(17 17 26 / 0.08), 0 16px 32px -12px rgb(17 17 26 / 0.18), 0 32px 64px -24px rgb(17 17 26 / 0.16);
-    --hf-shine: rgb(255 255 255 / 0.16);
+  :root { --hf-shine: rgb(255 255 255 / 0.18); --hf-sheen: rgb(255 255 255 / 0.1); --hf-under: rgb(17 17 26 / 0.22); --hf-field: var(--card); }
+  .dark { --hf-shine: rgb(255 255 255 / 0.6); --hf-sheen: transparent; --hf-under: rgb(0 0 0 / 0.5); --hf-field: transparent; }
+  [data-slot="card"] { --tw-shadow: var(--shadow-sm); }
+  :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) { --tw-shadow: var(--shadow-xl); }
+  .dark :is([data-slot="card"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"]) { --tw-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 16px 32px -16px rgb(0 0 0 / 0.7); }
+  /* White on a grey ground: a field should look like somewhere to write. */
+  :is([data-slot="input"], [data-slot="input-group"], [data-slot="select-trigger"], [data-slot="textarea"], [data-slot="checkbox"]:not([data-checked])) { background-image: linear-gradient(var(--hf-field), var(--hf-field)); }
+  :is([data-slot="input-group"]) [data-slot="input"], [data-slot="input-group-control"] { background-image: none; }
+  [class~="group/button"][class~="border-border"] { --tw-shadow: var(--shadow-xs); box-shadow: var(--shadow-xs); }
+  /* -1px: the visible edge lies inside a transparent border. */
+  [class~="group/button"][class~="bg-primary"]:not([aria-disabled="true"], :disabled) {
+    --tw-shadow: inset 0 1px 0 var(--hf-shine), 0 1px 2px -1px var(--hf-under), 0 3px 4px -2px var(--hf-under);
+    box-shadow: inset 0 1px 0 var(--hf-shine), 0 1px 2px -1px var(--hf-under), 0 3px 4px -2px var(--hf-under);
+    background-image: linear-gradient(to bottom, var(--hf-sheen), transparent);
   }
-  .dark {
-    --hf-lift: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 8px 20px -12px rgb(0 0 0 / 0.6);
-    --hf-press: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 1px 2px rgb(0 0 0 / 0.4);
-    --hf-float: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 24px 56px -16px rgb(0 0 0 / 0.8);
-    --hf-shine: rgb(255 255 255 / 0.5);
-  }
-  [data-slot="card"] { --tw-shadow: var(--hf-lift); }
-  :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="select-content"], [data-slot="combobox-content"]) { --tw-shadow: var(--hf-float); }
-  [class~="group/button"]:is([class~="bg-primary"], [class~="border-border"]) { --tw-shadow: var(--hf-press); box-shadow: var(--hf-press); }
-  [class~="group/button"][class~="bg-primary"] {
-    --tw-shadow: inset 0 1px 0 var(--hf-shine), 0 1px 2px -1px rgb(17 17 26 / 0.35);
-    box-shadow: inset 0 1px 0 var(--hf-shine), 0 1px 2px -1px rgb(17 17 26 / 0.35);
-    background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0));
-  }
-  :is(h1, h2, h3, [data-slot$="-title"]) { letter-spacing: -0.014em; }
+  :is(h1, h2, h3, [data-slot$="-title"]) { letter-spacing: -0.012em; }
+  :lang(zh) :is(h1, h2, h3, [data-slot$="-title"]) { letter-spacing: 0; }
 }

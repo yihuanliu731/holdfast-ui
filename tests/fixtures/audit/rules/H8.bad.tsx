@@ -1,1 +1,1 @@
-export const A = () => <div className="rounded-2xl rounded-t-[7px]" style={{ borderRadius: 7 }} />
+export const A = () => <div className="rounded-3xl rounded-t-[7px]" style={{ borderRadius: 7 }} />

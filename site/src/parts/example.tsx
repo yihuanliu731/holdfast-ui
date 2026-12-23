@@ -1,6 +1,7 @@
 // The live example: knobs from meta.knobs, scenes from the demos, the address
 // keeps all of it, so a link shows exactly what was on screen.
 import * as React from "react"
+import { MoonIcon, SmartphoneIcon } from "lucide-react"
 import { useLocale } from "@/registry/base-nova/lib/holdfast-ui/labels"
 import type { Knob } from "../../../registry/lib/meta"
 import { Button } from "@/components/ui/button"
@@ -129,24 +130,26 @@ export function Example({ data }: { data: ComponentData }) {
             {ACCENTS.map((accent) => (
               <label key={accent} className="grid size-7 cursor-pointer place-items-center rounded-full has-checked:ring-2 has-checked:ring-foreground has-focus-visible:outline-2 has-focus-visible:outline-ring pointer-coarse:size-11">
                 <input type="radio" name="accent" className="sr-only" aria-label={accent} checked={state.accent === accent} onChange={() => patch({ accent })} />
+                {/* holdfast-ui-ignore H1: a colour the visitor picks, lit like a ball */}
                 <span aria-hidden className="size-5 rounded-full ring-1 ring-foreground/10 ring-inset" style={{ background: `radial-gradient(circle at 32% 28%, color-mix(in oklab, ${accent}, white 38%), ${accent} 62%)` }} />
               </label>
             ))}
           </fieldset>
-          <div className="flex gap-4 sm:ml-auto">
-            <label className={toggle}><Checkbox checked={dark} onCheckedChange={setDark} />{t("Dark", "深色")}</label>
-            <label className={toggle}><Checkbox checked={state.narrow} onCheckedChange={(narrow) => patch({ narrow })} />{t("320 px wide", "320 宽")}</label>
+          <div className="flex gap-1 sm:ml-auto">
+            {([[MoonIcon, t("Dark", "深色"), dark, setDark], [SmartphoneIcon, t("320 px wide", "320 宽"), state.narrow, (narrow: boolean) => patch({ narrow })]] as const).map(([Icon, label, on, set]) => (
+              <Button key={label} variant="ghost" size="sm" role="switch" aria-checked={on} onClick={() => set(!on)} className="text-muted-foreground aria-checked:bg-muted aria-checked:text-foreground pointer-coarse:min-h-11"><Icon aria-hidden />{label}</Button>
+            ))}
           </div>
         </div>
         {state.narrow ? (
-          <div className="flex justify-center overflow-x-auto rounded-xl bg-muted py-6 ring-1 ring-foreground/5 ring-inset">
+          <div className="flex justify-center overflow-x-auto rounded-xl bg-muted py-6">
             {/* A frame, not a narrow box: media queries answer to the window. */}
             <iframe key={preview} src={preview} title={t("Preview at 320 px", "320 像素宽的预览")} className="h-[28rem] w-80 shrink-0 rounded-xl bg-background shadow-lg ring-1 ring-foreground/10" />
           </div>
         ) : data.meta.group === "page" ? (
           <iframe key={preview} src={preview} title={t("Preview", "预览")} className="block h-[40rem] w-full rounded-xl bg-background ring-1 ring-foreground/8" />
         ) : (
-          <div data-testid="stage" className="flex min-h-80 min-w-0 flex-wrap items-center justify-center gap-3 rounded-xl bg-muted p-4 ring-1 ring-foreground/5 ring-inset sm:p-12">
+          <div data-testid="stage" className="flex min-h-80 min-w-0 flex-wrap items-center justify-center gap-3 rounded-xl bg-muted p-4 sm:p-12">
             <Scene data={data} scene={state.scene} values={state.values} />
           </div>
         )}

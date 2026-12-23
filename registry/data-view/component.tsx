@@ -141,7 +141,7 @@ export function DataView<T>({ status, data, children, isEmpty, filtered = false,
   let body: React.ReactNode
   if (data === undefined && failed) {
     body = (
-      <div data-slot="data-view-error" className={cn("flex flex-col items-center gap-3 rounded-xl border p-8 text-center text-sm", attempt > 1 && "border-destructive")}>
+      <div data-slot="data-view-error" className={cn("flex flex-col items-center gap-3 rounded-xl border p-8 text-center text-sm", attempt > 1 && "border-destructive/40")}>
         {alarm}
         <p className="max-w-full wrap-anywhere">{problem}</p>
         {retry}
@@ -162,9 +162,9 @@ export function DataView<T>({ status, data, children, isEmpty, filtered = false,
     body = (
       <>
         {failed ? (
-          <div data-slot="data-view-notice" className={cn("flex flex-wrap items-center gap-2 rounded-lg border bg-card p-3 text-sm text-card-foreground", attempt > 1 && "border-destructive")}>
+          <div data-slot="data-view-notice" className={cn("flex flex-wrap items-center gap-2 rounded-lg py-1.5 pr-1.5 pl-3 text-sm", attempt > 1 ? "bg-destructive/8 text-destructive" : "bg-chart-3/12 text-warning")}>
             {alarm}
-            <p className="min-w-40 flex-1 wrap-anywhere">{problem}</p>
+            <p className="min-w-40 flex-1 py-1 leading-5 wrap-anywhere">{problem}</p>
             {retry}
           </div>
         ) : (

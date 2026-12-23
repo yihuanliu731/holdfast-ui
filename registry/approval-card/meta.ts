@@ -8,7 +8,7 @@ export const meta: Meta = {
     zh: "agent 停下来问你时的卡片：命令原样、理由和风险都在上面，可以批准这一次、按写明的范围总是允许，或者带理由拒绝。手滑不会批出去。",
   },
   group: "agent",
-  requires: ["badge", "button", "card", "input"],
+  requires: ["button", "card", "input"],
   uses: [],
   npm: ["cn", "lucide-react"],
   whenToUse: [

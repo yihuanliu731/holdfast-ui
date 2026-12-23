@@ -50,11 +50,11 @@ test("status tags stay readable on their own tint, over page, card and popover",
 })
 
 test("leaves an accent alone when it already passes, and says nothing", () => {
-  const theme = makeTheme("#0f5f6e", tokens)
+  const theme = makeTheme(tokens.light.primary, tokens)
   assert.deepEqual(theme, { light: tokens.light, dark: tokens.dark, notes: [] })
   const blue = makeTheme("#1d4ed8", tokens)
   assert.equal(blue.light.primary, "#1d4ed8")
-  assert.deepEqual(blue.notes.filter((n) => n.mode === "light"), [])
+  assert.deepEqual(blue.notes.filter((n) => n.mode === "light" && n.kind === "adjusted"), [])
 })
 
 test("says what it changed, from what to what, and why", () => {
@@ -70,13 +70,13 @@ test("warns when the accent is hard to tell from a status colour", () => {
   const close = (accent) => makeTheme(accent, tokens).notes.filter((n) => n.kind === "close").map((n) => n.token)
   assert.ok(close(tokens.light.destructive).includes("destructive"))
   assert.ok(close(tokens.light.success).includes("success"))
-  assert.deepEqual(close("#0f5f6e"), [])
+  assert.deepEqual(close(tokens.light.primary), [])
   assert.deepEqual(close("#7c3aed"), [])
 })
 
-test("tints the soft surfaces with the accent hue, and keeps them grey for a grey accent", () => {
+test("keeps the soft surfaces neutral, whatever the accent", () => {
   const purple = makeTheme("#7c3aed", tokens).light
-  assert.notEqual(purple.secondary, tokens.light.secondary)
+  for (const name of ["secondary", "muted", "accent", "border"]) for (const c of [purple[name].slice(1).match(/../g).map((x) => parseInt(x, 16))]) assert.ok(Math.max(...c) - Math.min(...c) <= 6, name)
   assert.equal(purple.background, tokens.light.background)
   const [r, g, b] = makeTheme("#777777", tokens).light.accent.slice(1).match(/../g)
   assert.ok(r === g && g === b)

@@ -1,6 +1,6 @@
 // Every component as a picture that is really the component, on a quiet stage.
 import * as React from "react"
-import { ArrowRightIcon, CheckIcon, MinusIcon } from "lucide-react"
+import { CheckIcon, MinusIcon, TriangleAlertIcon } from "lucide-react"
 import { cn } from "cn"
 import { useLocale } from "@/registry/base-nova/lib/holdfast-ui/labels"
 import { ApprovalCard } from "@/registry/base-nova/components/holdfast-ui/approval-card"
@@ -21,16 +21,23 @@ import { Face } from "./wall"
 
 type T = ReturnType<typeof useT>
 const nothing = () => {}
+/** One line each. The whole story is on the component's own page. */
+const BLURBS: Record<string, [string, string]> = {
+  "adaptive-dialog": ["Centred on a desk, docked on a phone", "电脑上居中，手机上贴底"], "async-button": ["Working, done, or try again", "处理中、完成、重试都在按钮上"], confirm: ["Says what will be lost, then does it", "写明会失去什么，再动手"],
+  "data-view": ["A failed refresh keeps your list", "刷新失败，正在看的内容还在"], "filter-bar": ["Every condition is a chip you can drop", "选了什么一目了然，点掉就没"], "form-row": ["Errors never push the page down", "报错出现时页面不跳"],
+  pager: ["Pages or load more, with retry", "翻页或加载更多，失败能重试"], "search-select": ["Search a list too long to scroll", "列表太长时，搜着选"], "status-tag": ["Colour, shape and word together", "颜色、形状、文字一起说"],
+  "approval-card": ["The agent asks before it acts", "agent 动手前先问你"], "plan-review": ["Approve or skip, step by step", "计划一步步批准或跳过"], "run-timeline": ["Follow a long run as it happens", "长任务走到哪一步，跟着看"],
+}
 const row = "flex h-11 items-center gap-2.5"
 
 const PICTURES: Record<string, (t: T) => React.ReactNode> = {
   // Things that open on a press are drawn open.
   confirm: (t) => (
     <Card className="w-78 shadow-xl">
-      <CardHeader><CardTitle>{t("Delete Harbour site?", "删除「港湾官网」？")}</CardTitle></CardHeader>
+      <CardHeader className="flex items-center gap-3"><span className="grid size-9 shrink-0 place-items-center rounded-lg border border-destructive/20 bg-destructive/8 text-destructive"><TriangleAlertIcon className="size-4.5" /></span><CardTitle>{t("Delete Harbour site?", "删除「港湾官网」？")}</CardTitle></CardHeader>
       <CardContent className="flex flex-col gap-4">
-        <ul className="flex flex-col gap-1.5">{[t("12 pages and their history", "12 个页面和历史记录"), t("Access for 4 teammates", "4 位成员的访问权限")].map((x) => <li key={x} className="flex items-center gap-2"><MinusIcon className="size-4 text-destructive" />{x}</li>)}</ul>
-        <div className="flex justify-end gap-2"><Button variant="outline">{t("Cancel", "取消")}</Button><Button variant="destructive">{t("Delete project", "删除项目")}</Button></div>
+        <ul className="flex flex-col gap-1.5 rounded-lg bg-muted px-3 py-2.5">{[t("12 pages and their history", "12 个页面和历史记录"), t("Access for 4 teammates", "4 位成员的访问权限")].map((x) => <li key={x} className="flex items-center gap-2"><MinusIcon className="size-4 text-destructive" />{x}</li>)}</ul>
+        <div className="flex justify-end gap-2"><Button variant="outline" className="px-3">{t("Cancel", "取消")}</Button><Button variant="destructive" className="bg-destructive px-3 text-background shadow-xs dark:bg-destructive">{t("Delete project", "删除项目")}</Button></div>
       </CardContent>
     </Card>
   ),
@@ -40,8 +47,13 @@ const PICTURES: Record<string, (t: T) => React.ReactNode> = {
         <CardHeader><CardTitle>{t("Edit project", "编辑项目")}</CardTitle></CardHeader>
         <CardContent className="flex flex-col gap-3"><Input readOnly value={t("Harbour site", "港湾官网")} /><Input readOnly value="harbour" /><div className="flex gap-2"><Button>{t("Save", "保存")}</Button><Button variant="outline">{t("Cancel", "取消")}</Button></div></CardContent>
       </Card>
-      <div className="absolute right-0 bottom-0 flex h-54 w-28 flex-col justify-end overflow-hidden rounded-2xl bg-secondary shadow-xl ring-4 ring-foreground">
-        <div className="flex flex-col gap-1.5 rounded-t-xl bg-card p-2.5"><span className="mx-auto h-1 w-7 rounded-full bg-border" /><span className="text-xs font-medium">{t("Edit project", "编辑项目")}</span><span className="h-6 rounded-md ring-1 ring-input" /><span className="h-6 rounded-md ring-1 ring-input" /><span className="grid h-7 place-items-center rounded-md bg-primary text-xs font-medium text-primary-foreground">{t("Save", "保存")}</span></div>
+      <div className="absolute right-0 bottom-0 h-56 w-29 rounded-2xl bg-foreground p-1 shadow-xl">
+        <div className="relative flex h-full flex-col justify-end overflow-hidden rounded-xl bg-background">
+          <span className="absolute top-1.5 left-1/2 h-2 w-7 -translate-x-1/2 rounded-full bg-foreground" />
+          <span className="absolute inset-x-2.5 top-6 flex flex-col gap-1.5">{[70, 45, 60].map((w) => <span key={w} className="h-1.5 rounded-full bg-muted" style={{ width: `${w}%` }} />)}</span>
+          <span className="absolute inset-0 bg-foreground/12" />
+          <div className="relative flex flex-col gap-1.5 rounded-t-xl bg-card p-2.5 shadow-lg"><span className="mx-auto -mt-1 h-0.75 w-6 rounded-full bg-border" /><span className="text-xs font-medium">{t("Edit project", "编辑项目")}</span><span className="flex h-6 items-center rounded-md border border-input px-1.5 text-xs">{t("Harbour site", "港湾官网")}</span><span className="flex h-6 items-center rounded-md border border-input px-1.5 text-xs">harbour</span><span className="grid h-7 place-items-center rounded-md bg-primary text-xs font-medium text-primary-foreground">{t("Save", "保存")}</span></div>
+        </div>
       </div>
     </div>
   ),
@@ -98,21 +110,18 @@ export function Gallery({ names }: { names?: string[] }) {
   const t = useT()
   const list = names ? parts.filter((p) => names.includes(p.name)) : parts
   return (
-    <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+    <ul className="grid gap-x-5 gap-y-10 md:grid-cols-2 xl:grid-cols-3">
       {list.map((c) => (
-        <li key={c.name} className="group relative flex min-w-0 flex-col rounded-2xl bg-card p-1.5 shadow-xs ring-1 ring-foreground/8 transition-shadow duration-200 hover:shadow-lg has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
-          <div aria-hidden inert className="flex h-72 items-center justify-center overflow-hidden rounded-xl bg-muted text-sm ring-1 ring-foreground/5 ring-inset">
-            <div className="flex shrink-0 justify-center transition-transform duration-200 group-hover:scale-102 motion-reduce:transition-none max-sm:scale-90">{PICTURES[c.name]?.(t)}</div>
+        <li key={c.name} className="group relative flex min-w-0 flex-col gap-3 rounded-2xl has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-focus-visible:ring-offset-4 has-focus-visible:ring-offset-background">
+          <div aria-hidden inert className="flex h-84 items-center justify-center overflow-hidden rounded-2xl bg-muted text-sm transition-colors duration-200 group-hover:bg-secondary">
+            <div className="flex shrink-0 justify-center transition-transform duration-200 ease-out group-hover:-translate-y-0.5 motion-reduce:transition-none max-sm:scale-90">{PICTURES[c.name]?.(t)}</div>
           </div>
-          <div className="flex items-start gap-3 p-3">
-            <div className="min-w-0 flex-1">
-              <h3 className="text-sm font-medium">
-                {/* holdfast-ui-ignore H12: the whole card shows the focus ring */}
-                <a className="focus-visible:outline-none after:absolute after:inset-0" href={href(locale, `components/${c.name}/`)}>{c.title[locale]}</a>
-              </h3>
-              <p className="line-clamp-2 text-sm text-muted-foreground">{c.summary[locale].replaceAll("`", "")}</p>
-            </div>
-            <ArrowRightIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none" />
+          <div className="flex items-baseline justify-between gap-4 px-1">
+            <h3 className="text-sm font-medium">
+              {/* holdfast-ui-ignore H12: the whole card shows the focus ring */}
+              <a className="focus-visible:outline-none after:absolute after:inset-0" href={href(locale, `components/${c.name}/`)}>{c.title[locale]}</a>
+            </h3>
+            <p className="min-w-0 truncate text-sm text-muted-foreground">{t(...BLURBS[c.name])}</p>
           </div>
         </li>
       ))}

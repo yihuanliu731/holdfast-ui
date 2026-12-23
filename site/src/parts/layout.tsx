@@ -81,9 +81,9 @@ export function Layout({ page, children }: { page: string; children: React.React
           </div>
         </div>
       </header>
-      <main id="main" tabIndex={-1} className={cn("w-full flex-1 outline-none", page !== "" && "mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-14")}>{children}</main>
+      <main id="main" tabIndex={-1} className={cn("w-full flex-1 outline-none", page !== "" && "mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12")}>{children}</main>
       <footer className="overflow-hidden border-t border-foreground/5">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-start justify-between gap-x-16 gap-y-8 px-4 pt-14 sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-start justify-between gap-x-16 gap-y-8 px-4 pt-12 sm:px-6">
           <div className="flex max-w-xs flex-col gap-3">
             <Mark className="size-8" />
             <p className="text-sm text-muted-foreground">{t("Open source, MIT. Built on shadcn/ui and Base UI.", "开源，MIT 许可。基于 shadcn/ui 和 Base UI。")}</p>
@@ -94,6 +94,7 @@ export function Layout({ page, children }: { page: string; children: React.React
           </div>
         </div>
         {/* As wide as the window, and held down by its edge. */}
+        {/* holdfast-ui-ignore H7: a share of the letter size */}
         <p aria-hidden className="-mb-[0.19em] bg-linear-to-b from-foreground/12 to-foreground/3 bg-clip-text text-center text-[21.5vw] leading-none font-semibold tracking-tighter text-transparent select-none">Holdfast</p>
       </footer>
     </div>
