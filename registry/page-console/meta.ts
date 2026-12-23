@@ -47,5 +47,5 @@ export const meta: Meta = {
   reducedMotion: { en: "Spinners stand still.", zh: "转圈图标停住不转。" },
   knobs: [],
   credits: [],
-  changelog: [{ version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
+  changelog: [{ version: "0.2.0", date: "2026-12-23", note: { en: "New look: state and detail of a task share a line.", zh: "新外观：任务的状态和说明放在一行。" } }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
 }

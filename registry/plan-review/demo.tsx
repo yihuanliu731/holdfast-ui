@@ -102,6 +102,16 @@ export const demos: Record<string, () => React.ReactNode> = {
     const [tries, setTries] = React.useState(0)
     return <PlanReview className="max-w-xl" steps={[{ id: "a", title: "Migrate" }]} defaultDecisions={{ a: "approved" }} running={tries > 1} onRun={async () => { setTries((n) => n + 1); if (!tries) throw new Error("The agent is offline.") }} />
   },
+  /** The plan is handed over first, and only then marked as running. */
+  slow: () => {
+    const [running, setRunning] = React.useState(false), [calls, setCalls] = React.useState(0)
+    return (
+      <>
+        <PlanReview className="max-w-xl" steps={[{ id: "a", title: "Migrate" }]} defaultDecisions={{ a: "approved" }} running={running} onRun={async () => { setCalls((n) => n + 1); await new Promise((done) => setTimeout(done, 50)); setRunning(true) }} />
+        <output data-testid="calls">{calls}</output>
+      </>
+    )
+  },
   empty: () => <PlanReview className="max-w-xl" steps={[]} onRun={() => {}} />,
   driven: () => <Driven />,
   finished: () => <Finished />,

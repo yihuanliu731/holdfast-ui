@@ -1,5 +1,5 @@
 import type { Locator, Page } from "@playwright/test"
-import { expect, expectFocusKept, hammer, open, test } from "../../tests/helpers"
+import { expect, expectFocusKept, hammer, open, pressBeforeRedraw, test } from "../../tests/helpers"
 
 const card = (page: Page, name: string) => page.getByRole("group", { name })
 /** The buttons are inert for half a second after they appear or move. */
@@ -154,4 +154,13 @@ test("a long command is shown whole and scrolls with the keyboard", async ({ pag
     await page.keyboard.press("ArrowDown")
     await expect.poll(() => command.evaluate((element) => element.scrollTop), { timeout: 500 }).toBeGreaterThan(0)
   }).toPass()
+})
+
+test("a press between the answer being accepted and the card changing does not answer twice", async ({ page }) => {
+  await open(page, { c: "approval-card", demo: "counted" })
+  const approve = await ready(card(page, "Run the database migration").getByRole("button", { name: "Approve once" }))
+  await pressBeforeRedraw(approve)
+  await approve.click()
+  await expect(page.locator("[data-slot=approval-record]")).toHaveCount(1)
+  await expect(page.getByTestId("log")).toHaveText("migrate:once")
 })

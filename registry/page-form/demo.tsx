@@ -1,6 +1,7 @@
 import * as React from "react"
 
 import { Input } from "@/registry/base-nova/ui/input"
+import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/registry/base-nova/ui/input-group"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/base-nova/ui/select"
 import { Textarea } from "@/registry/base-nova/ui/textarea"
 import { useLocale } from "@/registry/base-nova/lib/holdfast-ui/labels"
@@ -56,10 +57,15 @@ function NewProject({ initial = blank, outcome = "success", delay = 500, hint }:
         {(error) => (
           <>
             <FormRow id="project-name" label={t("Name", "名称")} required error={error("project-name")}>
-              {(control) => <Input {...control} value={draft.name} onChange={(e) => set("name")(e.target.value)} />}
+              {(control) => <Input {...control} placeholder={t("Harbour site", "港湾官网")} value={draft.name} onChange={(e) => set("name")(e.target.value)} />}
             </FormRow>
             <FormRow id="project-address" label={t("Address", "地址")} hint={hint ?? t("The last part of the public link.", "公开链接的最后一段。")} error={error("project-address")}>
-              {(control) => <Input {...control} value={draft.address} onChange={(e) => set("address")(e.target.value)} />}
+              {(control) => (
+                <InputGroup className="pointer-coarse:h-11.5 pointer-coarse:[&>input]:h-full">
+                  <InputGroupAddon><InputGroupText>kelp.example/</InputGroupText></InputGroupAddon>
+                  <InputGroupInput {...control} className="pl-0.5!" value={draft.address} onChange={(e) => set("address")(e.target.value)} />
+                </InputGroup>
+              )}
             </FormRow>
             <FormRow label={t("About", "简介")}>{(control) => <Textarea {...control} value={draft.about} onChange={(e) => set("about")(e.target.value)} />}</FormRow>
             <FormRow label={t("Who can see it", "谁可以查看")}>

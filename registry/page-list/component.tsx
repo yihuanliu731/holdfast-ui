@@ -115,7 +115,7 @@ export function PageList<Row, Filters extends object = object>({ title, descript
   const menu = (row: Row) => <RowMenu row={row} label={t.actions(rowName(row))} actions={rowActions} remove={remove} onRemove={ask} />
 
   return (
-    <div ref={root} data-slot="page-list" className={cn("@container flex w-full min-w-0 flex-col gap-4", className)}>
+    <div ref={root} data-slot="page-list" className={cn("@container flex w-full min-w-0 flex-col gap-4 *:data-[slot=page-header]:mb-2", className)}>
       <PageHeader
         title={title}
         description={description}
@@ -142,15 +142,15 @@ export function PageList<Row, Filters extends object = object>({ title, descript
       <DataView<Row[]> {...list} filtered={filtered} onClearFilters={filter && clear} empty={empty}>
         {(rows) => (
           <>
-            <div className="hidden rounded-xl border bg-card @2xl:block">
+            <div className="hidden overflow-hidden rounded-xl border bg-card shadow-xs @2xl:block">
               <Table>
                 <TableHeader>
-                  <TableRow>
+                  <TableRow className="bg-muted/60 hover:bg-muted/60">
                     {columns.map((column) => (
-                      <TableHead key={column.id} className={cn("px-4", column.align === "end" && "text-right")}>{column.header}</TableHead>
+                      <TableHead key={column.id} className={cn("h-9 px-4 text-xs text-muted-foreground", column.align === "end" && "text-right")}>{column.header}</TableHead>
                     ))}
                     {hasMenu && (
-                      <TableHead className="w-12 px-2">
+                      <TableHead className="h-9 w-12 px-2">
                         <span className="sr-only">{t.actionsColumn}</span>
                       </TableHead>
                     )}
@@ -160,11 +160,11 @@ export function PageList<Row, Filters extends object = object>({ title, descript
                   {rows.map((row) => (
                     <TableRow key={rowKey(row)}>
                       {columns.map((column) => (
-                        <TableCell key={column.id} className={cn("px-4 whitespace-normal wrap-anywhere", column === head && "font-medium", column.align === "end" && "text-right tabular-nums")}>
+                        <TableCell key={column.id} className={cn("px-4 py-2.5 whitespace-normal wrap-anywhere", column === head && "font-medium", column.align === "end" && "text-right tabular-nums")}>
                           {column.cell(row)}
                         </TableCell>
                       ))}
-                      {hasMenu && <TableCell className="px-2 text-right">{menu(row)}</TableCell>}
+                      {hasMenu && <TableCell className="px-2 py-1 text-right">{menu(row)}</TableCell>}
                     </TableRow>
                   ))}
                 </TableBody>
@@ -172,13 +172,13 @@ export function PageList<Row, Filters extends object = object>({ title, descript
             </div>
             <ul className="flex flex-col gap-3 @2xl:hidden">
               {rows.map((row) => (
-                <li key={rowKey(row)} className="rounded-xl border bg-card p-4 text-sm">
+                <li key={rowKey(row)} className="rounded-xl border bg-card p-4 text-sm shadow-xs">
                   <div className="flex items-start gap-2">
                     <div className="min-w-0 flex-1 font-medium wrap-anywhere">{head?.cell(row)}</div>
                     {hasMenu && menu(row)}
                   </div>
                   {rest.length > 0 && (
-                    <dl className="mt-2 grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-4 gap-y-1">
+                    <dl className="mt-2 grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] items-center gap-x-4 gap-y-1.5">
                       {rest.map((column) => (
                         <React.Fragment key={column.id}>
                           <dt className="text-muted-foreground wrap-anywhere">{column.header}</dt>
@@ -204,7 +204,7 @@ function RowMenu<Row>({ row, label, actions, remove, onRemove }: { row: Row; lab
   const trigger = React.useRef<HTMLButtonElement>(null)
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger ref={trigger} data-row-menu render={<Button variant="ghost" size="icon-sm" className={touch} />} aria-label={label}>
+      <DropdownMenuTrigger ref={trigger} data-row-menu render={<Button variant="ghost" size="icon-sm" className={cn(touch, "text-muted-foreground")} />} aria-label={label}>
         <EllipsisIcon aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">

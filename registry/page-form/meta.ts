@@ -59,5 +59,5 @@ const [name, setName] = useState(saved)
     { prop: "delay", kind: "range", min: 0, max: 4000, step: 200, unit: "ms", default: 500, label: { en: "Takes", zh: "耗时" } },
   ],
   credits: [],
-  changelog: [{ version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
+  changelog: [{ version: "0.2.0", date: "2026-12-23", note: { en: "New look: no grey foot.", zh: "新外观：去掉灰色的底栏。" } }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
 }

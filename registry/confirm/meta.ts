@@ -78,5 +78,5 @@ const deleted = await confirm({
     { prop: "delay", kind: "range", min: 0, max: 4000, step: 200, unit: "ms", default: 800, label: { en: "Takes", zh: "耗时" } },
   ],
   credits: [],
-  changelog: [{ version: "0.2.0", date: "2026-12-23", note: {en: "New look: an icon for danger, what is lost in a block of its own, a solid button.", zh: "新外观：危险操作带图标，会失去什么单独一块，按钮是实心的。"} }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
+  changelog: [{ version: "0.2.0", date: "2026-12-23", note: {en: "New look: an icon for danger, what is lost in a block of its own, a solid button. A press while the dialog closes can no longer do it twice.", zh: "新外观：危险操作带图标，会失去什么单独一块，按钮是实心的。 弹窗关上的那一刻再点，不会再做一遍。"} }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
 }

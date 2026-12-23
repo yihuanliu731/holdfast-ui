@@ -56,5 +56,5 @@ export const meta: Meta = {
   reducedMotion: { en: "The sidebar opens and closes without sliding on wide screens. The phone drawer keeps the slide of the shadcn/ui sheet.", zh: "电脑上侧栏直接开合，不滑动。手机抽屉沿用 shadcn/ui Sheet 自带的动画。" },
   knobs: [{ prop: "width", kind: "choice", options: ["form", "detail", "list"], default: "detail", label: { en: "Content width", zh: "内容宽度" } }],
   credits: [],
-  changelog: [{ version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
+  changelog: [{ version: "0.2.0", date: "2026-12-23", note: { en: "New look: more room under the title, a line above the account.", zh: "新外观：标题下更宽松，账号上方加了细线。" } }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
 }

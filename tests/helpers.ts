@@ -79,5 +79,21 @@ export async function hammer(page: Page, target: Locator, times = 5) {
   for (let i = 0; i < times; i++) await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
 }
 
+/**
+ * From now on presses `target` again and again in the moment between an action coming to its
+ * end and the screen showing it. A quick hand on a slow machine lands there; a test never does by itself.
+ */
+export async function pressBeforeRedraw(target: Locator) {
+  await target.evaluate((element) => {
+    const later = window.setTimeout
+    window.setTimeout = ((run: TimerHandler, ms?: number, ...rest: unknown[]) => later(() => {
+      if (typeof run === "function") run(...rest)
+      let left = 30
+      const press = () => { if (left-- > 0) { (element as HTMLElement).click(); queueMicrotask(press) } }
+      queueMicrotask(press)
+    }, ms)) as typeof window.setTimeout
+  })
+}
+
 /** The accessible name, description and state, as assistive technology gets them. */
 export const spoken = (target: Locator) => target.ariaSnapshot()

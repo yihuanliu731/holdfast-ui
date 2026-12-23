@@ -60,5 +60,5 @@ export const meta: Meta = {
     { prop: "auto", kind: "toggle", default: false, label: { en: "Load on scroll", zh: "滚到底自动加载" } },
   ],
   credits: [],
-  changelog: [{ version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
+  changelog: [{ version: "0.2.0", date: "2026-12-23", note: { en: "The current page is quieter. Load more: a fast second press no longer fetches a batch twice.", zh: "当前页码不再抢眼。加载更多：手快多点一下不会再取两遍。" } }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
 }

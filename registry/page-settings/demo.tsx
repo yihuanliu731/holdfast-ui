@@ -41,7 +41,7 @@ function useT() {
 function Pick({ control, value, items, onChange }: { control: object; value: string; items: { value: string; label: string }[]; onChange: (value: string) => void }) {
   return (
     <Select items={items} value={value} onValueChange={(next) => onChange(String(next))}>
-      <SelectTrigger {...control} className="w-full sm:w-64">
+      <SelectTrigger {...control} className="max-w-full sm:w-52">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -68,21 +68,21 @@ function Settings({ outcome = "success", text = "" }: { outcome?: string; text?:
     <Frame at="#/settings" width="form">
       <PageSettings title={t("Settings", "设置")} description={text || t("Each group is saved on its own.", "每一组设置单独保存。")}>
         <SettingsGroup title={t("Region", "语言和地区")} description={t("How dates and texts are shown to you.", "日期和文字的显示方式。")} {...general.group}>
-          <FormRow label={t("Language", "语言")} labelPosition="left">
+          <FormRow label={t("Language", "语言")} labelPosition="apart">
             {(control) => <Pick control={control} value={general.draft.language} items={options("English", "中文", text || "Deutsch")} onChange={(language) => general.set({ language })} />}
           </FormRow>
-          <FormRow label={t("Time zone", "时区")} labelPosition="left">
+          <FormRow label={t("Time zone", "时区")} labelPosition="apart">
             {(control) => <Pick control={control} value={general.draft.zone} items={zones} onChange={(zone) => general.set({ zone })} />}
           </FormRow>
         </SettingsGroup>
         <SettingsGroup title={text || t("Email", "邮件通知")} {...email.group}>
-          <FormRow label={t("Weekly digest", "每周摘要")} hint={text || t("What changed, every Monday.", "每周一汇总上周的变化。")} labelPosition="left">
-            {(control) => <Checkbox {...control} className="mt-1.5" checked={email.draft.digest} onCheckedChange={(digest) => email.set({ digest })} />}
+          <FormRow label={t("Weekly digest", "每周摘要")} hint={text || t("What changed, every Monday.", "每周一汇总上周的变化。")} labelPosition="apart">
+            {(control) => <Checkbox {...control} checked={email.draft.digest} onCheckedChange={(digest) => email.set({ digest })} />}
           </FormRow>
-          <FormRow label={t("Mentions", "提及我时")} labelPosition="left">
-            {(control) => <Checkbox {...control} className="mt-1.5" checked={email.draft.mentions} onCheckedChange={(mentions) => email.set({ mentions })} />}
+          <FormRow label={t("Mentions", "提及我时")} labelPosition="apart">
+            {(control) => <Checkbox {...control} checked={email.draft.mentions} onCheckedChange={(mentions) => email.set({ mentions })} />}
           </FormRow>
-          <FormRow label={t("Run reports", "运行报告")} labelPosition="left">
+          <FormRow label={t("Run reports", "运行报告")} labelPosition="apart">
             {(control) => <Pick control={control} value={email.draft.frequency} items={frequencies} onChange={(frequency) => email.set({ frequency })} />}
           </FormRow>
         </SettingsGroup>

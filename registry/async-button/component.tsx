@@ -36,6 +36,7 @@ export function AsyncButton({ action, status: controlled, onStatusChange, onErro
   const [own, setOwn] = React.useState<AsyncButtonStatus>("idle")
   const status = controlled ?? own
   const running = React.useRef(false)
+  const [runs, setRuns] = React.useState(0)
   const finished = React.useRef(-Infinity)
   const mounted = React.useRef(false)
   const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -47,6 +48,12 @@ export function AsyncButton({ action, status: controlled, onStatusChange, onErro
       clearTimeout(timer.current)
     }
   }, [])
+
+  // Ready again only once the end of the last run is on the screen. Before that, the
+  // button still looks the way it did, and a press would do the work a second time.
+  React.useLayoutEffect(() => {
+    running.current = false
+  }, [runs])
 
   const change = (next: AsyncButtonStatus) => {
     if (!mounted.current) return
@@ -70,7 +77,7 @@ export function AsyncButton({ action, status: controlled, onStatusChange, onErro
       change("error")
       onError?.(error)
     } finally {
-      running.current = false
+      setRuns((n) => n + 1)
     }
   }
 

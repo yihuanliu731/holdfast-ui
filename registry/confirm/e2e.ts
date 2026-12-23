@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test"
 
-import { expect, expectFocusKept, expectNoOverflow, hammer, movingTime, open, test } from "../../tests/helpers"
+import { expect, expectFocusKept, expectNoOverflow, hammer, movingTime, open, pressBeforeRedraw, test } from "../../tests/helpers"
 
 const dialog = (page: Page) => page.getByRole("alertdialog")
 const cancel = (page: Page) => dialog(page).getByRole("button", { name: "Cancel" })
@@ -240,3 +240,15 @@ test("arrives in 240 ms, leaves in 160 ms, and does not move when motion is redu
   await expect(dialog(page)).toBeVisible()
   expect(await movingTime(page)).toBe(0)
 })
+
+for (const [demo, opener] of [["counted", "Publish"], ["declared", ""]]) {
+  test(`${demo}: a press between the work being done and the dialog closing does not do it twice`, async ({ page }) => {
+    await open(page, { c: "confirm", demo })
+    if (opener) await page.getByRole("button", { name: opener }).click()
+    const yes = page.getByRole("alertdialog").getByRole("button", { name: "Publish" })
+    await pressBeforeRedraw(yes)
+    await yes.click()
+    await expect(page.getByRole("alertdialog")).toHaveCount(0)
+    await expect(page.getByTestId("runs")).toHaveText("1")
+  })
+}

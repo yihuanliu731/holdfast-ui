@@ -45,5 +45,5 @@ export const meta: Meta = {
     { prop: "variant", kind: "choice", options: ["default", "outline", "secondary", "destructive"], default: "default", label: { en: "Look", zh: "样子" } },
   ],
   credits: [{ name: "Emil Kowalski’s design engineering skills", url: "https://github.com/emilkowalski/skills", note: { en: "Reserve the width of the longest label.", zh: "按最长的文字预留宽度。" } }],
-  changelog: [{ version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
+  changelog: [{ version: "0.2.0", date: "2026-12-23", note: { en: "A press right after the work is done no longer does it again.", zh: "刚做完的那一刻再点，不会再做一遍。" } }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
 }

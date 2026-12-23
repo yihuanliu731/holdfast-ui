@@ -7,7 +7,7 @@ import { useAsyncData } from "@/registry/base-nova/components/holdfast-ui/data-v
 import { PageList } from "@/registry/base-nova/components/holdfast-ui/page-list"
 import { StatusTag, type StatusTone } from "@/registry/base-nova/components/holdfast-ui/status-tag"
 
-import { Frame } from "../page-shell/demo"
+import { Face, Frame } from "../page-shell/demo"
 
 interface Project {
   id: string
@@ -90,7 +90,7 @@ function Projects({ rows: initial, delay = 300, failing, deleteFails = false }: 
         onRefresh={() => void request.reload()}
         columns={[
           { id: "name", header: t("Name", "名称"), cell: (p) => p.name },
-          { id: "owner", header: t("Owner", "负责人"), cell: (p) => p.owner },
+          { id: "owner", header: t("Owner", "负责人"), cell: (p) => <span className="inline-flex items-center gap-2"><Face name={p.owner} at={words[locale].people.indexOf(p.owner)} />{p.owner}</span> },
           { id: "state", header: t("State", "状态"), cell: (p) => <StatusTag tone={states[p.state].tone}>{states[p.state].label[locale]}</StatusTag> },
           { id: "visits", header: t("Visits", "访问量"), cell: (p) => p.visits.toLocaleString("en-US"), align: "end" },
         ]}

@@ -163,14 +163,14 @@ function RequestCard({ request, onDecide, labels, className }: ApprovalCardProps
       // Someone who has gone on to type elsewhere keeps their place.
       const here = document.activeElement
       const mayMove = !here || here === document.body || !!root.current?.contains(here)
+      // `busy` stays set for good: the buttons are still there until the next redraw, and one answer is enough.
       setAnswer({ decision, note: sent })
       if (accepted) accepted(mayMove)
       else focusRecord.current = mayMove
     } catch {
       setFailed(true)
-    } finally {
-      busy.current = false
       setPending(null)
+      busy.current = false
     }
   }
 

@@ -136,8 +136,8 @@ export function SettingsGroup({ title, description, dirty, onSave, onReset, chil
           </CardTitle>
           {description && <CardDescription className="wrap-anywhere">{description}</CardDescription>}
         </CardHeader>
-        <CardContent className="flex min-w-0 flex-col gap-1">{children}</CardContent>
-        <CardFooter className="flex-col items-stretch gap-3">
+        <CardContent className="flex min-w-0 flex-col gap-1 has-data-[label=apart]:gap-0">{children}</CardContent>
+        <CardFooter className="flex-col items-stretch gap-3 bg-transparent py-3">
           {failed && (
             <div role="alert" className="flex gap-2 text-destructive">
               <CircleAlertIcon aria-hidden className="mt-1 size-4 shrink-0" />

@@ -1,6 +1,7 @@
 import * as React from "react"
 
 import { Button } from "@/registry/base-nova/ui/button"
+import { Checkbox } from "@/registry/base-nova/ui/checkbox"
 import { Input } from "@/registry/base-nova/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/base-nova/ui/select"
 import { Textarea } from "@/registry/base-nova/ui/textarea"
@@ -28,7 +29,7 @@ function RoleSelect({ control }: { control: Parameters<FormRowProps["children"]>
   )
 }
 
-function InviteForm({ labelPosition, late = false }: { labelPosition?: "top" | "left"; late?: boolean }) {
+function InviteForm({ labelPosition, late = false }: { labelPosition?: FormRowProps["labelPosition"]; late?: boolean }) {
   const [name, setName] = React.useState("")
   const [note, setNote] = React.useState("")
   const [attempt, setAttempt] = React.useState(0)
@@ -84,7 +85,7 @@ export function Playground({ showError = false, required = true, labelPosition, 
   )
 }
 
-function Toggled({ labelPosition, message }: { labelPosition?: "top" | "left"; message: string }) {
+function Toggled({ labelPosition, message }: { labelPosition?: FormRowProps["labelPosition"]; message: string }) {
   const [wrong, setWrong] = React.useState(false)
   const error = wrong ? message : undefined
   return (
@@ -94,6 +95,23 @@ function Toggled({ labelPosition, message }: { labelPosition?: "top" | "left"; m
       <FormRow label="Note" error={error} labelPosition={labelPosition}>{(control) => <Textarea {...control} />}</FormRow>
       <FormRow label="Role" error={error} labelPosition={labelPosition}>{(control) => <RoleSelect control={control} />}</FormRow>
       <p data-testid="after">After the form</p>
+    </div>
+  )
+}
+
+/** Rows of a settings page. */
+function Apart() {
+  const t = useT()
+  const [wrong, setWrong] = React.useState(false)
+  const error = wrong ? t("Pick at least one.", "至少选一个。") : undefined
+  return (
+    <div className="flex w-full max-w-xl flex-col gap-4">
+      <Button variant="outline" className="self-start" onClick={() => setWrong((w) => !w)}>{t("Toggle errors", "切换报错")}</Button>
+      <div className="flex flex-col">
+        <FormRow label={t("Role", "角色")} labelPosition="apart">{(control) => <RoleSelect control={control} />}</FormRow>
+        <FormRow label={t("Weekly digest", "每周摘要")} hint={t("Every Monday.", "每周一。")} error={error} labelPosition="apart">{(control) => <Checkbox {...control} />}</FormRow>
+        <FormRow label={t("Mentions", "提及我时")} labelPosition="apart">{(control) => <Checkbox {...control} defaultChecked />}</FormRow>
+      </div>
     </div>
   )
 }
@@ -133,6 +151,7 @@ export const demos: Record<string, () => React.ReactNode> = {
   toggled: () => <Toggled message="Fill this in." />,
   toggledLeft: () => <Toggled labelPosition="left" message="Fill this in." />,
   long: () => <Toggled message="This value is already used by another project in your organisation. Pick a different one, or ask an owner to archive the old project first." />,
+  apart: () => <Apart />,
   worst: () => <Worst />,
   empty: () => <Empty />,
 }
