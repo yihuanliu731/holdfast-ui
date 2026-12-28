@@ -306,17 +306,36 @@ function Tasks({ part, t, className }: { part: DashboardPart<DashboardTask[]>; t
     // Long enough to see the tick.
     const timer = setTimeout(() => {
       timers.current.delete(timer)
-      const rows = [...(box.current?.children ?? [])] as HTMLElement[], at = rows.findIndex((row) => row.dataset.flow === task.id), had = rows[at]?.contains(document.activeElement)
       setGone((all) => [...all, task.id])
-      // The button that was pressed is going. The next one in line gets the keyboard.
-      if (had) requestAnimationFrame(() => ((box.current?.querySelectorAll<HTMLElement>("li:not([inert]) :is(button, a)")[Math.max(at, 0)] ?? box.current?.querySelector<HTMLElement>("li:not([inert]) :is(button, a)")) ?? panel.current)?.focus())
     }, still() ? 0 : 700)
     timers.current.add(timer)
   }
+  // The task with the keyboard is gone, because it is done or because the data does without it by now, whichever comes first. The next one in line gets the keyboard.
+  const held = React.useRef<{ id: string; at: number } | null>(null)
+  React.useLayoutEffect(() => {
+    const was = held.current
+    if (!was || shown.some((task) => task.id === was.id)) return
+    held.current = null
+    // `data-view` may have caught it for the moment.
+    const now = document.activeElement
+    if (now !== document.body && !(panel.current?.contains(now) && !now?.closest("li"))) return
+    requestAnimationFrame(() => {
+      const left = box.current?.querySelectorAll<HTMLElement>("li:not([inert]) :is(button, a)")
+      ;(left?.[was.at] ?? left?.[0] ?? panel.current)?.focus()
+    })
+  })
 
   return (
     <Area title={t.tasks} note={open && open.length > 0 ? open.length : undefined} className={className}>
-      <div ref={panel} tabIndex={-1} className={cn(sheet, "flex flex-col outline-none focus-visible:ring-3 focus-visible:ring-ring/50")}>
+      <div
+        ref={panel}
+        tabIndex={-1}
+        onFocus={({ target }) => {
+          const row = target.closest<HTMLElement>("li"), at = row ? [...(box.current?.children ?? [])].indexOf(row) : -1
+          if (row && at >= 0) held.current = { id: row.dataset.flow!, at }
+        }}
+        onBlur={() => { held.current = null }}
+        className={cn(sheet, "flex flex-col outline-none focus-visible:ring-3 focus-visible:ring-ring/50")}>
         <DataView<DashboardTask[]> {...part} isEmpty={false} labels={{ failed: t.tasksFailed }} skeleton={<Lines rows={5} className="h-10" />} className="flex-1 [&>[data-slot=data-view-content]]:flex-1 [&>[data-slot=data-view-error]]:my-auto">
           {() => shown.length ? (
             <Flowing box={box}>

@@ -358,6 +358,24 @@ test("by keyboard alone: walk to an action of a row, delete, and the focus goes 
   await expect(act(page, "Delete: Elderberry")).toBeFocused()
 })
 
+test("a column let go before the next frame lands where the hand was, not where it was a frame ago", async ({ page }) => {
+  await open(page, scene)
+  const order = () => page.locator("th[data-col]").evaluateAll((all) => all.map((th) => (th as HTMLElement).dataset.col).filter((id) => !id!.startsWith("#")).join(" "))
+  const from = await middle(head(page, "stock")), to = await middle(head(page, "kind"))
+  await page.mouse.move(from.x, from.y)
+  await page.mouse.down()
+  await page.mouse.move(from.x - 10, from.y)
+  await page.waitForTimeout(100)
+  // The last of the way and the letting go, in one breath.
+  await head(page, "stock").evaluate((th, { x, y }) => {
+    const one = { bubbles: true, isPrimary: true, pointerId: 1, pointerType: "mouse", clientX: x, clientY: y }
+    th.dispatchEvent(new PointerEvent("pointermove", { ...one, buttons: 1 }))
+    th.dispatchEvent(new PointerEvent("pointerup", one))
+  }, to)
+  await expect.poll(order).toBe("name stock kind price")
+  await page.mouse.up()
+})
+
 test("more than two actions share a menu, and the arrows still walk through the table", async ({ page }) => {
   await open(page, { c: "data-grid", demo: "page" })
   await cell(page, "10481", "amount").click()
@@ -369,7 +387,9 @@ test("more than two actions share a menu, and the arrows still walk through the 
   await expect(page.locator('tr[data-key="10480"] [aria-haspopup=menu]')).toBeFocused()
   await page.keyboard.press("Enter")
   await expect(page.getByRole("menuitem")).toHaveText(["Edit", "Duplicate", "Print the packing slip", "Delete"])
+  await expect(page.getByRole("menuitem").first()).toBeFocused()
   await page.keyboard.press("End")
+  await expect(page.getByRole("menuitem").last()).toBeFocused()
   await page.keyboard.press("Enter")
   await expect(page.locator('tr[data-key="10480"]')).toHaveCount(0)
   await expect(page.locator('tr[data-key="10479"] [aria-haspopup=menu]')).toBeFocused()

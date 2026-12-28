@@ -100,7 +100,8 @@ test("shows what you wrote and the answer to it, down to its last word", async (
   const box = page.getByRole("textbox", { name: "Message to the agent" })
   await box.fill("Also send me the numbers")
   await page.keyboard.press("Enter")
-  await expect(page.getByText("Also send me the numbers")).toBeInViewport()
+  // Not the one that is still leaving the box.
+  await expect(page.getByRole("paragraph").filter({ hasText: "Also send me the numbers" })).toBeInViewport()
   await expect(page.getByText(/before it goes online\./).first()).toBeInViewport({ timeout: 8000 })
   await page.getByRole("button", { name: /Fix the flaky tests/ }).click()
   await expect(page.getByText("Also send me the numbers")).toHaveCount(0)

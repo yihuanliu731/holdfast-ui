@@ -71,6 +71,15 @@ describe("update", { concurrency: true }, () => {
     const { p, f } = await start("u-pkg"); registry.publish("u-pkg", V2, { dependencies: ["new-lib"] }); const mine = p.read(f)
     const r = await run(p, "update"); assert.equal(r.code, 1); assert.match(r.out, /needs new-lib.*npm install new-lib/); assert.equal(p.read(f), mine)
   })
+  it("names a file that several of them bring only once", async () => {
+    const { p } = await start("u-left"); registry.publish("u-right", V1); assert.equal((await run(p, "add", "u-right")).code, 0); p.save()
+    registry.publish("u-both", V1); for (const name of ["u-left", "u-right"]) registry.publish(name, V2, { registryDependencies: ["u-both"] })
+    const r = await run(p, "update"); assert.equal(r.code, 0, r.out); assert.equal(r.out.match(/u-both\.tsx/g)?.length, 1, r.out)
+  })
+  it("says what is missing when it is not the component itself", async () => {
+    registry.publish("u-needs", V1, { registryDependencies: [`${registry.at}/r/styles/base-nova/u-absent.json`] })
+    const r = await run(make(), "add", "u-needs"); assert.notEqual(r.code, 0); assert.match(r.out, /"u-needs" was not found.*Missing: http.*u-absent\.json/)
+  })
   it("only shows it with --dry-run", async () => {
     const { p, f } = await start("u-dry"); registry.publish("u-dry", V2); const mine = p.read(f), lock = p.read("holdfast-ui.json")
     const r = await run(p, "update", "--dry-run"); assert.match(r.out, /would be updated/); assert.equal(p.read(f), mine); assert.equal(p.read("holdfast-ui.json"), lock); assert.equal(p.git("status", "--porcelain"), "")

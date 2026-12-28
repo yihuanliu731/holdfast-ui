@@ -125,11 +125,13 @@ test("turned round halfway it goes on from where it is", async ({ page }) => {
   await button(page).click()
   const jump = await page.evaluate(() => new Promise<number>((done) => {
     const box = () => document.querySelector("[data-slot=main-action-ground]")?.getBoundingClientRect().width ?? 0
-    let last = 0, worst = 0, frames = 0
-    const look = () => {
+    let last = 0, worst = 0, frames = 0, then = 0
+    const look = (time: number) => {
       const now = box()
-      if (last && now) worst = Math.max(worst, Math.abs(now - last))
+      // After a frame that was left out it may rightly be much further on.
+      if (last && now && time - then < 34) worst = Math.max(worst, Math.abs(now - last))
       last = now
+      then = time
       if (frames++ === 5) document.querySelector<HTMLElement>("[data-slot=dialog-close]")!.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }))
       if (now || frames < 8) requestAnimationFrame(look)
       else done(worst)

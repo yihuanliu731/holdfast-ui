@@ -368,7 +368,9 @@ export async function update(project, names, { io, dryRun = false, force = false
   if (json) io.out(JSON.stringify(report, null, 2))
   else {
     const say = dryRun ? "would be updated" : "updated"
-    for (const u of report.updated) { for (const f of u.files) io.out(`✓ ${f.path}  ${say}${f.how === "merged" ? ", your changes kept" : f.how === "new" ? " (new file)" : ""}`); for (const n of u.notes) io.out(`    look at this: ${n}`) }
+    // Several components bring the same shared file. Once is enough to read.
+    const told = new Set(), once = (line) => { if (!told.has(line)) { told.add(line); io.out(line) } }
+    for (const u of report.updated) { for (const f of u.files) once(`✓ ${f.path}  ${say}${f.how === "merged" ? ", your changes kept" : f.how === "new" ? " (new file)" : ""}`); for (const n of u.notes) io.out(`    look at this: ${n}`) }
     for (const w of report.waiting) for (const f of w.files) {
       if (f.started) io.out(`✋ ${f.path}  ${f.reasons[0]}\n    Finish ${waitingFile(f.path, "conflict")}, then: resolve ${w.item} --edited. To start again, delete that file and run update.`)
       else if (f.losing) { io.out(`~ ${f.path}  not written: its original is a guess. These lines of yours would change:`); for (const l of f.losing.slice(0, 12)) io.out(`    ${l.n}: ${l.l.slice(0, 150)}`); if (f.losing.length > 12) io.out(`    … and ${f.losing.length - 12} more`); io.out(`    Right? A person should decide: resolve ${w.item} --merged --accept ${f.accept}`) }

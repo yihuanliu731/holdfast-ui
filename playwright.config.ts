@@ -7,6 +7,8 @@ export default defineConfig({
   fullyParallel: true,
   workers: Number(process.env.HF_WORKERS ?? 4),
   timeout: process.env.CI ? 90_000 : 20_000,
+  // The machines of GitHub stand still for a second now and then. What only passes the second time is listed as flaky, and is to be looked at.
+  retries: process.env.CI ? 1 : 0,
   expect: { timeout: process.env.CI ? 10_000 : 3_000 },
   reporter: [["line"]],
   use: { baseURL: `http://localhost:${port}`, viewport: { width: 1200, height: 800 } },

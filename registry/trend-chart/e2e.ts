@@ -81,11 +81,12 @@ test("a line can be switched off, the axis closes in, and the last one never lea
 test("another range moves the same days instead of drawing a new picture", async ({ page }) => {
   await open(page, { c: "trend-chart", width: 900, height: 600 })
   const path = page.locator("path[data-path=direct]"), before = await path.getAttribute("d")
+  // Every shape on the way, however slow the machine is.
+  await path.evaluate((element) => { const seen: string[] = []; Object.assign(window, { seen }); new MutationObserver(() => seen.push(element.getAttribute("d")!)).observe(element, { attributeFilter: ["d"] }) })
+  const seen = () => page.evaluate(() => [...new Set((window as unknown as { seen: string[] }).seen)])
   await page.locator("[data-range='90']").click()
-  const seen = new Set<string | null>()
-  for (let i = 0; i < 12; i++) { seen.add(await path.getAttribute("d")); await page.waitForTimeout(30) }
-  expect(seen.size).toBeGreaterThan(3)
-  expect(seen).not.toContain(before)
+  await expect.poll(async () => (await seen()).length).toBeGreaterThan(3)
+  expect(await seen()).not.toContain(before)
   // Pressing on in the middle of it ends where the last press wanted to go.
   await page.locator("[data-range='7']").click()
   await page.locator("[data-range='30']").click()

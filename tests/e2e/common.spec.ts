@@ -23,8 +23,8 @@ for (const c of names) {
       }
     })
     test("axe finds nothing, light and dark, in every scene", async ({ page }) => {
-      // A table of a thousand rows, six times. A slow machine needs longer than the usual twenty seconds.
-      test.setTimeout(60_000)
+      // A table of a thousand rows, six times, needs longer than the usual time.
+      test.slow()
       for (const demo of await scenes(page, c)) for (const dark of [false, true]) {
         await open(page, { c, demo, dark })
         await expectAxeClean(page)

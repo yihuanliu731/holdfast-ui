@@ -54,7 +54,11 @@ export async function fetchItem(name, config, project) {
   let result
   try { result = await patiently(() => render([name], config)) } catch (error) {
     const m = String(error?.message ?? error)
-    if (/not found|404/i.test(m)) throw new Stop(`"${name}" was not found. Check the name, and that its registry is in components.json.`)
+    if (/not found|404/i.test(m)) {
+      // It may be there, and something it needs is not.
+      const lost = /https?:\/\/[^\s"']+\.json/.exec(m)?.[0]
+      throw new Stop(`"${name}" was not found. Check the name, and that its registry is in components.json.${lost && !lost.endsWith(`/${name.split("/").pop()}.json`) ? ` Missing: ${lost}` : ""}`)
+    }
     if (flaky(error)) throw new Stop(`Could not reach the registry for "${name}". Check the connection and try again.`)
     throw new Stop(`"${name}" could not be read: ${m.split("\n")[0]}`)
   }

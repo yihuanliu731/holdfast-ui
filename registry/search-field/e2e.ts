@@ -157,6 +157,8 @@ test("what was searched for lately can be taken again, taken out, or forgotten a
   await expect(log(page)).toHaveText("text 10476, search 10476+all")
   await expect(page.getByTestId("recent")).toHaveText("10476, tea")
   await page.keyboard.press("Escape")
+  // The field is empty again, and the list is there with the newest on top.
+  await expect(options).toHaveText(["10476", "tea", "Forget all of these"])
   await page.keyboard.press("ArrowDown")
   await expect(options.first()).toHaveAttribute("data-highlighted")
   await page.keyboard.press("Delete")

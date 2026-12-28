@@ -111,7 +111,9 @@ test("follows the end only while the reader is there, and leads back on request"
   await page.mouse.wheel(0, -400)
   const latest = page.getByRole("button", { name: "Back to the latest" })
   await expect(latest).toBeVisible()
-  const at = await box.evaluate((e) => e.scrollTop)
+  // The wheel may still be turning out.
+  let at = -1
+  await expect.poll(async () => { const now = await box.evaluate((e) => e.scrollTop), rests = now === at; at = now; return rests }, { intervals: [200] }).toBe(true)
   await page.waitForTimeout(700)
   expect(await box.evaluate((e) => e.scrollTop)).toBe(at)
   await latest.click()

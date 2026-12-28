@@ -64,7 +64,7 @@ export async function expectBigTargets(page: Page) {
   expect(small).toEqual([])
 }
 
-/** Longest running time, in ms, of anything that moves or scales right now. */
+/** Longest running time, in whole ms, of anything that moves or scales right now. */
 export async function movingTime(target: Page | Locator) {
   const read = () => {
     let longest = 0
@@ -73,7 +73,8 @@ export async function movingTime(target: Page | Locator) {
       const moves = effect?.getKeyframes().some((k) => ["transform", "translate", "scale", "rotate", "height", "width", "top", "left"].some((p) => p in k))
       if (moves) longest = Math.max(longest, Number(effect!.getComputedTiming().duration) || 0)
     }
-    return longest
+    // A press that was let go at once leaves a way back of a few hundredths of a millisecond.
+    return Math.round(longest)
   }
   return "goto" in target ? target.evaluate(read) : target.evaluate(read)
 }

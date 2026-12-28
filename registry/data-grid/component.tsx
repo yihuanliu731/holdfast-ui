@@ -511,6 +511,8 @@ export function DataGrid<Row>({ label, rows, columns, rowKey, sort: sortProp, de
     onEnd: (_, cancelled) => {
       const h = haul.current, sheet = board.current
       if (!h) return
+      // A quick hand lets go before the next frame. What counts is where it let go, not where it was a frame ago.
+      if (!cancelled) steer()
       cancelAnimationFrame(h.frame)
       haul.current = undefined
       spent.current = cancelled

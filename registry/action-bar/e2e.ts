@@ -72,6 +72,7 @@ test("one stop for Tab: the arrows, Home and End go through it, and what is in t
   await expect(bar(page).getByRole("button", { name: "More" })).toBeFocused()
   await page.keyboard.press("Enter")
   await expect(page.getByRole("menu")).toBeVisible()
+  await expect(page.locator("[role^=menuitem]:focus")).toHaveCount(1)
   // In its group, with its words.
   await page.keyboard.press("End")
   await expect(page.getByRole("menuitem", { name: "Delete" })).toBeFocused()
