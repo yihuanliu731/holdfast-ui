@@ -129,12 +129,17 @@ export async function init(project, { io, version, dryRun, yes, theme, accent, c
   const wantsCss = theme || touch, config = wantsCss ? await loadConfig(project) : null
   if (theme && /^[\^~]?3\./.test({ ...pkg.dependencies, ...pkg.devDependencies }.tailwindcss ?? "")) throw new Stop("The theme needs Tailwind CSS v4. On v3 the colours are written differently and would all break. The Skill and the audit work without it.")
 
+  // Run from a newer release than the one that is fixed here: that one comes along, or `update` would go on being the old one.
+  const at = "node_modules/holdfast-ui/package.json", had = !installed || !own.dependency ? null : (project.has(at) ? JSON.parse(project.read(at)).version : null) ?? own.version, behind = Boolean(had) && isNewer(version, had)
+  if (behind) steps.push({ say: `package.json: holdfast-ui from v${had} to v${version}, and the Skill and the rules with it. What you changed in them stays`, dependency: true })
   if (!installed) steps.push({ say: `package.json: a development dependency on holdfast-ui, from GitHub, fixed to the commit of v${version}`, dependency: true })
-  for (const f of skillFiles()) if (!project.has(f.path)) steps.push({ say: `+ ${f.path}`, write: f.path, text: f.text, kind: "file" })
+  if (!behind) for (const f of skillFiles()) if (!project.has(f.path)) steps.push({ say: `+ ${f.path}`, write: f.path, text: f.text, kind: "file" })
   // With one skills folder linked to the other, the Skill is already in both places.
   if (!fs.existsSync(project.at(LINK)) && project.real(LINK) !== project.real(SKILL)) steps.push({ say: `+ ${LINK} → ${SKILL}, so Claude Code finds it`, link: true })
   for (const t of rulesTargets(project)) {
     const before = project.has(t.path) ? project.read(t.path) : null, text = withBlock(before, t.body)
+    // A block that is there already is brought up line by line, by `updateOwn`: there may be lines of theirs in it.
+    if (own.files?.[t.path] && before !== null && inBlock(before) !== null) continue
     if (text !== before) steps.push({ say: `${before === null ? "+" : "~"} ${t.path}: ${t.body.startsWith("@") ? "a line that includes AGENTS.md" : "a short section with the rules"}, between two markers`, write: t.path, text, kind: before === null ? "created-block" : "block", body: t.body })
   }
   const parts = !own.files && project.has("components.json") ? await untrackedParts(project).catch(() => []) : []
@@ -155,12 +160,18 @@ export async function init(project, { io, version, dryRun, yes, theme, accent, c
 
   if (steps.some((s) => s.dependency)) {
     const fresh = !project.has(HOME), spec = latest(version), before = Object.fromEntries(["package.json", ...LOCKFILES].filter((f) => project.has(f)).map((f) => [f, project.read(f)]))
-    for (const [f, text] of Object.entries(before)) project.commit([{ path: `${HOME}/backup/init/${f}`, text }])
+    // The way it was before us stays the way it was, also with a newer version of ours.
+    if (!behind) for (const [f, text] of Object.entries(before)) project.commit([{ path: `${HOME}/backup/init/${f}`, text }])
     try { project.install([spec], true) } catch (error) {
       for (const f of ["package.json", ...LOCKFILES]) if (f in before) { if (project.read(f) !== before[f]) fs.writeFileSync(project.at(f), before[f]) } else fs.rmSync(project.at(f), { force: true })
-      fs.rmSync(project.at(fresh ? HOME : `${HOME}/backup/init`), { recursive: true, force: true })
+      if (!behind) fs.rmSync(project.at(fresh ? HOME : `${HOME}/backup/init`), { recursive: true, force: true })
       throw error
     }
+    if (behind) {
+      const { after } = own.dependency
+      // Somebody else has changed it since: then it can no longer be put back as a whole.
+      own.dependency = { ...own.dependency, spec, after: Object.fromEntries(Object.entries(after).map(([f, mark]) => [f, f in before && sha(before[f]) === mark && project.has(f) ? sha(project.read(f)) : mark])) }
+    } else
     own.dependency = { spec, had: Object.keys(before), after: Object.fromEntries(["package.json", ...LOCKFILES].filter((f) => project.has(f)).map((f) => [f, sha(project.read(f))])) }
   }
   own.files ??= {}
@@ -184,6 +195,13 @@ export async function init(project, { io, version, dryRun, yes, theme, accent, c
       project.commit([{ path: s.touch.sheet, text }, { path: ownBase(s.touch.sheet), text }, { path: s.touch.css, text: css.slice(0, at) + (at ? "\n" : "") + s.touch.line + (at ? "" : "\n") + css.slice(at) }])
       own.files[s.touch.sheet] = { kind: "css", version }; own.touch = s.touch
     }
+  }
+  if (behind) {
+    note()
+    const { waiting } = updateOwn(project, { io, version })
+    note()
+    io.out(`\nholdfast-ui is at v${version} here now${waiting.length ? "" : ", and so are the Skill and the rules"}. Next, for the components: npx --no-install holdfast-ui update`)
+    return waiting.length ? 1 : 0
   }
   own.version = version
   note()

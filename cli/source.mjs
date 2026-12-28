@@ -57,6 +57,7 @@ export async function fetchItem(name, config, project) {
     if (/not found|404/i.test(m)) {
       // It may be there, and something it needs is not.
       const lost = /https?:\/\/[^\s"']+\.json/.exec(m)?.[0]
+      if (/^[\w-]+$/.test(name) && fs.existsSync(new URL(`../skills/holdfast-ui/references/components/${name}.md`, import.meta.url))) throw new Stop(`"${name}" was not found at shadcn/ui. It is one of ours: ${OURS}/${name}`)
       throw new Stop(`"${name}" was not found. Check the name, and that its registry is in components.json.${lost && !lost.endsWith(`/${name.split("/").pop()}.json`) ? ` Missing: ${lost}` : ""}`)
     }
     if (flaky(error)) throw new Stop(`Could not reach the registry for "${name}". Check the connection and try again.`)

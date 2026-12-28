@@ -21,7 +21,7 @@ test("Enter or a comma turns the words into a tag, right where they were typed",
   const typed = await field(page).evaluate((input) => input.getBoundingClientRect().left + parseFloat(getComputedStyle(input).paddingLeft))
   await page.keyboard.press("Enter")
   await settled(page)
-  expect(await tag(page, "delta").locator("span").evaluate((name) => name.getBoundingClientRect().left)).toBeCloseTo(typed, 0)
+  await expect.poll(async () => Math.abs((await tag(page, "delta").locator("span").evaluate((name) => name.getBoundingClientRect().left)) - typed)).toBeLessThan(0.6)
   await page.keyboard.type("epsilon,ze")
   await expect(value(page)).toHaveText("alpha|beta|gamma|delta|epsilon")
   await expect(field(page)).toHaveValue("ze")

@@ -11,7 +11,7 @@ before(async () => {
   registry = await startRegistry(); run = runner(registry)
   pkgDir = make({ git: false }).cwd
   for (const f of fs.readdirSync(pkgDir)) fs.rmSync(path.join(pkgDir, f), { recursive: true })
-  fs.writeFileSync(path.join(pkgDir, "package.json"), '{"name":"holdfast-ui","version":"0.1.0"}'); process.env.HOLDFAST_UI_SPEC = `file:${pkgDir}`
+  fs.writeFileSync(path.join(pkgDir, "package.json"), JSON.stringify({ name: "holdfast-ui", version: JSON.parse(fs.readFileSync(new URL("../../package.json", import.meta.url), "utf8")).version })); process.env.HOLDFAST_UI_SPEC = `file:${pkgDir}`
 })
 after(() => { registry.close(); made.forEach((p) => p.remove()) })
 const clean = (p) => p.git("status", "--porcelain")
@@ -71,6 +71,19 @@ it("knows which version is newer", async () => {
 describe("a new version of ours", { concurrency: true }, () => {
   // An older install: every file and its original say something the current one does not.
   const age = (p) => { for (const f of [SKILL, `.holdfast-ui/base/own/dot-agents/skills/holdfast-ui/SKILL.md.base`]) p.put(f, p.read(f).replace("# Holdfast UI", "# Holdfast UI, the old title")); for (const f of ["AGENTS.md", ".holdfast-ui/base/own/AGENTS.md.base"]) p.put(f, p.read(f).replace("Never run", "Do not ever run")); p.save() }
+  // `npm install` with a folder makes a link. In its place: what an older release would have left.
+  const older = (p) => { const at = path.join(p.cwd, "node_modules/holdfast-ui"); fs.rmSync(at, { recursive: true, force: true }); fs.mkdirSync(at, { recursive: true }); fs.writeFileSync(path.join(at, "package.json"), '{"name":"holdfast-ui","version":"0.0.9"}') }
+  it("comes along when init is run from a newer release, and keeps what is yours", async () => {
+    const p = make(); await run(p, "init", "--yes"); const now = p.read(SKILL); age(p); older(p)
+    p.put("AGENTS.md", p.read("AGENTS.md").replace("- Use the parts", "- Our own rule.\n- Use the parts")); p.save()
+    const r = await run(p, "init", "--yes"); assert.equal(r.code, 0, r.out); assert.match(r.out, /holdfast-ui from v0\.0\.9 to v/); assert.match(r.out, /holdfast-ui update/)
+    assert.equal(p.read(SKILL), now); assert.match(p.read("AGENTS.md"), /Our own rule\.[\s\S]*- Never run/); assert.notEqual(JSON.parse(p.read("node_modules/holdfast-ui/package.json")).version, "0.0.9")
+    p.save(); assert.match((await run(p, "init", "--yes")).out, /already in place/)
+  })
+  it("still leaves without a trace after that", async () => {
+    const p = make(), first = p.git("rev-parse", "HEAD").trim(); await run(p, "init", "--yes"); older(p); p.save(); await run(p, "init", "--yes"); p.save()
+    const r = await run(p, "uninit", "--yes"); assert.equal(r.code, 0, r.out); p.git("add", "-A"); assert.equal(p.git("diff", "--cached", first, "--stat"), "", r.out)
+  })
   it("replaces what you did not change", async () => { const p = make(); await run(p, "init", "--yes"); const now = p.read(SKILL); age(p); const r = await run(p, "update"); assert.equal(r.code, 0, r.out); assert.equal(p.read(SKILL), now); assert.match(p.read("AGENTS.md"), /Never run/) })
   it("keeps your additions", async () => { const p = make(); await run(p, "init", "--yes"); age(p); p.put(SKILL, p.read(SKILL) + "\nOur own note.\n"); p.save(); const r = await run(p, "update"); assert.equal(r.code, 0, r.out); const s = p.read(SKILL); assert.match(s, /Our own note/); assert.doesNotMatch(s, /the old title/) })
   it("keeps a rule you put between ours", async () => { const p = make(); await run(p, "init", "--yes"); age(p); p.put("AGENTS.md", p.read("AGENTS.md").replace("- Use the parts", "- Our own rule.\n- Use the parts")); p.save(); await run(p, "update"); const s = p.read("AGENTS.md"); assert.match(s, /Our own rule\./); assert.match(s, /- Never run/) })

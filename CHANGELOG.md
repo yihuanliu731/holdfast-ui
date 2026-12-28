@@ -1,5 +1,11 @@
 # Changes
 
+## 0.3.1 – 2026-12-28
+
+- **`init` moves you up.** Run from a newer version it now brings the fixed version in `package.json`, the Skill and the rules along, and keeps what you changed in them. Before, it left the old command in place, and `update` went on being the old one.
+- `update` says when a newer version of holdfast-ui is out. Until now only `status` did.
+- `add data-grid` without the prefix says that it is one of ours, and how to write it.
+
 ## 0.3.0 – 2026-12-28
 
 43 new components, a page layout for dashboards, and the twelve from before now move and have more depth. Nothing you already use changes its name or its props.

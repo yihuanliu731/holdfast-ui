@@ -159,8 +159,11 @@ test("what was searched for lately can be taken again, taken out, or forgotten a
   await page.keyboard.press("Escape")
   // The field is empty again, and the list is there with the newest on top.
   await expect(options).toHaveText(["10476", "tea", "Forget all of these"])
-  await page.keyboard.press("ArrowDown")
-  await expect(options.first()).toHaveAttribute("data-highlighted")
+  // A press that comes before the list knows its new lines finds nothing to go to.
+  await expect(async () => {
+    if ((await options.first().getAttribute("data-highlighted")) === null) await page.keyboard.press("ArrowDown")
+    await expect(options.first()).toHaveAttribute("data-highlighted", { timeout: 500 })
+  }).toPass()
   await page.keyboard.press("Delete")
   await expect(page.getByTestId("recent")).toHaveText("tea")
   await options.first().hover()

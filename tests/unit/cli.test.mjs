@@ -191,6 +191,7 @@ describe("safety", { concurrency: true }, () => {
 
 describe("says what is wrong", { concurrency: true }, () => {
   it("no components.json", async () => { const p = make(); fs.rmSync(path.join(p.cwd, "components.json")); const r = await run(p, "add", "button"); assert.equal(r.code, 2); assert.match(r.out, /no components\.json/) })
+  it("one of ours without its prefix", async () => assert.match((await run(make(), "add", "data-grid")).out, /It is one of ours: @holdfast-ui\/data-grid/))
   it("unknown name", async () => assert.match((await run(make(), "add", "nope")).out, /"nope" was not found/))
   it("our components in a Radix project", async () => assert.match((await run(make({ style: "new-york" }), "add", "@holdfast-ui/confirm")).out, /needs shadcn\/ui on Base UI/))
   it("our components with Tailwind v3", async () => assert.match((await run(make({ pkg: { devDependencies: { tailwindcss: "^3.4.0" }, dependencies: {} } }), "add", "@holdfast-ui/confirm")).out, /needs Tailwind CSS v4/))

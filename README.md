@@ -34,7 +34,7 @@ The address always serves the newest components that passed every test. Without 
 ## Give your AI the standard
 
 ```sh
-npx github:yihuanliu731/holdfast-ui#v0.3.0 init
+npx github:yihuanliu731/holdfast-ui#v0.3.1 init
 ```
 
 It lists what it will change and asks first: a development dependency fixed to one commit, the Skill in `.agents/skills`, a link so Claude Code finds it, and a short section in `AGENTS.md` (and `CLAUDE.md`, if you have one). `--theme` also switches the whole site to our colours, `--ci` checks pull requests. `uninit` takes all of it out again.
@@ -53,6 +53,8 @@ It counts what breaks the standard, says what to use instead, and tells you what
 npx --no-install holdfast-ui track button dialog   # find the originals of parts you already have
 npx --no-install holdfast-ui update                # bring in what is new, keep what you changed
 ```
+
+`update` says so when there is a newer version of holdfast-ui itself. Then run the `init` line from above with the new number: the command, the Skill and the rules move up together, and what you changed in them stays.
 
 How well does that work? We took the shadcn/ui components in the Base UI style as `shadcn add` first delivered them (from December 2025 on), and updated them to what it delivers now (22 December 2026). 57 have changed in between. A script changed corners, heights and shadows in the 32 of them that have any:
 

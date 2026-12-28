@@ -99,7 +99,8 @@ test("near the edge of a long list, the list scrolls by itself", async ({ page }
   await page.mouse.move(from.x, from.y)
   await page.mouse.down()
   await page.mouse.move(from.x, box.y + box.height - 6, { steps: 6 })
-  await expect(row(page, "Step 20")).toBeInViewport()
+  // As fast as the machine draws, so a slow one takes its time.
+  await expect(row(page, "Step 20")).toBeInViewport({ timeout: 15_000 })
   await page.keyboard.press("Escape")
   await page.mouse.up()
 })

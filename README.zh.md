@@ -34,7 +34,7 @@ npx shadcn@latest add @holdfast-ui/confirm
 ## 把标准交给你的 AI
 
 ```sh
-npx github:yihuanliu731/holdfast-ui#v0.3.0 init
+npx github:yihuanliu731/holdfast-ui#v0.3.1 init
 ```
 
 它先列出要改什么，问过你才动手：一个锁定到某次提交的开发依赖、`.agents/skills` 里的 Skill、让 Claude Code 找得到它的链接、`AGENTS.md` 里一小段规则（有 `CLAUDE.md` 的话也写）。加 `--theme` 会把整站换成我们的配色，加 `--ci` 会检查每个合并请求。`uninit` 可以全部拆掉。
@@ -53,6 +53,8 @@ npx --no-install holdfast-ui audit
 npx --no-install holdfast-ui track button dialog   # 给已有的组件找回原版
 npx --no-install holdfast-ui update                # 拿到新东西，留住你的改动
 ```
+
+holdfast-ui 自己出了新版时，`update` 会告诉你。把上面那行 `init` 换成新版本号再跑一次：命令、Skill 和规则一起升上去，你在里面改过的留着。
 
 效果怎么样？我们取了 shadcn/ui 的 Base UI 样式，从最早发布的那份（2025 年 12 月起，就是 `shadcn add` 装下来的样子）更新到现在（2026 年 12 月 22 日），中间变过的有 57 个。其中 32 个带圆角、高度或阴影，用脚本把这些改掉，再更新：
 

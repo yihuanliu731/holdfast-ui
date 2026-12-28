@@ -56,18 +56,24 @@ async function main(argv) {
     options: { from: { type: "string" }, "dry-run": { type: "boolean" }, json: { type: "boolean" }, force: { type: "boolean" }, install: { type: "boolean" }, "no-install": { type: "boolean" }, mine: { type: "boolean" }, theirs: { type: "boolean" }, edited: { type: "boolean" }, merged: { type: "boolean" }, accept: { type: "string" }, yes: { type: "boolean" }, theme: { type: "boolean" }, accent: { type: "string" }, ci: { type: "boolean" }, touch: { type: "boolean" } },
   })
   const project = new Project(cwd), c = await import("./components.mjs"), need = () => { if (!names.length) throw new Stop(`Which one? For example: ${command} button`) }
+  /** Says so when there is a newer release of ours. Not where the components come from somewhere else. */
+  const told = async () => {
+    const next = process.env.HOLDFAST_UI_SITE ? null : (await import("./init.mjs")).newer(VERSION)
+    if (next) io.out(`\nholdfast-ui ${next.version} is out: ${next.notes}\n  ${project.installCommand([next.spec], true).join(" ")}\nthen run update.`)
+  }
   switch (command) {
     case "add": need(); await c.add(project, names, { io, install: !v["no-install"] }); return 0
     case "track": { need(); const r = await c.track(project, names, { io, from: v.from }); return r.some((x) => !x.kind) ? 1 : 0 }
     case "status": {
       await c.status(project, { io, json: v.json })
-      const next = v.json ? null : (await import("./init.mjs")).newer(VERSION)
-      if (next) io.out(`\nholdfast-ui ${next.version} is out: ${next.notes}\n  ${project.installCommand([next.spec], true).join(" ")}\nthen run update.`)
+      if (!v.json) await told()
       return 0
     }
     case "update": {
       const mine = names.length ? { waiting: [] } : (await import("./init.mjs")).updateOwn(project, { io: v.json ? { out() {} } : io, version: VERSION, dryRun: v["dry-run"] })
-      const r = await c.update(project, names, { io, dryRun: v["dry-run"], force: v.force, install: v.install, json: v.json }); return r.waiting.length || r.failed.length || mine.waiting.length ? 1 : 0
+      const r = await c.update(project, names, { io, dryRun: v["dry-run"], force: v.force, install: v.install, json: v.json })
+      if (!v.json && !names.length) await told()
+      return r.waiting.length || r.failed.length || mine.waiting.length ? 1 : 0
     }
     case "remove": need(); await c.remove(project, names, { io, force: v.force, dryRun: v["dry-run"] }); return 0
     case "resolve": {

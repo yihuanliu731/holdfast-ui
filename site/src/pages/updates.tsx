@@ -19,6 +19,7 @@ export default function Updates() {
     [t("see the merge before it is written", "先看合出来什么样，不写入"), "update --dry-run"],
     [t("merge and write", "合并并写回"), "update"],
     [t("settle a conflict, or --theirs, --edited", "处理冲突，也可以用 --theirs、--edited"), "resolve button --mine"],
+    [t("a newer holdfast-ui is out: this moves the command, the Skill and the rules up", "holdfast-ui 出了新版：命令、Skill 和规则一起升上去"), "init"],
   ].map(([note, command]) => `# ${note}\n${CLI} ${command}`).join("\n\n")
   const others = [
     ["regpick", t("Works with any registry. Merges line by line.", "任何源都能用。按行合并。")],

@@ -14,7 +14,7 @@ before(async () => {
   registry = await startRegistry(); run = runner(registry)
   pkgDir = make({ git: false }).cwd
   for (const f of fs.readdirSync(pkgDir)) fs.rmSync(path.join(pkgDir, f), { recursive: true })
-  fs.writeFileSync(path.join(pkgDir, "package.json"), '{"name":"holdfast-ui","version":"0.1.0"}'); process.env.HOLDFAST_UI_SPEC = `file:${pkgDir}`
+  fs.writeFileSync(path.join(pkgDir, "package.json"), JSON.stringify({ name: "holdfast-ui", version: JSON.parse(fs.readFileSync(new URL("../../package.json", import.meta.url), "utf8")).version })); process.env.HOLDFAST_UI_SPEC = `file:${pkgDir}`
 })
 after(() => { registry.close(); made.forEach((p) => p.remove()) })
 
