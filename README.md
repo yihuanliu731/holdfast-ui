@@ -1,6 +1,6 @@
 # Holdfast UI
 
-<a href="https://yihuanliu731.github.io/holdfast-ui/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/images/home-dark.webp"><img src=".github/images/home-light.webp" alt="The home page: twelve live components"></picture></a>
+<a href="https://yihuanliu731.github.io/holdfast-ui/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/images/home-dark.webp"><img src=".github/images/home-light.webp" alt="The home page: a purple creature holds on to a button marked Yours and takes a box marked New with its other hand"></picture></a>
 
 React components that finish the job, a design standard your AI can follow, and updates that keep your edits.
 
@@ -10,9 +10,9 @@ A holdfast is what keeps seaweed on its rock while the water keeps moving. Compo
 
 ## What is in it
 
-**Twelve components** for the parts every product writes again and again: a button that waits for its result, a confirmation that says what will be lost, a list that can load, fail and be empty, filters that work on a phone. They sit on top of [shadcn/ui](https://ui.shadcn.com) and [Base UI](https://base-ui.com). Buttons, dialogs and menus stay shadcn/ui's own. Five page layouts put them together.
+**55 components.** Some are for the hand: a slider whose ruler rises around your finger, a wheel that spins and settles, a table whose columns you drag. Some finish a task: a button that waits for its result, a confirmation that says what will be lost, a list that can load, fail and be empty. Some are for working with agents: tool calls on one ruler of time, a terminal that tidies up after itself, a history that shows what else an undo would take with it. No animation, chart, date or drag library comes with them. They sit on top of [shadcn/ui](https://ui.shadcn.com) and [Base UI](https://base-ui.com). Buttons, dialogs and menus stay shadcn/ui's own. Six page layouts, from a dashboard to an agent console, put them together.
 
-**A design standard** with 35 numbered rules and a table of what to use for what. The rules that can be counted are counted by a command.
+**A design standard** with 62 numbered rules and a table of what to use for what. The rules that can be counted are counted by a command.
 
 **A Skill** that teaches both to Claude Code and other tools that read Skills. Put it in your project, commit it, and ask for pages in plain words.
 
@@ -34,7 +34,7 @@ The address always serves the newest components that passed every test. Without 
 ## Give your AI the standard
 
 ```sh
-npx github:yihuanliu731/holdfast-ui#v0.2.0 init
+npx github:yihuanliu731/holdfast-ui#v0.3.0 init
 ```
 
 It lists what it will change and asks first: a development dependency fixed to one commit, the Skill in `.agents/skills`, a link so Claude Code finds it, and a short section in `AGENTS.md` (and `CLAUDE.md`, if you have one). `--theme` also switches the whole site to our colours, `--ci` checks pull requests. `uninit` takes all of it out again.

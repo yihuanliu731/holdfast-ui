@@ -25,7 +25,7 @@ async function run(cwd, ...args) {
   return { code, out, err }
 }
 
-const expected = { H1: 8, H2: 4, H3: 4, H4: 3, H5: 3, H6: 3, H7: 4, H8: 3, H9: 3, H10: 2, H11: 4, H12: 4, H13: 2, H14: 3 }
+const expected = { H1: 8, H2: 4, H3: 4, H4: 3, H5: 3, H6: 3, H7: 4, H8: 3, H9: 3, H10: 2, H11: 4, H12: 4, H13: 2, H14: 3, H15: 3, H16: 3, H17: 3, H18: 2 }
 
 test("Every rule has an id, a level, both languages, a fix and two examples", () => {
   assert.deepEqual(rules.map((r) => r.id), Object.keys(expected))

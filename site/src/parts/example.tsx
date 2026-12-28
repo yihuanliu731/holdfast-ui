@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Slider } from "@/components/ui/slider"
 import { BASE, useT } from "../lib/i18n"
 import type { ComponentData } from "../lib/registry"
-import { ACCENTS, chooseAccent, DEFAULT_ACCENT, isHex, setDark, useChosenAccent, useDark } from "../lib/theme"
+import { ACCENTS, chooseAccent, SITE_ACCENT, isHex, setDark, useChosenAccent, useDark } from "../lib/theme"
 import { Code } from "./code"
 import { Rich } from "./rich"
 import { usageFor } from "./usage"
@@ -34,7 +34,7 @@ export function readState(knobs: Knob[], search: string) {
     values[knob.prop] = value
   }
   const accent = query.get("accent")
-  return { values, scene: query.get("scene") ?? "normal", narrow: query.get("narrow") === "1", accent: isHex(accent) ? accent : DEFAULT_ACCENT }
+  return { values, scene: query.get("scene") ?? "normal", narrow: query.get("narrow") === "1", accent: isHex(accent) ? accent : SITE_ACCENT }
 }
 type State = ReturnType<typeof readState>
 
@@ -45,20 +45,23 @@ function writeState(knobs: Knob[], state: State) {
     if (value !== knob.default) query.set(knob.prop, typeof value === "boolean" ? (value ? "1" : "0") : String(value))
   }
   if (state.scene !== "normal") query.set("scene", state.scene)
-  if (state.accent !== DEFAULT_ACCENT) query.set("accent", state.accent)
+  if (state.accent !== SITE_ACCENT) query.set("accent", state.accent)
   if (state.narrow) query.set("narrow", "1")
   return query.toString()
 }
 
-export function Scene({ data, scene, values }: { data: ComponentData; scene: string; values: Values }) {
+export function Scene({ data, scene, values, onValue }: { data: ComponentData; scene: string; values: Values; /** For an example that has a handle of its own for something that is also a knob. */ onValue?: (prop: string, value: Values[string]) => void }) {
   const t = useT()
   const { Playground, demos } = data.demo ?? {}
   const Fixed = scene === "normal" && Playground ? undefined : demos?.[scene]
   const waiting = <p className="text-sm text-muted-foreground">{t("The example needs JavaScript.", "例子需要打开 JavaScript 才能动。")}</p>
   if (!Fixed && !Playground) return <p className="text-sm text-muted-foreground">{t("No example yet.", "例子还没写。")}</p>
   // A demo that cannot render on the server falls back and renders in the browser.
-  return <React.Suspense fallback={waiting}>{Fixed ? <Fixed key={scene} /> : Playground && <Playground {...values} />}</React.Suspense>
+  return <React.Suspense fallback={waiting}>{Fixed ? <Fixed key={scene} /> : Playground && <Playground {...values} onValue={onValue} />}</React.Suspense>
 }
+
+/** What a choice is called, beside the value that goes into the code. */
+const CHOICES: Record<string, string> = { success: "成功", failure: "失败", failed: "失败", default: "默认", sm: "小", md: "中", lg: "大", xl: "特大", top: "上", bottom: "下", left: "左", right: "右", start: "开头", center: "居中", end: "末尾", up: "上涨", down: "下跌", vertical: "竖排", horizontal: "横排", list: "列表", form: "表单", empty: "空", wide: "宽", danger: "危险", warning: "警告", info: "提示", neutral: "中性", progress: "进行中", unified: "合在一起", split: "左右对照", single: "单独一天", range: "一段日期", touch: "触屏", side: "旁边", secondary: "次要", outline: "描边", destructive: "危险", normal: "普通", none: "不要", more: "加载更多", pages: "分页", compact: "紧凑", bar: "条", cells: "格子", full: "整块", apart: "分在两头", digits: "数字", alphanumeric: "数字和字母", ready: "就绪", done: "完成", server: "服务器", local: "本地", detail: "详情", flaky: "时好时坏", nothing: "没有结果", "1": "周一", "0": "周日" }
 
 const toggle = "inline-flex min-h-8 cursor-pointer items-center gap-2 text-sm pointer-coarse:min-h-11"
 
@@ -76,8 +79,8 @@ function Control({ knob, value, onChange }: { knob: Knob; value: Values[string];
       </span>
       {knob.kind === "choice" ? (
         <Select value={String(value)} onValueChange={(next) => next !== null && onChange(next)}>
-          <SelectTrigger aria-labelledby={id} className="w-full"><SelectValue /></SelectTrigger>
-          <SelectContent>{knob.options.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
+          <SelectTrigger aria-labelledby={id} className="w-full"><SelectValue>{(now: string) => (locale === "zh" && CHOICES[now] ? `${now} ${CHOICES[now]}` : now)}</SelectValue></SelectTrigger>
+          <SelectContent>{knob.options.map((o) => <SelectItem key={o} value={o}>{o}{locale === "zh" && CHOICES[o] && <span className="text-muted-foreground">{CHOICES[o]}</span>}</SelectItem>)}</SelectContent>
         </Select>
       ) : knob.kind === "range" ? (
         <Slider aria-labelledby={id} className="flex h-8 items-center pointer-coarse:h-11" min={knob.min} max={knob.max} step={knob.step} value={[Number(value)]} onValueChange={(next) => onChange(Array.isArray(next) ? next[0] : Number(next))} />
@@ -114,8 +117,8 @@ export function Example({ data }: { data: ComponentData }) {
   return (
     <section aria-labelledby="example" className="flex min-w-0 flex-col gap-3">
       <h2 id="example" className="sr-only">{t("Example", "例子")}</h2>
-      <div className="overflow-hidden rounded-2xl bg-card p-1.5 shadow-xs ring-1 ring-foreground/8">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-1.5 pt-1 pb-2.5">
+      <div className="overflow-hidden rounded-2xl border bg-card">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-4 py-2.5">
           {scenes.length > 1 && (
             <fieldset className="flex gap-0.5 rounded-lg bg-muted p-0.5">
               <legend className="sr-only">{t("Scene", "场景")}</legend>
@@ -144,19 +147,19 @@ export function Example({ data }: { data: ComponentData }) {
           </div>
         </div>
         {state.narrow ? (
-          <div className="flex justify-center overflow-x-auto rounded-xl bg-muted py-6">
+          <div className="flex justify-center overflow-x-auto bg-(--foam) py-8">
             {/* A frame, not a narrow box: media queries answer to the window. */}
             <iframe key={preview} src={preview} title={t("Preview at 320 px", "320 像素宽的预览")} className="h-[28rem] w-80 shrink-0 rounded-xl bg-background shadow-lg ring-1 ring-foreground/10" />
           </div>
         ) : data.meta.group === "page" ? (
-          <iframe key={preview} src={preview} title={t("Preview", "预览")} className="block h-[40rem] w-full rounded-xl bg-background ring-1 ring-foreground/8" />
+          <iframe key={preview} src={preview} title={t("Preview", "预览")} className="block h-[40rem] w-full bg-background" />
         ) : (
-          <div data-testid="stage" className="flex min-h-80 min-w-0 flex-wrap items-center justify-center gap-3 rounded-xl bg-muted p-4 sm:p-12">
-            <Scene data={data} scene={state.scene} values={state.values} />
+          <div data-testid="stage" className="flex min-h-96 min-w-0 flex-wrap items-center justify-center gap-3 bg-(--foam) p-4 sm:p-12">
+            <Scene data={data} scene={state.scene} values={state.values} onValue={(prop, value) => patch({ values: { ...state.values, [prop]: value } })} />
           </div>
         )}
         {knobs.length > 0 && (
-          <div className="px-2 pt-3 pb-2">
+          <div className="border-t px-5 py-4">
             {live ? (
               <div className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {knobs.map((knob) => <Control key={knob.prop} knob={knob} value={state.values[knob.prop]} onChange={(value) => patch({ values: { ...state.values, [knob.prop]: value } })} />)}

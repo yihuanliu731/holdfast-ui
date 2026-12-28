@@ -8,6 +8,7 @@ import { Button } from "@/registry/base-nova/ui/button"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/registry/base-nova/ui/dialog"
 import { useLabels } from "@/registry/base-nova/lib/holdfast-ui/labels"
 import { motion, touch } from "@/registry/base-nova/lib/holdfast-ui/motion"
+import { surface } from "@/registry/base-nova/lib/holdfast-ui/surface"
 import { useVisualViewport } from "@/registry/base-nova/lib/holdfast-ui/use-visual-viewport"
 
 export const adaptiveDialogLabels = {
@@ -43,7 +44,7 @@ export interface AdaptiveDialogProps {
 // One popup for both widths: only CSS moves it, so whatever is typed inside survives a resize.
 // The --hf-* variables are set only while something, usually a phone keyboard, covers the page.
 const narrow =
-  "top-auto bottom-(--hf-bottom,0px) left-0 flex max-h-[min(92dvh,var(--hf-height,92dvh))] w-full max-w-full translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-t-xl rounded-b-none p-0 data-open:zoom-in-100 data-open:slide-in-from-bottom data-closed:zoom-out-100 data-closed:slide-out-to-bottom"
+  "top-auto bottom-(--hf-bottom,0px) left-0 flex max-h-[min(92dvh,var(--hf-height,92dvh))] w-full max-w-full translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-t-xl rounded-b-none p-1 data-open:zoom-in-100 data-open:slide-in-from-bottom data-closed:zoom-out-100 data-closed:slide-out-to-bottom"
 
 const wide = {
   center:
@@ -61,7 +62,7 @@ const widths = {
 // The backdrop is a sibling that shadcn/ui gives its own, shorter time. Left alone it
 // finishes first and flashes back to full strength until the popup has left. It also shares
 // the popup's keyframes, so reduced motion has to switch it off too.
-const backdropKeepsTime = "[[data-slot=dialog-overlay]:has(~&)]:data-open:![animation-duration:240ms] [[data-slot=dialog-overlay]:has(~&)]:![animation-duration:160ms] [[data-slot=dialog-overlay]:has(~&)]:motion-reduce:![animation:none]"
+const backdropKeepsTime = "[[data-slot=dialog-overlay]:has(~&)]:data-open:![animation-duration:320ms] [[data-slot=dialog-overlay]:has(~&)]:![animation-duration:160ms] [[data-slot=dialog-overlay]:has(~&)]:motion-reduce:![animation:none]"
 
 /** A body that scrolls but holds nothing focusable has to take focus itself, or the keyboard cannot scroll it. */
 function reachableWhenScrolling(node: HTMLElement | null) {
@@ -148,8 +149,11 @@ export function AdaptiveDialog({ open: controlled, onOpenChange, trigger, title,
         data-placement={placement}
         data-size={size}
         style={covered as React.CSSProperties | undefined}
-        className={cn(narrow, wide[placement], widths[size], motion.dialog, backdropKeepsTime, "[@media(max-height:30rem)]:overflow-y-auto", className)}
+        className={cn(surface.tray, narrow, wide[placement], widths[size], motion.dialog, backdropKeepsTime, "[@media(max-height:30rem)]:overflow-y-auto", className)}
       >
+        {/* What a sheet looks like on a phone. It says "this comes from below", nothing more. */}
+        <span aria-hidden className="mx-auto mt-1 mb-2 h-1 w-9 shrink-0 rounded-full bg-foreground/15 sm:hidden" />
+        <div className={cn(surface.sheet, "min-h-0 flex-auto gap-0 overflow-hidden p-0", shortBody)}>
         <DialogHeader className="shrink-0 gap-1 p-4 pr-16 pb-1 wrap-anywhere">
           <DialogTitle className="leading-snug">{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
@@ -161,9 +165,10 @@ export function AdaptiveDialog({ open: controlled, onOpenChange, trigger, title,
         >
           {children}
         </div>
-        {footer && <DialogFooter className="mx-0 mb-0 shrink-0 rounded-b-[inherit] bg-transparent pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">{footer}</DialogFooter>}
+        </div>
+        {footer && <DialogFooter className="mx-0 mb-0 shrink-0 rounded-b-[inherit] border-t-0 bg-transparent px-3 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">{footer}</DialogFooter>}
         {/* Last in the DOM, so that the first field, not this button, gets the focus on open. */}
-        <DialogClose aria-label={t.close} render={<Button variant="ghost" size="icon-sm" className={cn("absolute top-2.5 right-2.5", touch)} />}>
+        <DialogClose aria-label={t.close} render={<Button variant="ghost" size="icon-sm" className={cn("absolute top-3.5 right-3.5 max-sm:top-6.5", touch)} />}>
           <XIcon aria-hidden />
         </DialogClose>
       </DialogContent>

@@ -1,15 +1,17 @@
 "use client"
 
 import * as React from "react"
-import { CheckIcon, CircleCheckIcon, CircleDashedIcon, CircleSlashIcon, ListChecksIcon, LoaderCircleIcon, OctagonXIcon, PlayIcon, SkipForwardIcon } from "lucide-react"
+import { CheckIcon, CircleDashedIcon, CircleSlashIcon, ListChecksIcon, OctagonXIcon, PlayIcon, SkipForwardIcon } from "lucide-react"
 import { cn } from "cn"
 
 import { Badge } from "@/registry/base-nova/ui/badge"
 import { Button } from "@/registry/base-nova/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/registry/base-nova/ui/card"
+import { Arc, Glide, Ripple, Roll, Tick, useChanged } from "@/registry/base-nova/lib/holdfast-ui/animate"
 import { useLabels } from "@/registry/base-nova/lib/holdfast-ui/labels"
 import { LiveRegion } from "@/registry/base-nova/lib/holdfast-ui/live-region"
 import { touch } from "@/registry/base-nova/lib/holdfast-ui/motion"
+import { surface } from "@/registry/base-nova/lib/holdfast-ui/surface"
 
 export const planReviewLabels = {
   en: {
@@ -86,10 +88,25 @@ export interface PlanReviewProps {
 
 const looks = {
   queued: { Icon: CircleDashedIcon, tone: "text-muted-foreground" },
-  running: { Icon: LoaderCircleIcon, tone: "text-info animate-spin motion-reduce:animate-none" },
-  done: { Icon: CircleCheckIcon, tone: "text-success" },
+  running: { Icon: Arc, tone: "text-info" },
+  done: { Icon: Tick, tone: "bg-success-vivid text-background" },
   failed: { Icon: OctagonXIcon, tone: "text-destructive" },
   skipped: { Icon: CircleSlashIcon, tone: "text-muted-foreground" },
+}
+
+/** The number of a step, until it is decided or running. */
+function Mark({ number, decision, status, delay }: { number: number; decision?: PlanDecision; status: keyof typeof looks | null; delay: number }) {
+  const state = status ?? (decision === "approved" ? "approved" : "open")
+  const changed = useChanged(state)
+  const style = delay ? { animationDelay: `${delay}ms` } : undefined
+  const solid = state === "approved" || state === "done"
+  const Icon = status && !solid ? looks[status].Icon : null
+  return (
+    <span aria-hidden className={cn("relative mt-px grid size-5 shrink-0 place-items-center rounded-full text-xs font-medium tabular-nums transition-colors duration-200 motion-reduce:transition-none", solid ? "bg-success-vivid text-background" : status ? looks[status].tone : "bg-muted text-muted-foreground")} style={solid && delay ? { transitionDelay: `${delay}ms` } : undefined}>
+      {solid && changed && <Ripple key={state} style={style} className="bg-success-vivid/60" />}
+      {solid ? <Tick key={state} draw={changed} style={style} className="relative size-3.5" /> : Icon ? <Icon key={state} className={cn("size-4", changed && status !== "running" && "animate-hf-pop motion-reduce:animate-none")} /> : number}
+    </span>
+  )
 }
 
 interface Run {
@@ -129,6 +146,8 @@ export function PlanReview({ steps, decisions: controlled, defaultDecisions = {}
   const phase = running ? "running" : run ? "done" : "reviewing"
   const starting = React.useRef(false)
   const [starts, setStarts] = React.useState(0)
+  // Approving all at once runs down the list instead of hitting every row in the same moment.
+  const [wave, setWave] = React.useState(false)
   const [problem, setProblem] = React.useState<string>()
   const runButton = React.useRef<HTMLButtonElement>(null)
   const lastFocus = React.useRef<Element>(null)
@@ -143,6 +162,7 @@ export function PlanReview({ steps, decisions: controlled, defaultDecisions = {}
     onDecisionsChange?.(next)
   }
   const decide = (step: string, decision: PlanDecision) => {
+    setWave(false)
     const next = { ...decisions }
     if (next[step] === decision) delete next[step]
     else next[step] = decision
@@ -189,20 +209,22 @@ export function PlanReview({ steps, decisions: controlled, defaultDecisions = {}
   }
 
   return (
-    <Card data-slot="plan-review" data-phase={phase} className={cn("w-full min-w-0", className)} onFocus={(event) => (lastFocus.current = event.target)}>
-      <CardHeader className="flex flex-wrap items-center justify-between gap-2">
+    <Card data-slot="plan-review" data-phase={phase} className={cn(surface.tray, "w-full min-w-0", className)} onFocus={(event) => (lastFocus.current = event.target)}>
+      <div className={surface.sheet}>
+      <CardHeader className="flex flex-wrap items-center justify-between gap-2 p-0">
         <CardTitle className="min-w-0"><h2 className="wrap-anywhere">{title ?? t.title}</h2></CardTitle>
         {run && (
           <div className="flex flex-wrap items-center gap-2">
             {failures > 0 && <Badge variant="destructive"><OctagonXIcon aria-hidden />{t.failures(failures)}</Badge>}
-            <Badge variant="secondary" className="tabular-nums">{progress}</Badge>
+            <Badge variant="secondary" className="tabular-nums"><Roll text={progress} /></Badge>
           </div>
         )}
       </CardHeader>
-      <CardContent className="flex min-w-0 flex-col gap-2">
+      <CardContent className="flex min-w-0 flex-col gap-2 p-0">
         {run && (
-          <div role="progressbar" aria-label={title ?? t.title} aria-valuemin={0} aria-valuemax={total} aria-valuenow={finished} aria-valuetext={progress} className="h-1 overflow-hidden rounded-full bg-muted">
-            <div className="h-full origin-left bg-primary transition-transform duration-200 motion-reduce:transition-none" style={{ transform: `scaleX(${total ? finished / total : 0})` }} />
+          <div role="progressbar" aria-label={title ?? t.title} aria-valuemin={0} aria-valuemax={total} aria-valuenow={finished} aria-valuetext={progress} className="relative h-1.5 animate-hf-rise overflow-hidden rounded-full bg-muted motion-reduce:animate-none">
+            <div className="h-full origin-left rounded-full bg-success-vivid transition-transform duration-500 ease-hf-glide motion-reduce:transition-none" style={{ transform: `scaleX(${total ? finished / total : 0})` }} />
+            {running && <span aria-hidden className="absolute inset-0 animate-hf-sweep bg-linear-to-r from-transparent via-info-vivid/40 to-transparent motion-reduce:hidden" />}
           </div>
         )}
         <ol className="flex flex-col" onKeyDown={move}>
@@ -211,26 +233,29 @@ export function PlanReview({ steps, decisions: controlled, defaultDecisions = {}
             const decision = decisions[step.id]
             const inRun = run?.ids.includes(step.id)
             const status = run ? (!inRun ? "skipped" : run.finished.includes(step.id) && step.status !== "failed" ? "done" : (step.status ?? "queued")) : null
-            const look = status && looks[status]
             const word = status && (status === "running" ? t.stepRunning : t[status])
             const skipped = run ? !inRun : decision === "skipped"
             return (
               <li key={step.id} data-status={status ?? undefined} data-decision={decision} aria-current={status === "running" ? "step" : undefined} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2">
                 <div className="flex min-w-0 flex-1 basis-36 gap-3">
-                  {look ? <look.Icon aria-hidden className={cn("mt-1 size-4 shrink-0", look.tone)} /> : <span aria-hidden className={cn("mt-px grid size-5 shrink-0 place-items-center rounded-full text-xs font-medium tabular-nums transition-colors motion-reduce:transition-none", decision === "approved" ? "bg-success-vivid text-background" : "bg-muted text-muted-foreground")}>{decision === "approved" ? <CheckIcon className="size-3 stroke-3" /> : index + 1}</span>}
+                  <Mark number={index + 1} decision={decision} status={status} delay={wave ? Math.min(index, 8) * 60 : 0} />
                   <div className="min-w-0">
-                    <p id={titleId} className={cn("wrap-anywhere", skipped ? "text-muted-foreground line-through" : "font-medium")}>{step.title}</p>
+                    <p id={titleId} className={cn("wrap-anywhere", skipped ? "text-muted-foreground" : "font-medium")}>
+                      {/* Struck out by hand: the line runs along the words, over every line of them. */}
+                      <span data-skipped={skipped || undefined} className={cn("bg-[linear-gradient(currentColor,currentColor)] bg-position-[0_55%] bg-no-repeat box-decoration-clone transition-[background-size] duration-400 ease-hf-glide motion-reduce:transition-none", skipped ? "bg-size-[100%_1px]" : "bg-size-[0%_1px]")}>{step.title}</span>
+                    </p>
                     {step.detail && <p className="text-xs text-muted-foreground wrap-anywhere">{step.detail}</p>}
                   </div>
                 </div>
                 {word ? (
-                  <span className={cn("text-xs text-muted-foreground", status === "failed" && "text-destructive")}>{word}</span>
+                  <span className={cn("text-xs text-muted-foreground", status === "failed" && "text-destructive", status === "running" && "text-info")}><Roll text={word} /></span>
                 ) : (
-                  <div className="ml-8 flex gap-0.5 rounded-lg bg-muted p-0.5 sm:ml-0">
-                    <Button type="button" variant="ghost" size="sm" data-action="approve" aria-pressed={decision === "approved"} aria-describedby={titleId} onClick={() => decide(step.id, "approved")} className={cn(touch, "rounded-md px-2 text-muted-foreground hover:bg-transparent aria-pressed:border-border aria-pressed:bg-card aria-pressed:text-success aria-pressed:shadow-xs dark:hover:bg-transparent dark:aria-pressed:bg-secondary")}>
+                  <div className="relative isolate ml-8 flex gap-0.5 rounded-lg bg-muted p-0.5 sm:ml-0">
+                    <Glide to="[aria-pressed=true]" className="rounded-md border border-border bg-card shadow-sm dark:bg-secondary" />
+                    <Button type="button" variant="ghost" size="sm" data-action="approve" aria-pressed={decision === "approved"} aria-describedby={titleId} onClick={() => decide(step.id, "approved")} className={cn(touch, "rounded-md px-2 text-muted-foreground hover:bg-transparent aria-pressed:text-success dark:hover:bg-transparent")}>
                       <CheckIcon aria-hidden />{t.approve}
                     </Button>
-                    <Button type="button" variant="ghost" size="sm" data-action="skip" aria-pressed={decision === "skipped"} aria-describedby={titleId} onClick={() => decide(step.id, "skipped")} className={cn(touch, "rounded-md px-2 text-muted-foreground hover:bg-transparent aria-pressed:border-border aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-xs dark:hover:bg-transparent dark:aria-pressed:bg-secondary")}>
+                    <Button type="button" variant="ghost" size="sm" data-action="skip" aria-pressed={decision === "skipped"} aria-describedby={titleId} onClick={() => decide(step.id, "skipped")} className={cn(touch, "rounded-md px-2 text-muted-foreground hover:bg-transparent aria-pressed:text-foreground dark:hover:bg-transparent")}>
                       <SkipForwardIcon aria-hidden />{t.skip}
                     </Button>
                   </div>
@@ -240,10 +265,11 @@ export function PlanReview({ steps, decisions: controlled, defaultDecisions = {}
           })}
         </ol>
       </CardContent>
-      <CardContent className="flex flex-wrap items-center justify-between gap-2">
+      </div>
+      <CardContent className={cn(surface.controls, "justify-between")}>
         <div className="min-w-0 flex-1 basis-48">
           <p id={`${id}-why`} className="text-muted-foreground wrap-anywhere">
-            {phase === "running" ? progress : phase === "done" ? t.finished : blocked || t.ready(approved.length, steps.length)}
+            <Roll text={phase === "running" ? progress : phase === "done" ? t.finished : blocked || t.ready(approved.length, steps.length)} />
           </p>
           {problem && phase === "reviewing" && (
             <p role="alert" className="mt-1 flex gap-2 text-sm text-destructive">
@@ -258,7 +284,11 @@ export function PlanReview({ steps, decisions: controlled, defaultDecisions = {}
               type="button"
               variant="outline"
               aria-disabled={!undecided || undefined}
-              onClick={() => undecided && change(Object.fromEntries(steps.map((step) => [step.id, decisions[step.id] ?? "approved"])))}
+              onClick={() => {
+                if (!undecided) return
+                setWave(true)
+                change(Object.fromEntries(steps.map((step) => [step.id, decisions[step.id] ?? "approved"])))
+              }}
               className={cn(touch, "aria-disabled:opacity-60")}
             >
               <ListChecksIcon aria-hidden />
@@ -274,9 +304,9 @@ export function PlanReview({ steps, decisions: controlled, defaultDecisions = {}
             onKeyDown={(event) => {
               if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault()
             }}
-            className={cn(touch, "transition-colors aria-disabled:cursor-not-allowed", phase === "reviewing" ? "aria-disabled:bg-muted aria-disabled:text-muted-foreground" : "aria-disabled:opacity-70")}
+            className={cn(touch, "transition-colors aria-disabled:cursor-not-allowed", phase === "reviewing" ? "aria-disabled:bg-foreground/6 aria-disabled:text-muted-foreground" : "aria-disabled:opacity-70")}
           >
-            {phase === "running" ? <LoaderCircleIcon aria-hidden className="animate-spin motion-reduce:animate-none" /> : phase === "done" ? <CheckIcon aria-hidden /> : <PlayIcon aria-hidden />}
+            {phase === "running" ? <Arc /> : phase === "done" ? <Tick draw /> : <PlayIcon aria-hidden />}
             {phase === "running" ? t.running : phase === "done" ? t.finished : t.run}
           </Button>
         </div>

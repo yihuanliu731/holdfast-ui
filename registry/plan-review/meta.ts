@@ -40,8 +40,8 @@ export const meta: Meta = {
     { keys: "Tab", does: { en: "Through every button. There are no single-letter shortcuts.", zh: "依次到每个按钮。没有单字母快捷键。" } },
     { keys: "Enter / Space", does: { en: "Decides; press the same choice again to take it back.", zh: "表态；同一个选项再按一次就撤回。" } },
   ],
-  reducedMotion: { en: "The spinner stands still and the progress bar jumps.", zh: "转圈图标停住，进度条直接跳到位。" },
+  reducedMotion: { en: "Choices, ticks and the bar change at once.", zh: "选择、勾和进度条直接到位。" },
   knobs: [{ prop: "speed", kind: "range", min: 300, max: 3000, step: 300, unit: "ms", default: 900, label: { en: "Time per step", zh: "每步耗时" } }],
   credits: [{ name: "Inspora: agent plan", url: "https://www.inspora.design", note: { en: "Approve or skip each step, then run.", zh: "逐步批准或跳过，再运行。" } }],
-  changelog: [{ version: "0.2.0", date: "2026-12-23", note: {en: "New look: approve and skip are one switch. A fast second press can no longer start a plan twice.", zh: "新外观：批准和跳过合成一个开关。 手快多点一下，不会再启动两次。"} }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
+  changelog: [{ version: "0.3.0", date: "2026-12-28", note: { en: "The choice slides under your finger, a skipped step is struck out, and approving the rest runs down the list.", zh: "选中的底块跟着手滑，跳过的划一条线，「其余全部批准」顺着列表一路打勾。" } }, { version: "0.2.0", date: "2026-12-23", note: {en: "New look: approve and skip are one switch. A fast second press can no longer start a plan twice.", zh: "新外观：批准和跳过合成一个开关。 手快多点一下，不会再启动两次。"} }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
 }

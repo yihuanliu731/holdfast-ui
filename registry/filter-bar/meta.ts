@@ -16,7 +16,7 @@ export const meta: Meta = {
     { en: "The same screen has to work on a phone.", zh: "同一个页面手机上也要能用。" },
   ],
   whenNotToUse: [
-    { en: "One condition with two or three values. Use `tabs` or `toggle-group` from shadcn/ui.", zh: "只有一个条件、两三个值，用 shadcn/ui 的 `tabs` 或 `toggle-group`。" },
+    { en: "One condition with two or three values. Use `segmented`.", zh: "只有一个条件、两三个值，用 `segmented`。" },
     { en: "Building queries with and/or. Write a query builder.", zh: "要拼「并且、或者」这类复杂查询，单独做查询编辑器。" },
     { en: "A form that saves something. Use `form-row`.", zh: "填了要保存的表单，用 `form-row`。" },
   ],
@@ -51,11 +51,11 @@ const [value, setValue] = useState<Partial<Filters>>({})
     { keys: "Enter on a chip", does: { en: "Removes that condition and moves to the next one.", zh: "去掉这个条件，焦点到下一个。" } },
     { keys: "Escape", does: { en: "Closes the dropdown, or the phone dialog without applying.", zh: "收起下拉；手机对话框里是放弃修改并关闭。" } },
   ],
-  reducedMotion: { en: "Dropdowns and the dialog appear without moving.", zh: "下拉和对话框直接出现，不做位移。" },
+  reducedMotion: { en: "Conditions come and go at once.", zh: "条件直接出现和消失。" },
   knobs: [
     { prop: "withSearch", kind: "toggle", default: true, label: { en: "Search box", zh: "搜索框" } },
     { prop: "withCount", kind: "toggle", default: true, label: { en: "Result count", zh: "结果条数" } },
   ],
   credits: [],
-  changelog: [{ version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
+  changelog: [{ version: "0.3.0", date: "2026-12-28", note: { en: "Conditions pop in, shrink away, and the rest close the gap. The count rolls.", zh: "条件弹进来、缩回去，其余的补位，条数滚动着变。" } }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
 }

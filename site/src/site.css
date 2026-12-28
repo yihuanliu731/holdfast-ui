@@ -1,10 +1,19 @@
 @import "./index.css";
+@import "./accent.css";
+@import "./home/play/play.css";
+@import "./home/play/shelf.css";
 
 @source "./";
 @source "../data/showcase.json";
 
 @layer base {
-  html { scroll-padding-top: 5rem; }
+  html { scroll-padding-top: 8rem; }
+  @media (min-width: 64rem) { html { scroll-padding-top: 5rem; } }
   :is(h1, h2, h3) { text-wrap: balance; }
-  :lang(zh) :is(h1, h2, h3) { text-wrap: pretty; }
+  :lang(zh) :is(h1, h2, h3) { text-wrap: balance; }
+  :is(p, li, dd) { text-wrap: pretty; }
 }
+
+/* The headings of the first screen. Only the characters it uses. */
+@font-face { font-family: "Headline SC"; src: url("./fonts/headline-sc.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Geist Mono Variable"; src: url("./fonts/geist-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }

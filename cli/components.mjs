@@ -53,7 +53,7 @@ export async function add(project, names, { io, install = true }) {
   for (const r of results) {
     for (const f of r.files) project.lock.items[f.item] ??= { since: today() }
     const css = config.tailwind.css
-    if (css && project.has(css) && (Object.keys(r.cssVars).length || Object.keys(r.css).length)) { const before = project.read(css), after = await renderCss(before, r, config); if (after !== before) { project.commit([{ path: css, text: after }]); io.out(`Added missing variables to ${css}`) } }
+    if (css && project.has(css) && (Object.keys(r.cssVars).length || Object.keys(r.css).length)) { const before = project.read(css), after = await renderCss(before, withoutTheirs(project, css, r), config); if (after !== before) { project.commit([{ path: css, text: after }]); io.out(`Added missing variables to ${css}`) } }
     if (r.note) io.out(r.note)
   }
   project.saveLock()
@@ -158,6 +158,18 @@ export async function trackExisting(project, parts) {
     }
   }))
   return { found, offline }
+}
+
+/**
+ * What an item needs in the stylesheet, less what our theme already brings: a second copy
+ * in the project's own file would win over the theme, and stay behind when that is updated.
+ */
+function withoutTheirs(project, css, { cssVars, css: rules }) {
+  const sheet = path.posix.join(path.posix.dirname(css), "holdfast-ui.css")
+  if (!/@import\s+["']\.\/holdfast-ui\.css["']/.test(project.read(css)) || !project.has(sheet)) return { cssVars, css: rules }
+  const theme = project.read(sheet), left = (all, has) => Object.fromEntries(Object.entries(all).filter(([name]) => !has(name)))
+  const vars = Object.entries(cssVars).map(([group, all]) => [group, left(all, (name) => theme.includes(`--${name}:`))]).filter(([, all]) => Object.keys(all).length)
+  return { cssVars: Object.fromEntries(vars), css: left(rules, (name) => name.startsWith("@keyframes") && theme.includes(`${name} {`)) }
 }
 
 const bare = (p) => p.replace(/\.[cm]?[jt]sx?$/, "").replace(/\/index$/, "")
@@ -344,7 +356,7 @@ export async function update(project, names, { io, dryRun = false, force = false
     if (!dryRun) {
       if (missing.length) project.install(missing)
       const changes = writes.map((f) => ({ path: f.path, text: f.text })), css = config.tailwind.css
-      if (css && project.has(css)) { const after = await renderCss(project.read(css), it, config); if (after !== project.read(css)) changes.push({ path: css, text: after }) }
+      if (css && project.has(css)) { const after = await renderCss(project.read(css), withoutTheirs(project, css, it), config); if (after !== project.read(css)) changes.push({ path: css, text: after }) }
       project.commit(changes)
       for (const f of active) { project.record(f.path, { item: f.item ?? it.item, text: f.theirs, kind: "installed", mark: seal(f.theirs) }); project.lock.items[f.item ?? it.item] ??= { since: today() } }
       clearWaiting(project, active.map((f) => f.path), io)
@@ -402,7 +414,7 @@ export async function resolve(project, name, choice, { io, accept, interactive, 
     if (missing.length && !install) throw new Stop(`This needs ${missing.join(", ")}. Run "${project.installCommand(missing).join(" ")}" first, or add --install. Nothing was written.`)
     if (missing.length) project.install(missing)
     const config = await loadConfig(project), css = config.tailwind.css
-    if (css && project.has(css)) { const before = project.read(css), after = await renderCss(before, needs, config); if (after !== before) changes.push({ path: css, text: after }) }
+    if (css && project.has(css)) { const before = project.read(css), after = await renderCss(before, withoutTheirs(project, css, needs), config); if (after !== before) changes.push({ path: css, text: after }) }
   }
   project.commit(changes)
   for (const j of jobs) {

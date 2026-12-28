@@ -4,7 +4,7 @@ const c = "page-form"
 
 test("lists what to fix and jumps to the field", async ({ page }) => {
   await open(page, { c })
-  await page.getByRole("button", { name: "Save" }).click()
+  await page.getByRole("button", { name: "Create project" }).click()
   const summary = page.locator("[data-slot=form-summary]")
   await expect(summary).toBeFocused()
   await summary.getByRole("link").click()
@@ -47,7 +47,7 @@ test("shows what the server rejected next to the field", async ({ page }) => {
   await open(page, { c })
   await page.getByRole("textbox", { name: "Name" }).fill("Harbour")
   await page.getByRole("textbox", { name: "Address" }).fill("taken")
-  await page.getByRole("button", { name: "Save" }).click()
+  await page.getByRole("button", { name: "Create project" }).click()
   await expect(page.locator("[data-slot=form-summary]")).toBeFocused()
   await expect(page.getByRole("textbox", { name: "Address" })).toHaveAttribute("aria-invalid", "true")
 })
@@ -60,11 +60,11 @@ test("asks before a link takes unsaved changes away", async ({ page }) => {
   const dialog = page.getByRole("alertdialog")
   await dialog.getByRole("button", { name: "Keep editing" }).click()
   await expect(dialog).toBeHidden()
-  expect(new URL(page.url()).hash).toBe("")
+  expect(new URL(page.url()).searchParams.get("c")).toBe("page-form")
   await expect(link).toBeFocused()
   await link.click()
   await dialog.getByRole("button", { name: "Discard changes" }).click()
-  await expect.poll(() => new URL(page.url()).hash).toBe("#/runs")
+  await expect.poll(() => new URL(page.url()).searchParams.get("c")).toBe("page-console")
 })
 
 test("asks from the phone drawer too", async ({ page }) => {
@@ -73,7 +73,7 @@ test("asks from the phone drawer too", async ({ page }) => {
   await page.getByRole("button", { name: "Menu", exact: true }).click()
   await page.getByRole("link", { name: "Runs" }).click()
   await page.getByRole("alertdialog").getByRole("button", { name: "Discard changes" }).click()
-  await expect.poll(() => new URL(page.url()).hash).toBe("#/runs")
+  await expect.poll(() => new URL(page.url()).searchParams.get("c")).toBe("page-console")
 })
 
 const stopsUnload = () => {
@@ -87,7 +87,7 @@ test("warns about closing the tab only while something is unsaved", async ({ pag
   expect(await page.evaluate(stopsUnload)).toBe(false)
   await page.getByRole("textbox", { name: "Name" }).fill("Harbour")
   expect(await page.evaluate(stopsUnload)).toBe(true)
-  await page.getByRole("button", { name: "Save" }).click()
+  await page.getByRole("button", { name: "Create project" }).click()
   await expect(page.getByTestId("saves")).toHaveText("1")
   expect(await page.evaluate(stopsUnload)).toBe(false)
 })
@@ -103,4 +103,49 @@ test("asks on Cancel only when there is something to lose", async ({ page }) => 
   await page.keyboard.press("Escape")
   await expect(cancel).toBeFocused()
   await expect(page.getByRole("textbox", { name: "Name" })).toHaveValue("Harbour")
+})
+
+test("a long form lists its parts, and says in which one something has to be fixed", async ({ page }) => {
+  await open(page, { c, width: 1440, height: 900 })
+  const parts = page.getByRole("navigation", { name: "Parts of this form" })
+  await expect(parts.locator("[aria-current=true]")).toHaveText("Basics")
+  await page.getByRole("button", { name: "Create project" }).click()
+  await expect(parts.getByRole("link", { name: /Basics/ })).toContainText("1 to fix")
+  await parts.getByRole("link", { name: "Access" }).focus()
+  await page.keyboard.press("Enter")
+  await expect(parts.locator("[aria-current=true]")).toHaveText("Access")
+  await expect(page.getByRole("region", { name: "Access" })).toBeInViewport()
+  expect(new URL(page.url()).hash).toBe("")
+})
+
+test("the preview follows every letter, and the amount every choice", async ({ page }) => {
+  await open(page, { c, width: 1440, height: 900 })
+  const aside = page.locator("[data-slot=page-form] aside")
+  await page.getByRole("textbox", { name: "Name" }).fill("Tide bar")
+  await page.getByRole("textbox", { name: "Address" }).fill("tide-bar")
+  await expect(aside).toContainText("Tide bar")
+  await expect(aside).toContainText("kelp.example/tide-bar")
+  await expect(aside.locator("p .sr-only")).toHaveText("$439")
+  await page.getByRole("radio", { name: "Team" }).focus()
+  await page.keyboard.press("Space")
+  await expect(aside.locator("p .sr-only")).toHaveText("$839")
+})
+
+test("keeps its buttons in sight however long the form is", async ({ page }) => {
+  await open(page, { c, width: 1280, height: 600 })
+  await expect(page.getByRole("button", { name: "Create project" })).toBeInViewport({ ratio: 1 })
+})
+
+test("in a frame, its list scrolls the frame and not the page around it", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.route("**/framed.html", (route) => route.fulfill({ contentType: "text/html", body: `<!doctype html><body style="margin:0;height:4000px"><div style="height:300px"></div><iframe src="/?c=${c}" style="width:1420px;height:500px"></iframe>` }))
+  await page.goto("/framed.html")
+  const inside = page.frameLocator("iframe"), frame = () => page.frames()[1]!
+  await inside.getByRole("textbox").last().waitFor({ state: "attached" })
+  await page.evaluate(() => window.scrollTo(0, 120))
+  await inside.getByRole("navigation", { name: "Parts of this form" }).getByRole("link", { name: "Size" }).evaluate((link: HTMLElement) => link.click())
+  await expect.poll(() => frame().evaluate(() => window.scrollY)).toBeGreaterThan(200)
+  await expect(inside.locator("[aria-current=true]")).toHaveText("Size")
+  await page.waitForTimeout(700)
+  expect(await page.evaluate(() => window.scrollY)).toBe(120)
 })

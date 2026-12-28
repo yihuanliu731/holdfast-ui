@@ -50,7 +50,14 @@ describe("init and uninit", { concurrency: 3 }, () => {
     assert.doesNotMatch(css, /--primary:/); assert.match(css, /--mine: 1px/); assert.match(css, /@import "tailwindcss";[\s\S]*@import "\.\/holdfast-ui\.css";/); assert.match(p.read("src/holdfast-ui.css"), /--primary: #18181b/)
     p.put("src/index.css", css + "\n.later { color: red }\n"); await run(p, "uninit", "--yes"); const back = p.read("src/index.css"); assert.match(back, /--primary: black/); assert.match(back, /\.later/); assert.doesNotMatch(back, /holdfast/)
   })
-  it("brings the finish of the parts along in any colour", async () => { const p = make(); await run(p, "init", "--yes", "--accent", "#7c3aed"); const css = p.read("src/holdfast-ui.css"); assert.match(css, /--primary: #7c3aed/); assert.match(css, /--shadow-xl:/); assert.match(css, /group\/button/) })
+  it("brings the finish of the parts along in any colour", async () => { const p = make(); await run(p, "init", "--yes", "--accent", "#7c3aed"); const css = p.read("src/holdfast-ui.css"); assert.match(css, /--primary: #7c3aed/); assert.match(css, /--shadow-xl:/); assert.match(css, /@keyframes hf-draw/); assert.match(css, /--ease-hf-spring: linear/); assert.match(css, /group\/button/) })
+  it("does not repeat what the theme brings when a component is added", async () => {
+    const needs = { cssVars: { theme: { "color-success": "var(--success)", "color-brand": "var(--brand)", "ease-hf-glide": "ease" }, light: { success: "#000001", brand: "#123456" }, dark: { success: "#000002", brand: "#abcdef" } }, css: { "@keyframes hf-draw": { from: { opacity: "0" } } } }
+    registry.publish("t-vars", "export const T = () => null\n", needs)
+    const p = make(); await run(p, "init", "--yes", "--theme"); await run(p, "add", "t-vars"); const css = p.read("src/index.css")
+    assert.match(css, /--brand: #123456/); assert.doesNotMatch(css, /success|hf-draw|ease-hf-glide/)
+    const q = make(); await run(q, "add", "t-vars"); assert.match(q.read("src/index.css"), /--success: #000001/); assert.match(q.read("src/index.css"), /hf-draw/)
+  })
   it("refuses the theme on Tailwind v3", async () => { const r = await run(make({ pkg: { dependencies: { tailwindcss: "3.4.1" } } }), "init", "--yes", "--theme"); assert.equal(r.code, 2); assert.match(r.out, /needs Tailwind CSS v4/) })
   it("is happy to be run twice", async () => { const p = make(); await run(p, "init", "--yes"); p.save(); const r = await run(p, "init", "--yes"); assert.match(r.out, /already in place/); assert.equal(clean(p), "") })
   it("keeps what you changed when it leaves", async () => { const p = make(); await run(p, "init", "--yes"); p.put(SKILL, p.read(SKILL) + "\nOur own note.\n"); const r = await run(p, "uninit", "--yes"); assert.match(r.out, /stays: you changed it/); assert.ok(p.has(SKILL)) })

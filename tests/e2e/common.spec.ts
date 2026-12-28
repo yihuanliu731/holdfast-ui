@@ -23,6 +23,8 @@ for (const c of names) {
       }
     })
     test("axe finds nothing, light and dark, in every scene", async ({ page }) => {
+      // A table of a thousand rows, six times. A slow machine needs longer than the usual twenty seconds.
+      test.setTimeout(60_000)
       for (const demo of await scenes(page, c)) for (const dark of [false, true]) {
         await open(page, { c, demo, dark })
         await expectAxeClean(page)
@@ -33,6 +35,35 @@ for (const c of names) {
         await open(page, { c, accent, dark })
         await expectAxeClean(page)
       }
+    })
+    test("nothing performs on arrival: only what is still going on may move", async ({ page }) => {
+      await open(page, { c })
+      const once = await page.evaluate(() =>
+        // A transition follows a state, and the page may be getting its data by now.
+        document.getAnimations().filter((a) => !(a instanceof CSSTransition) && a.effect?.getComputedTiming().iterations !== Infinity && Number(a.effect?.getComputedTiming().duration) > 0).map((a) => (a as CSSAnimation).animationName ?? (a.effect as KeyframeEffect).target?.className).slice(0, 5))
+      // Work that goes on by itself may have reached its next step by now.
+      if (c !== "run-timeline") expect(once).toEqual([])
+    })
+
+    test("can be taken away in the middle of anything", async ({ page }) => {
+      const errors: string[] = []
+      page.on("pageerror", (e) => errors.push(e.message))
+      await open(page, { c })
+      // Whatever can be pressed or dragged is taken hold of, and gone the next moment.
+      const count = Math.min(await page.locator("main :is(button, input, label, th, [role], [data-slot])").count(), 12)
+      for (let i = 0; i < count; i += 3) {
+        if (i) await open(page, { c })
+        const box = await page.locator("main :is(button, input, label, th, [role], [data-slot])").nth(i).boundingBox()
+        if (!box) continue
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+        await page.mouse.down()
+        await page.mouse.move(box.x + box.width / 2 + 24, box.y + box.height / 2 + 6, { steps: 3 })
+        await page.evaluate(() => (window as unknown as { __remove: () => void }).__remove())
+        await page.mouse.move(box.x + 90, box.y + 9)
+        await page.mouse.up()
+        await page.waitForTimeout(120)
+      }
+      expect(errors).toEqual([])
     })
     test("nothing moves on its own when motion is reduced", async ({ page }) => {
       await open(page, { c, reduced: true })
@@ -49,7 +80,7 @@ test.describe("on a touch screen", () => {
     for (const demo of await scenes(page, c)) {
       await open(page, { c, demo })
       await expectBigTargets(page)
-      const tiny = await page.evaluate(() => [...document.querySelectorAll("input:not([type=checkbox],[type=radio],[type=hidden]), textarea, select")].filter((e) => parseFloat(getComputedStyle(e).fontSize) < 16).length)
+      const tiny = await page.evaluate(() => [...document.querySelectorAll("input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden]), textarea, select")].filter((e) => parseFloat(getComputedStyle(e).fontSize) < 16).length)
       expect(tiny).toBe(0)
     }
   })

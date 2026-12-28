@@ -1,6 +1,6 @@
 # Does the Skill make a difference?
 
-One round, 23 December 2026, with Claude Sonnet 5.6. No other model or tool was tried.
+The first round was on 23 December 2026, with Claude Sonnet 5.6. No other model or tool was tried. Two smaller ones are at the end.
 
 ## New pages
 
@@ -35,3 +35,57 @@ The test files and the API code were not touched, and no `holdfast-ui-ignore` wa
 - `metrics.spec.ts`, `run.mjs`, `colors.mjs`, `pw.config.ts`: the browser tests. They were corrected once after the first look at the results, because they did not know some ways of saying that something failed and some ways into a page. Someone who did not write the Skill made the correction, for all eighteen alike.
 
 The pictures of the eighteen pages show the theme of version 0.1, with which they were made. The three converted sites were photographed again for 0.2: only their copy of `holdfast-ui.css` was exchanged for the new one, no page was touched.
+
+# Round 2: does it look like anybody's in particular?
+
+24 December 2026, Claude Sonnet 5.6, after reading ten public repositories that teach taste to an AI. Two requests in which looks are the point: a first page for the owner of a business, and a page that introduces the product to strangers (`round-2/request-*.txt`). One fresh agent per page, set up as in the first round. Another agent of the same model saw only the pictures, without names, and ranked them.
+
+| | overview | introduction |
+|---|---|---|
+| no Skill | 2nd | 1st |
+| the Skill as it was | 3rd | 3rd |
+| the Skill with the new rules (section D, a look at the pictures) | 1st | 2nd |
+
+So the new rules helped a little, and on the page for strangers the agent without any Skill did best. The judge called the differences visible, not large, and said of all six: cover the name, and nobody knows whose they are.
+
+That is what "One thing of its own" in `SKILL.md` is for. It asks for one signature that comes from the product's work, and for a `SIGNATURE.md` that later pages follow. The first wording gave an example from bookkeeping, both agents copied it, and those two runs were thrown away. With examples from other trades, compared with "no Skill" and "the Skill as it was":
+
+| | overview | introduction |
+|---|---|---|
+| no Skill | 2nd | 2nd |
+| the Skill as it was | 3rd | 3rd |
+| the Skill as it is now | 1st, "clearly" | 1st, "clearly" |
+
+The judge remembered both: red bars that all run into one line called today, and a board on which that line can be dragged. It also said what is still missing: a language that goes through the whole page, not one strong picture on an ordinary one.
+
+After that the Skill was changed once more: one object on the first screen, how to look at other sites first (`looking.md`), five lines before any movement, and the components grew from 43 to 52. So it was tried again, with two fresh agents and a fresh judge, against the same pictures of "no Skill" and "the Skill as it was":
+
+| | overview | introduction |
+|---|---|---|
+| no Skill | 2nd | 2nd |
+| the Skill as it was | 3rd | 3rd |
+| the Skill as it is in 0.3.0 | 1st, "visible" | 1st, "clearly" |
+
+Of the six, the judge granted a look of its own to the introduction only, and half of one to the overview. Both fall back to ready-made cards on the second screen. One sentence against that went into the Skill afterwards and has not been tried.
+
+Small numbers: one run per page, one model, and the judge is that model too. No person has judged them.
+
+# Round 3: are things where people look for them?
+
+28 December 2026, Claude Sonnet 5.6. For the new chapter "Where things go" (L1–L7) and `placement.md`. One request, `round-3/request.txt`: a page for the orders of the day, with search and filters, a new order, and forty of them ticked and marked as paid. It names what is needed and not where to put it. Three fresh agents, one page each: no Skill, the Skill of version 0.2.0, and the one of 0.3.0. The little app had 127 orders.
+
+| | no Skill | 0.2.0 | 0.3.0 |
+|---|---|---|---|
+| search at the top left of the table | yes | yes | yes |
+| one button for a new order, at the end of the title row | yes | yes | yes |
+| on a phone, under the thumb | no | no | yes |
+| ticked rows change the foot of the table into what can be done | a bar of its own | a bar of its own | yes |
+| the arrow only on the column that is sorted | cannot be sorted | cannot be sorted | yes |
+| columns can be moved, resized, hidden | no | no | yes |
+| more than this page at once | yes | yes | yes |
+| on a phone, the whole page at once | yes | yes | no |
+| lines written for the page | 529 | 525 | 407 |
+
+So most of L1–L5 is what a good model does anyway when it has only one page to think about. What the Skill added is the phone, the table, and less code to look after. It also got in the way in three places. Our own list could not tick a whole page on a phone. With fifty rows the bar for the ticked ones waited below the last of them, out of sight. And on a phone the button for a new order kept floating above that bar. The agent wrote its own styles around the last two. All three are changed in the components now, in the same version, so the third column shows what was there before that.
+
+One run each, one request, and the table was filled in by whoever wrote the rules.

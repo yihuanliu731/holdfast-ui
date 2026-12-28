@@ -16,7 +16,8 @@ test("follows the current step without ever scrolling the page", async ({ page }
   const start = await top(page)
   for (let i = 0; i < 6; i++) await page.getByRole("button", { name: "Next step" }).click()
   await expect.poll(() => top(page)).toBeGreaterThan(start)
-  expect(await inView(page)).toBe(true)
+  // The steps glide there, so give them the time to arrive.
+  await expect.poll(() => inView(page)).toBe(true)
   expect(await page.evaluate(() => window.scrollY)).toBe(0)
 })
 
@@ -34,7 +35,8 @@ test("stays where you scrolled back to, and returns when asked", async ({ page }
   await page.keyboard.press("Enter")
   await expect(back).toBeHidden()
   await expect(list(page)).toBeFocused()
-  expect(await inView(page)).toBe(true)
+  // The list travels there, so it takes a moment.
+  await expect.poll(() => inView(page)).toBe(true)
   await expectFocusKept(page)
 })
 

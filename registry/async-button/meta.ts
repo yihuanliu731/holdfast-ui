@@ -37,7 +37,7 @@ export const meta: Meta = {
     ],
   }],
   keyboard: [{ keys: "Enter / Space", does: { en: "Runs the action. Ignored while it is running; focus stays on the button.", zh: "执行。执行过程中再按没有反应，焦点一直在按钮上。" } }],
-  reducedMotion: { en: "The spinner stands still.", zh: "转圈图标停住不转。" },
+  reducedMotion: { en: "The words change at once and nothing turns.", zh: "文字直接换，不转圈。" },
   knobs: [
     { prop: "outcome", kind: "choice", options: ["success", "failure"], default: "success", label: { en: "Outcome", zh: "结果" } },
     { prop: "delay", kind: "range", min: 0, max: 4000, step: 200, unit: "ms", default: 1200, label: { en: "Takes", zh: "耗时" } },
@@ -45,5 +45,5 @@ export const meta: Meta = {
     { prop: "variant", kind: "choice", options: ["default", "outline", "secondary", "destructive"], default: "default", label: { en: "Look", zh: "样子" } },
   ],
   credits: [{ name: "Emil Kowalski’s design engineering skills", url: "https://github.com/emilkowalski/skills", note: { en: "Reserve the width of the longest label.", zh: "按最长的文字预留宽度。" } }],
-  changelog: [{ version: "0.2.0", date: "2026-12-23", note: { en: "A press right after the work is done no longer does it again.", zh: "刚做完的那一刻再点，不会再做一遍。" } }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
+  changelog: [{ version: "0.3.0", date: "2026-12-28", note: { en: "Its words take turns like a departure board, the tick is drawn, and a failure shakes its head once.", zh: "按钮上的字像翻牌一样换，勾画出来，失败时轻轻摇一下。" } }, { version: "0.2.0", date: "2026-12-23", note: { en: "A press right after the work is done no longer does it again.", zh: "刚做完的那一刻再点，不会再做一遍。" } }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
 }

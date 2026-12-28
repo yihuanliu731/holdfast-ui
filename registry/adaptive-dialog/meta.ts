@@ -66,5 +66,5 @@ import { confirm, ConfirmHost } from "@/components/holdfast-ui/confirm"
     { prop: "fields", kind: "range", min: 1, max: 20, step: 1, default: 3, label: { en: "Fields", zh: "输入框个数" } },
   ],
   credits: [],
-  changelog: [{ version: "0.1.0", date: "2026-12-23", note: { en: "First version. The keyboard behaviour is tested with a stand-in viewport, not on a real phone.", zh: "第一版。键盘让位只用模拟的可视区域测过，没在真手机上验过。" } }],
+  changelog: [{ version: "0.3.0", date: "2026-12-28", note: { en: "Content on a sheet, buttons on the tray, and a handle on phones.", zh: "内容在白板上，按钮在托盘里，手机上多一个抓手。" } }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version. The keyboard behaviour is tested with a stand-in viewport, not on a real phone.", zh: "第一版。键盘让位只用模拟的可视区域测过，没在真手机上验过。" } }],
 }

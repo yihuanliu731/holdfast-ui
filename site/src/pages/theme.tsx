@@ -5,16 +5,17 @@ import { Input } from "@/components/ui/input"
 import { contrast } from "../../../cli/color.mjs"
 import { CLI } from "../config"
 import { useT } from "../lib/i18n"
-import { ACCENTS, DEFAULT_ACCENT, isHex, themeFor, chooseAccent, chosenNow, useChosenAccent, type Mode, type Vars } from "../lib/theme"
+import { ACCENTS, SITE_ACCENT, isHex, themeFor, chooseAccent, chosenNow, useChosenAccent, type Mode, type Vars } from "../lib/theme"
 import { Code, Command } from "../parts/code"
-import { card, PageHeader, Rich, Section } from "../parts/rich"
+import { card, More, Rich, Section } from "../parts/rich"
+import { Cover } from "../parts/cover"
 import { Docs } from "../parts/docs"
 
 const css = (selector: string, vars: Vars) => `${selector} {\n${Object.entries(vars).map(([k, v]) => `  --${k}: ${v};`).join("\n")}\n}`
 
 export default function Theme() {
   const t = useT()
-  const [text, setText] = React.useState(DEFAULT_ACCENT)
+  const [text, setText] = React.useState(SITE_ACCENT)
   const accent = useChosenAccent()
   const choose = (typed: string) => {
     const value = typed.trim()
@@ -23,7 +24,7 @@ export default function Theme() {
     if (!isHex(hex)) return
     const full = hex.length === 4 ? `#${[...hex.slice(1)].map((c) => c + c).join("")}` : hex.toLowerCase()
     chooseAccent(full)
-    history.replaceState(null, "", full === DEFAULT_ACCENT ? location.pathname : `?accent=${encodeURIComponent(full)}`)
+    history.replaceState(null, "", full === SITE_ACCENT ? location.pathname : `?accent=${encodeURIComponent(full)}`)
   }
   React.useEffect(() => {
     const asked = new URLSearchParams(location.search).get("accent")
@@ -44,10 +45,9 @@ export default function Theme() {
   ]
   const modes: [Mode, string][] = [["light", t("Light", "浅色")], ["dark", t("Dark", "深色")]]
   return (
-    <Docs contents={[["try", t("Try a colour", "换个颜色")], ["contrast", t("Contrast", "对比度")], ["use", t("Use it", "用到项目里")]]}>
-      <PageHeader title={t("Theme", "主题")}>
+    <Docs cover={<Cover title={t("Theme", "主题")}>
         {t("Give one colour. Light and dark variables are worked out from it, and the whole page changes so you can look. Where the colour would be hard to read, it is adjusted.", "给一个颜色，算出浅色和深色两套变量，整个页面马上换上给你看。读不清的地方会调一下这个颜色。")}
-      </PageHeader>
+      </Cover>} contents={[["try", t("Try a colour", "换个颜色")], ["contrast", t("Contrast", "对比度")], ["use", t("Use it", "用到项目里")]]}>
       <Section id="try" title={t("Try a colour", "换个颜色")}>
       <div className={`${card} flex flex-col gap-4`}>
         <div className="flex flex-wrap items-end gap-3">
@@ -69,11 +69,13 @@ export default function Theme() {
             ))}
           </div>
         </div>
-        <p role="status" className="text-sm text-destructive">{invalid ? t("Write it like #0f5f6e.", "请按 #0f5f6e 这样写。") : ""}</p>
+        <p role="status" className={invalid ? "text-sm text-destructive" : "text-sm text-muted-foreground"}>
+          {invalid ? t("Write it like #0f5f6e.", "请按 #0f5f6e 这样写。") : theme.light.primary?.toLowerCase() !== accent.toLowerCase() && <Rich>{t(`On light ground it becomes \`${theme.light.primary}\`: as it is, white words on it, or it as words on white, could not be read.`, `浅色下调成了 \`${theme.light.primary}\`：原来的颜色配白字、或者当文字放在白底上，都看不清。`)}</Rich>}
+        </p>
         <div className="flex flex-wrap items-center gap-3">
           <Button>{t("Main action", "主要操作")}</Button>
           <Button variant="outline">{t("Secondary", "次要")}</Button>
-          <a href="#contrast" className="text-sm text-primary underline underline-offset-4">{t("A link", "一个链接")}</a>
+          <More href="#contrast">{t("A link", "一个链接")}</More>
           <span className="flex items-center gap-1 text-sm text-success"><CircleCheckIcon aria-hidden className="size-4" />{t("Done", "完成")}</span>
           <span className="flex items-center gap-1 text-sm text-warning"><TriangleAlertIcon aria-hidden className="size-4" />{t("Careful", "注意")}</span>
           <span className="flex items-center gap-1 text-sm text-info"><InfoIcon aria-hidden className="size-4" />{t("Note", "提示")}</span>

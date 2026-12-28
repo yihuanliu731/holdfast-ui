@@ -1,24 +1,29 @@
-// The first thing a visitor sees: the components themselves, all of them live.
+// What stands on the reef at the top of the front page: the components themselves, all of them live.
 import * as React from "react"
-import { ChevronsUpDownIcon, BellIcon, DownloadIcon, FolderIcon, HouseIcon, RocketIcon, SearchIcon, SettingsIcon, Trash2Icon, UsersIcon } from "lucide-react"
+import { Trash2Icon } from "lucide-react"
 import { cn } from "cn"
-import { ApprovalCard } from "@/registry/base-nova/components/holdfast-ui/approval-card"
-import { AsyncButton } from "@/registry/base-nova/components/holdfast-ui/async-button"
-import { confirm, ConfirmHost } from "@/registry/base-nova/components/holdfast-ui/confirm"
+import { ColorPicker } from "@/registry/base-nova/components/holdfast-ui/color-picker"
+import { DateRangeCalendar, type DateRangeValue } from "@/registry/base-nova/components/holdfast-ui/date-range"
 import { DataView, useAsyncData } from "@/registry/base-nova/components/holdfast-ui/data-view"
 import { FilterBar } from "@/registry/base-nova/components/holdfast-ui/filter-bar"
-import { FormRow } from "@/registry/base-nova/components/holdfast-ui/form-row"
+import { FineSlider } from "@/registry/base-nova/components/holdfast-ui/fine-slider"
+import { HoldButton } from "@/registry/base-nova/components/holdfast-ui/hold-button"
 import { Pager } from "@/registry/base-nova/components/holdfast-ui/pager"
-import { PlanReview, type PlanStepStatus } from "@/registry/base-nova/components/holdfast-ui/plan-review"
+import { PromptBox } from "@/registry/base-nova/components/holdfast-ui/prompt-box"
+import { QuestionCard } from "@/registry/base-nova/components/holdfast-ui/question-card"
+import { RangeHistogram } from "@/registry/base-nova/components/holdfast-ui/range-histogram"
 import { RunTimeline, type RunStep } from "@/registry/base-nova/components/holdfast-ui/run-timeline"
-import { SearchSelect } from "@/registry/base-nova/components/holdfast-ui/search-select"
+import { Segmented } from "@/registry/base-nova/components/holdfast-ui/segmented"
+import { SlideConfirm } from "@/registry/base-nova/components/holdfast-ui/slide-confirm"
 import { StatusTag, type StatusTone } from "@/registry/base-nova/components/holdfast-ui/status-tag"
+import { TrendChart } from "@/registry/base-nova/components/holdfast-ui/trend-chart"
+import { UsageMeter } from "@/registry/base-nova/components/holdfast-ui/usage-meter"
+import { WavePlayer } from "@/registry/base-nova/components/holdfast-ui/wave-player"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Kbd } from "@/components/ui/kbd"
-import { Switch } from "@/components/ui/switch"
+import { notes } from "../../../registry/wave-player/demo"
 import { useT } from "../lib/i18n"
+import { ACCENTS, chooseAccent, SITE_ACCENT, useChosenAccent } from "../lib/theme"
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 
@@ -36,15 +41,13 @@ function Approval() {
   const t = useT()
   const [round, setRound] = React.useState(0)
   return (
-    <ApprovalCard
-      request={{
-        id: `migrate-${round}`,
-        title: t("Run the database migration", "执行数据库迁移"),
-        command: "npm run db:migrate --prod",
-        reason: t("The new orders form needs a due date column.", "新的订单表单要用到期日期这一列。"),
-        risks: [t("Locks the orders table for about a minute", "会锁住订单表大约一分钟")],
-      }}
-      onDecide={async () => { await wait(700); setTimeout(() => setRound((n) => n + 1), 2600) }}
+    <QuestionCard
+      key={round}
+      onAnswer={async () => { await wait(500); setTimeout(() => setRound((n) => n + 1), 3200) }}
+      questions={[
+        { id: "where", ask: t("Where should the report go?", "周报发到哪里？"), options: [{ value: "mail", label: t("Email", "邮件") }, { value: "chat", label: t("The team channel", "团队群"), recommended: t("Everybody reads it there", "大家都在那里看") }, { value: "page", label: t("A page in the app", "应用里的一页") }] },
+        { id: "when", ask: t("When does it run?", "什么时候跑？"), options: [{ value: "mon", label: t("Monday at 9:00", "周一 9:00") }, { value: "fri", label: t("Friday at 17:00", "周五 17:00") }] },
+      ]}
     />
   )
 }
@@ -64,26 +67,6 @@ function Timeline() {
   }, [at, paused, names.length])
   const steps = names.map(([title, detail, time], i): RunStep => ({ id: `s${i}`, title, detail: i <= at ? detail : undefined, time: i < at ? time : undefined, status: i < at ? "done" : i === at ? "running" : "queued" }))
   return <RunTimeline title={t("Add due dates", "给订单加到期日")} steps={steps} maxHeight={340} paused={paused} onPause={() => setPaused(true)} onResume={() => setPaused(false)} />
-}
-
-function Plan() {
-  const t = useT()
-  const [running, setRunning] = React.useState(false)
-  const [status, setStatus] = React.useState<Record<string, PlanStepStatus>>({})
-  const [queue, setQueue] = React.useState<string[]>([])
-  React.useEffect(() => {
-    if (!running) return
-    const next = queue.find((id) => status[id] !== "done")
-    if (!next) return setRunning(false)
-    const timer = setTimeout(() => setStatus((all) => ({ ...all, [next]: all[next] === "running" ? "done" : "running" })), 650)
-    return () => clearTimeout(timer)
-  }, [running, queue, status])
-  const steps = [
-    { id: "column", title: t("Add a due date column", "新增到期日期一列"), detail: t("One migration", "一次迁移") },
-    { id: "field", title: t("Show it in the form", "在表单里显示") },
-    { id: "mail", title: t("Remind a day before", "提前一天提醒"), detail: t("Uses the mail queue", "走现有邮件队列") },
-  ]
-  return <PlanReview title={t("Plan", "执行计划")} steps={steps.map((s) => ({ ...s, status: status[s.id] }))} defaultDecisions={{ column: "approved" }} running={running} onRun={(ids) => { setStatus({}); setQueue(ids); setRunning(true) }} />
 }
 
 const ROWS = [
@@ -148,102 +131,110 @@ function Projects() {
   )
 }
 
-function Usage() {
+const DAYS = Array.from({ length: 60 }, (_, i) => new Date(Date.UTC(2026, 9, 26) + i * 864e5).toISOString().slice(0, 10))
+const VISITS = DAYS.map((_, i) => Math.round(2900 + i * 26 + Math.sin((i / 7) * Math.PI * 2) * 210 + Math.sin(i * 0.31) * 260 + 1500 * Math.exp(-(((i - 41) / 4) ** 2))))
+
+function Visits() {
   const t = useT()
-  const bars = [38, 52, 44, 61, 57, 72, 48, 66, 81, 69, 92, 78]
+  const [range, setRange] = React.useState("30")
+  const n = Number(range)
   return (
-    <Card>
-      <CardHeader>
-        <p className="text-muted-foreground">{t("Deploys this month", "本月部署")}</p>
-        <CardTitle className="flex items-center gap-2.5 text-3xl leading-9 font-medium tracking-tight tabular-nums">1,284<StatusTag tone="success" trend="up">14.8%</StatusTag></CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div aria-hidden className="group/bars flex h-24 items-end gap-1">
-          {bars.map((height, i) => <span key={i} className={cn("flex-1 rounded-t-sm bg-linear-to-b transition-opacity duration-150 group-hover/bars:not-hover:opacity-50", i === bars.length - 2 ? "from-chart-1 to-chart-1/80" : "from-chart-1/35 to-chart-1/15")} style={{ height: `${height}%` }} />)}
-        </div>
-        <p aria-hidden className="mt-2 flex justify-between border-t pt-2 text-xs text-muted-foreground tabular-nums"><span>{t("Dec 12", "12/12")}</span><span>{t("Today", "今天")}</span></p>
-      </CardContent>
-    </Card>
+    <TrendChart
+      label={t("Visits", "访问量")}
+      dates={DAYS.slice(-n)}
+      lines={[{ key: "visits", label: t("Visits", "访问"), values: VISITS.slice(-n) }]}
+      height={176}
+      actions={<Segmented size="sm" label={t("Time range", "时间范围")} value={range} onValueChange={setRange} options={[["7", t("Week", "一周")], ["30", t("Month", "一月")], ["60", t("Two", "两月")]].map(([value, label]) => ({ value, label }))} />}
+    />
   )
 }
 
-function Buttons() {
+/** The one picker on the page that means it: the whole site takes the colour. */
+function Accent() {
   const t = useT()
-  const [tries, setTries] = React.useState(0)
+  const chosen = useChosenAccent()
+  const names = [t("Blue", "蓝"), t("Violet", "紫"), t("Rose", "玫红"), t("Rust", "铁锈"), t("Teal", "青")]
+  return <ColorPicker className="w-full max-w-none" label={t("Colour of this page", "整站的颜色")} value={chosen === SITE_ACCENT ? ACCENTS[1] : chosen} onValueChange={chooseAccent} presets={ACCENTS.slice(1).map((value, i) => ({ value, label: names[i] }))} />
+}
+
+function Storage() {
+  const t = useT()
   return (
-    <Card>
-      <CardContent className="flex flex-col gap-4">
-        <div className="flex flex-wrap gap-2">
-          <AsyncButton action={() => wait(1300)}>{t("Publish", "发布")}</AsyncButton>
-          <AsyncButton variant="outline" action={async () => { await wait(900); setTries((n) => n + 1); if (tries % 2 === 0) throw new Error("offline") }}><DownloadIcon aria-hidden />{t("Export", "导出")}</AsyncButton>
-          <Button variant="destructive" onClick={() => void confirm({ title: t("Delete this project?", "删除这个项目？"), consequences: [t("12 pages and their history", "12 个页面和历史记录"), t("Access for 4 teammates", "4 位成员的访问权限")], confirmText: t("Delete project", "删除项目"), tone: "danger", onConfirm: () => wait(900) })}>
-            <Trash2Icon aria-hidden />{t("Delete", "删除")}
-          </Button>
-        </div>
-        <div className="flex flex-wrap gap-1.5 border-t pt-4">
-          <StatusTag tone="success">{t("Live", "已上线")}</StatusTag><StatusTag tone="progress">{t("Building", "构建中")}</StatusTag><StatusTag tone="warning">{t("Needs review", "待审核")}</StatusTag><StatusTag tone="danger">{t("Failed", "失败")}</StatusTag><StatusTag tone="info">{t("Beta", "测试版")}</StatusTag>
-        </div>
-      </CardContent>
-    </Card>
+    <UsageMeter
+      label={t("Storage", "存储空间")}
+      limit={100}
+      unit=" GB"
+      parts={[{ key: "photos", label: t("Photos", "照片"), value: 31.2 }, { key: "videos", label: t("Videos", "视频"), value: 24.6 }, { key: "docs", label: t("Documents", "文档"), value: 12.4 }]}
+    />
   )
 }
 
-function Invite() {
+const PRICES = Array.from({ length: 620 }, (_, i) => { const x = Math.sin(i * 127.1) * 43758.5453, y = Math.sin(i * 311.7) * 24634.6345; const a = x - Math.floor(x), b = y - Math.floor(y); return Math.round(i % 4 ? 90 + a * b * 520 : 480 + (a + b) * 200) })
+
+function Prices() {
   const t = useT()
-  const people = [["Alice Chen", "林夏", "Design", "设计"], ["Alan Brooks", "林知远", "Platform", "平台"], ["Bruno Silva", "周远", "Support", "客服"], ["Chiara Rossi", "沈南", "Finance", "财务"]].map(([en, zh, team, teamZh], i) => ({ value: `u${i}`, label: t(en, zh), description: t(team, teamZh) }))
-  const [who, setWho] = React.useState<string | null>(null)
-  const [mail, setMail] = React.useState("ada@")
-  const [digest, setDigest] = React.useState(true)
-  const wrong = /^\S+@\S+\.\S+$/.test(mail) ? undefined : t("Add the part after the @.", "@ 后面还没写完。")
-  return (
-    <Card>
-      <CardHeader><CardTitle>{t("Invite someone", "邀请成员")}</CardTitle></CardHeader>
-      <CardContent className="flex flex-col gap-1">
-        <FormRow label={t("Email", "邮箱")} error={wrong}>{(control) => <Input {...control} value={mail} onChange={(event) => setMail(event.target.value)} />}</FormRow>
-        <FormRow label={t("Reviewer", "审阅人")}>{(control) => <SearchSelect id={control.id} options={people} value={who} onValueChange={setWho} />}</FormRow>
-        <label className="flex items-center justify-between gap-3 pb-3">
-          <span>{t("Weekly digest", "每周摘要")}</span>
-          <Switch checked={digest} onCheckedChange={setDigest} />
-        </label>
-        <AsyncButton action={() => wait(1200)} disabled={Boolean(wrong)} className="w-full">{t("Send invite", "发送邀请")}</AsyncButton>
-      </CardContent>
-    </Card>
-  )
+  const [range, setRange] = React.useState<[number, number]>([120, 480])
+  return <RangeHistogram label={t("Price", "价格")} values={PRICES} min={0} max={1000} step={10} value={range} onValueChange={setRange} format={(n) => t(`$${n}`, `¥${n}`)} />
 }
 
-function Menu() {
+function Shape() {
   const t = useT()
-  const [at, setAt] = React.useState(1)
-  const items = [[HouseIcon, t("Overview", "概览")], [FolderIcon, t("Projects", "项目"), "23"], [RocketIcon, t("Deploys", "部署")], [UsersIcon, t("Members", "成员")], [BellIcon, t("Alerts", "提醒"), "4"], [SettingsIcon, t("Settings", "设置")]] as const
   return (
-    <Card className="[--card-spacing:--spacing(2)]">
-      <CardContent className="flex flex-col gap-0.5">
-        <div className="mb-1.5 flex h-8 items-center gap-2.5 rounded-md bg-muted pr-1.5 pl-2.5 text-muted-foreground"><SearchIcon aria-hidden className="size-4" /><span className="flex-1">{t("Search", "搜索")}</span><Kbd className="bg-card text-muted-foreground shadow-xs">⌘K</Kbd></div>
-        {items.map(([Icon, label, count], i) => (
-          <Button key={i} variant="ghost" aria-pressed={at === i} onClick={() => setAt(i)} className="w-full justify-start gap-2.5 rounded-md font-normal text-muted-foreground aria-pressed:bg-accent aria-pressed:font-medium aria-pressed:text-foreground">
-            <Icon aria-hidden /><span className="flex-1 text-left">{label}</span>{count && <span className="text-xs text-muted-foreground tabular-nums">{count}</span>}
-          </Button>
-        ))}
-        <div className="-mx-2 mt-2 -mb-2 flex items-center gap-2 border-t px-3 py-2.5">
-          <Face name={t("Ada", "林夏")} at={3} />
-          <span className="min-w-0 flex-1 leading-tight"><span className="block truncate font-medium">{t("Ada Park", "林夏")}</span><span className="block truncate text-xs text-muted-foreground">Kelp</span></span>
-          <ChevronsUpDownIcon aria-hidden className="size-4 text-muted-foreground" />
-        </div>
-      </CardContent>
-    </Card>
-  )
-}
-
-const column = "flex min-w-0 flex-1 flex-col gap-4"
-
-export function Wall() {
-  return (
-    <div className="flex flex-col gap-4 text-left md:flex-row">
-      <div className={cn(column, "max-xl:hidden xl:max-w-62")}><Menu /><Usage /></div>
-      <div className={column}><Approval /><Plan /></div>
-      <div className={cn(column, "xl:grow-[1.2]")}><Projects /><Buttons /></div>
-      <div className={cn(column, "md:max-lg:hidden")}><Timeline /><Invite /></div>
-      <ConfirmHost />
+    <div className="flex flex-col gap-2">
+      <FineSlider label={t("Corners", "圆角")} unit="px" max={32} home={10} defaultValue={14} />
+      <FineSlider label={t("Contrast", "对比")} min={-50} max={50} from={0} home={0} defaultValue={18} />
     </div>
   )
+}
+
+function Ask() {
+  const t = useT()
+  const [busy, setBusy] = React.useState(false)
+  const stop = React.useRef<ReturnType<typeof setTimeout>>(undefined)
+  React.useEffect(() => () => clearTimeout(stop.current), [])
+  return (
+    <PromptBox
+      busy={busy}
+      onSend={() => { setBusy(true); stop.current = setTimeout(() => setBusy(false), 2600) }}
+      onStop={() => { clearTimeout(stop.current); setBusy(false) }}
+      commands={[{ value: t("summarize", "总结"), hint: t("The main points", "只留要点") }, { value: t("translate", "翻译"), hint: t("Into another language", "换一种语言") }]}
+      mentions={[{ value: "orders.csv" }, { value: "due-dates.md" }]}
+    />
+  )
+}
+
+function Danger() {
+  const t = useT()
+  const [round, setRound] = React.useState(0)
+  const again = () => void setTimeout(() => setRound((n) => n + 1), 2600)
+  return (
+    <div key={round} className="flex flex-col gap-3">
+      <SlideConfirm action={async () => { await wait(1100); again() }} labels={{ success: t("Paid $268.50", "已付 ¥268.50") }}>{t("Slide to pay $268.50", "滑动付款 ¥268.50")}</SlideConfirm>
+      <HoldButton className="w-full" icon={<Trash2Icon />} action={async () => { await wait(900); again() }} labels={{ pending: t("Deleting…", "正在删除…"), success: t("Deleted", "已删除") }}>{t("Hold to delete", "按住删除")}</HoldButton>
+    </div>
+  )
+}
+
+function Voice() {
+  const t = useT()
+  const [src, setSrc] = React.useState<string>()
+  React.useEffect(() => {
+    const url = URL.createObjectURL(notes.pilot.sound())
+    const later = setTimeout(() => setSrc(url))
+    return () => { clearTimeout(later); URL.revokeObjectURL(url) }
+  }, [])
+  return <WavePlayer label={t("Voice message from the pilot boat", "引航船发来的语音")} src={src} peaks={notes.pilot.peaks} duration={notes.pilot.seconds} />
+}
+
+function Days() {
+  const [value, setValue] = React.useState<DateRangeValue>({ from: "2026-12-08", to: "2026-12-17" })
+  return <DateRangeCalendar className="[&>div]:max-w-none" months={1} presets={[]} today="2026-12-24" value={value} onValueChange={setValue} />
+}
+
+/** The four columns of the front page, for whoever lays them out. */
+export const COLUMNS = {
+  colour: () => <><Accent /><Storage /><Shape /></>,
+  decide: () => <><Approval /><Danger /><Ask /><Prices /></>,
+  numbers: () => <><Visits /><Projects /></>,
+  days: () => <><Days /><Voice /><Timeline /></>,
 }

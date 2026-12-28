@@ -3,7 +3,7 @@ import { MoveHorizontalIcon } from "lucide-react"
 import { useLocale } from "@/registry/base-nova/lib/holdfast-ui/labels"
 import trials from "../../data/trials.json"
 import { BASE, href, useT } from "../lib/i18n"
-import { link, Section } from "../parts/rich"
+import { link, More, Section } from "../parts/rich"
 
 const picture = "w-full rounded-lg border bg-card"
 
@@ -37,10 +37,10 @@ export function OldSites({ more = false }: { more?: boolean }) {
     <section aria-labelledby="old-sites" className="flex min-w-0 flex-col gap-10">
       <div className="flex max-w-2xl flex-col gap-3">
         {/* holdfast-ui-ignore H6: headline of a landing page */}
-        <h2 id="old-sites" className="text-3xl font-medium tracking-tight sm:text-4xl">{t("One sentence, and the whole site follows", "一句话，整站换成同一套")}</h2>
+        <h2 id="old-sites" className="font-display text-3xl leading-tight">{t("Three sites, before and after", "三个网站，改前改后")}</h2>
         <p className="text-base text-balance text-muted-foreground">{t("“Bring this whole site to our design standard.” One AI with the Skill did the rest. The three sites were made for this test, to look the way old projects do.", "「用我们的设计标准把这个网站整站改一遍。」装了 Skill 的 AI 接着做完了。三个样例网站是为这次测试照老项目的样子做的。")}</p>
       </div>
-      <div className="grid gap-6 rounded-2xl bg-muted p-3 sm:p-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
+      <div className="grid gap-6 rounded-2xl bg-(--foam) p-3 sm:p-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
         <fieldset className="flex flex-col gap-1">
           <legend className="sr-only">{t("Site", "网站")}</legend>
           {trials.sites.map((s) => (
@@ -54,7 +54,7 @@ export function OldSites({ more = false }: { more?: boolean }) {
         </fieldset>
         <Compare key={site.id} before={`${BASE}trials/${site.id}-before.webp`} after={`${BASE}trials/${site.id}-after.webp`} label={t(`${site.name.en}: how much of the old one to show`, `${site.name.zh}：露出多少改前的样子`)} />
       </div>
-      {more && <p className="-mt-4 text-sm"><a className={link} href={href(locale, "skill/")}>{t("How to use the Skill, and all results", "Skill 怎么用，以及全部实测结果")}</a></p>}
+      {more && <p><More href={href(locale, "skill/")}>{t("How to use the Skill, and all results", "Skill 怎么用，以及全部实测结果")}</More></p>}
     </section>
   )
 }
@@ -68,7 +68,7 @@ export function Trial() {
     <Section
       id="trial"
       title={t("New pages, with and without the Skill", "新页面，装和没装的对比")}
-      intro={t(`Three requests, three agents each with the Skill and three without. ${trials.model}, ${trials.date}, in a small and tidy project. Every run is shown, in the theme of version 0.1.`, `三句话，装了的三个 AI，没装的三个 AI。${trials.model}，${trials.date}，放在一个小而整齐的项目里。每一次都在这里，用的是 0.1 版的主题。`)}
+      intro={t(`Three requests, three agents each with the Skill and three without. ${trials.model}, ${trials.date}, in a small and tidy project. Every run is shown. This was version 0.1, and it has not been run again since: the look and many rules have changed.`, `三句话，装了的三个 AI，没装的三个 AI。${trials.model}，${trials.date}，放在一个小而整齐的项目里。每一次都在这里。当时是 0.1 版，之后外观和不少规则都改过，这组没有重跑。`)}
     >
       <div className="flex max-w-3xl flex-col gap-3 text-sm">
         <p>{t("On the basics there is no difference. In a project this small, a strong model handles a failed request without help.", "基本功没有差别。项目这么小，强模型不用帮忙也会处理失败。")}</p>
@@ -106,7 +106,7 @@ export function Trial() {
           </div>
         </div>
       ))}
-      <p className="text-sm text-muted-foreground">{t("One round, one model. The agents imitated how Claude Code loads a Skill; no other tool was tried. The measuring tests were corrected once, for all eighteen alike, because they did not recognise some ways of saying that something failed.", "只跑了一轮，只用了一个模型。AI 是模拟 Claude Code 加载 Skill 的方式做的，别的工具没试过。量的测试修过一次，18 份用的是同一把尺：原来有几种「失败了」的说法它认不出来。")} <a className={link} href="https://github.com/yihuanliu731/holdfast-ui/tree/main/tests/trials">{t("Method and raw results", "做法和原始结果")}</a></p>
+      <p className="text-sm text-muted-foreground">{t("One round, one model. The agents imitated how Claude Code loads a Skill; no other tool was tried. The tests that measure were corrected once, because they did not recognise some ways of saying that something failed. All eighteen were then measured again.", "只跑了一轮，只用了一个模型。AI 是模拟 Claude Code 加载 Skill 的方式做的，别的工具没试过。测量用的测试改过一次，因为有几种「失败了」的说法它认不出来；改完 18 份全部重新量过。")} <a className={link} href="https://github.com/yihuanliu731/holdfast-ui/tree/main/tests/trials">{t("Method and raw results", "做法和原始结果")}</a></p>
     </Section>
   )
 }

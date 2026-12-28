@@ -13,11 +13,11 @@ interface Loaded {
 }
 
 const fixed = {
-  "": { load: () => import("./pages/home"), title: { en: "React components that finish the job", zh: "把一件事办完的 React 组件" }, description: { en: "Components for confirming, loading, filtering and retrying, with updates that keep your edits.", zh: "确认、加载、筛选、失败重试的组件，更新时保留你的改动。" } },
+  "": { load: () => import("./pages/home"), title: { en: "Take every update. Keep every edit.", zh: "更新照收，你改的谁也别想动" }, description: { en: "55 React components whose source is yours to change. One command merges upstream updates, and your edits stay.", zh: "55 个 React 组件，源码放进你的项目，随便改。原版更新了，一条命令合进来，你改过的地方还在。" } },
   "components/": { load: () => import("./pages/components"), title: { en: "Components", zh: "组件" }, description: { en: "All components.", zh: "全部组件。" } },
   "standard/": { load: () => import("./pages/standard"), title: { en: "Design standard", zh: "设计标准" }, description: { en: "Colour, type, spacing, motion, states and wording, rule by rule.", zh: "颜色、字号、间距、动效、状态、文案，逐条写清。" } },
   "skill/": { load: () => import("./pages/skill"), title: { en: "Skill", zh: "Skill" }, description: { en: "Have your AI follow the standard.", zh: "让 AI 照着标准写界面。" } },
-  "updates/": { load: () => import("./pages/updates"), title: { en: "How updates work", zh: "更新是怎么回事" }, description: { en: "Merging your edits with upstream changes.", zh: "把你的改动和上游的改动合起来。" } },
+  "updates/": { load: () => import("./pages/updates"), title: { en: "How updates work", zh: "怎么吃到更新" }, description: { en: "Merging your edits with upstream changes.", zh: "把你的改动和上游的改动合起来。" } },
   "theme/": { load: () => import("./pages/theme"), title: { en: "Theme", zh: "主题" }, description: { en: "One colour in, light and dark variables out, with contrast checked.", zh: "给一个颜色，得到明暗两套变量，并检查对比度。" } },
   "layouts/": { load: () => import("./pages/layouts"), title: { en: "Page layouts", zh: "页面版式" }, description: { en: "Whole page layouts.", zh: "整页版式。" } },
 }
@@ -29,7 +29,7 @@ async function load(page: string): Promise<Loaded> {
     return { content: <Page />, title: route.title, description: route.description }
   }
   const [, name, preview] = /^components\/([\w-]+)\/(preview\/)?$/.exec(page) ?? []
-  const data = name ? await loadComponent(name) : undefined
+  const data = name ? await loadComponent(name, Boolean(preview)) : undefined
   if (data) {
     const Page = (await (preview ? import("./pages/preview") : import("./pages/component"))).default
     return { content: <Page data={data} />, title: data.meta.title, description: data.meta.summary, bare: Boolean(preview) }

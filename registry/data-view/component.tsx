@@ -1,14 +1,15 @@
 "use client"
 
 import * as React from "react"
-import { CircleAlertIcon, InboxIcon, LoaderCircleIcon, SearchXIcon, TriangleAlertIcon } from "lucide-react"
+import { CircleAlertIcon, InboxIcon, SearchXIcon, TriangleAlertIcon } from "lucide-react"
 import { cn } from "cn"
 
 import { Button } from "@/registry/base-nova/ui/button"
 import { Skeleton } from "@/registry/base-nova/ui/skeleton"
+import { Arc } from "@/registry/base-nova/lib/holdfast-ui/animate"
 import { useLabels, useLocale } from "@/registry/base-nova/lib/holdfast-ui/labels"
 import { LiveRegion } from "@/registry/base-nova/lib/holdfast-ui/live-region"
-import { touch } from "@/registry/base-nova/lib/holdfast-ui/motion"
+import { motion, touch } from "@/registry/base-nova/lib/holdfast-ui/motion"
 import { useLatestRequest } from "@/registry/base-nova/lib/holdfast-ui/use-latest-request"
 
 export const dataViewLabels = {
@@ -131,8 +132,11 @@ export function DataView<T>({ status, data, children, isEmpty, filtered = false,
       className={cn(touch, "aria-disabled:cursor-progress aria-disabled:opacity-80")}
       onClick={() => { if (!refreshing) onRetry() }}
     >
-      {refreshing && <LoaderCircleIcon aria-hidden className="animate-spin motion-reduce:animate-none" />}
-      {refreshing ? t.retrying : t.retry}
+      {/* As wide as the longer of the two, so that the notice does not break differently half way. */}
+      <span className="grid *:col-start-1 *:row-start-1 *:inline-flex *:items-center *:justify-center *:gap-1.5">
+        <span className={cn(refreshing && "invisible")}>{t.retry}</span>
+        <span className={cn(!refreshing && "invisible")}>{refreshing && <Arc />}{t.retrying}</span>
+      </span>
     </Button>
   )
   const Alarm = attempt > 1 ? CircleAlertIcon : TriangleAlertIcon
@@ -151,7 +155,7 @@ export function DataView<T>({ status, data, children, isEmpty, filtered = false,
     body = stage > 0 && (
       <div data-slot="data-view-loading" className="flex flex-col gap-3">
         {stage === 2 && <p className="text-sm text-muted-foreground">{t.slow}</p>}
-        <div aria-hidden className="flex flex-col gap-3 **:data-[slot=skeleton]:motion-reduce:animate-none">
+        <div aria-hidden className={cn("flex flex-col gap-3 **:data-[slot=skeleton]:animate-none", motion.shimmer)}>
           {skeleton ?? ["w-full", "w-5/6", "w-2/3"].map((width) => <Skeleton key={width} className={cn("h-9", width)} />)}
         </div>
         <span className="sr-only">{t.loading}</span>
@@ -162,22 +166,25 @@ export function DataView<T>({ status, data, children, isEmpty, filtered = false,
     body = (
       <>
         {failed ? (
-          <div data-slot="data-view-notice" className={cn("flex flex-wrap items-center gap-2 rounded-lg py-1.5 pr-1.5 pl-3 text-sm", attempt > 1 ? "bg-destructive/8 text-destructive" : "bg-warning-vivid/12 text-warning")}>
+          <div data-slot="data-view-notice" className={cn("flex animate-hf-rise flex-wrap items-center gap-2 rounded-lg py-1.5 pr-1.5 pl-3 text-sm motion-reduce:animate-none", attempt > 1 ? "bg-destructive/8 text-destructive" : "bg-warning-vivid/12 text-warning")}>
             {alarm}
-            <p className="min-w-40 flex-1 py-1 leading-5 wrap-anywhere">{problem}</p>
+            <p className="min-w-32 flex-1 py-1 leading-5 wrap-anywhere">{problem}</p>
             {retry}
           </div>
         ) : (
           // On top of the gap above, so nothing moves and no room is kept for it.
-          refreshing && <div data-slot="data-view-refreshing" aria-hidden className="absolute inset-x-0 -top-1.5 h-0.5 animate-pulse rounded-full bg-primary motion-reduce:animate-none" />
+          refreshing && <div data-slot="data-view-refreshing" aria-hidden className="absolute inset-x-0 -top-1.5 h-0.5 overflow-hidden rounded-full bg-primary/15">
+            <div className="size-full animate-hf-sweep bg-linear-to-r from-transparent via-primary to-transparent motion-reduce:animate-none" />
+          </div>
         )}
         {!nothing ? (
-          <div data-slot="data-view-content" className="min-w-0">{children(data)}</div>
+          // After a wait the answer comes in; without one it is simply there.
+          <div data-slot="data-view-content" className={cn("min-w-0", (past.waited || past.failed) && "animate-hf-rise motion-reduce:animate-none")}>{children(data)}</div>
         ) : !narrowed && empty !== undefined ? (
           empty
         ) : (
-          <div data-slot="data-view-empty" className="flex flex-col items-center gap-3 rounded-xl border border-dashed p-8 text-center text-sm">
-            <Blank aria-hidden className="size-5 text-muted-foreground" />
+          <div data-slot="data-view-empty" className="flex animate-hf-rise flex-col items-center gap-3 rounded-xl border border-dashed p-8 motion-reduce:animate-none text-center text-sm">
+            <span aria-hidden className="grid size-10 place-items-center rounded-xl border bg-linear-to-b from-card to-muted text-muted-foreground shadow-xs"><Blank className="size-5" /></span>
             <p className="max-w-full wrap-anywhere">{narrowed ? t.noMatches : t.empty}</p>
             {narrowed && onClearFilters && (
               <Button variant="outline" size="sm" className={touch} aria-disabled={refreshing || undefined} onClick={() => { if (!refreshing) onClearFilters() }}>

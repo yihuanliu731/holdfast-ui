@@ -49,6 +49,18 @@ test("status tags stay readable on their own tint, over page, card and popover",
   }
 })
 
+test("status tags stay readable on a tray as well, whatever colour the accent gives it", () => {
+  // The grounds of `status-tag`, and how much of them there is.
+  const grounds = { success: ["success-vivid", 0.12], warning: ["warning-vivid", 0.14], info: ["info-vivid", 0.1], destructive: ["destructive", 0.08] }
+  for (const accent of ["#18181b", "#5b45ff", ...Object.values(hard), ...randomColors]) {
+    const theme = makeTheme(accent, tokens)
+    for (const mode of ["light", "dark"]) for (const under of ["secondary", "muted", "card"]) for (const [status, [ground, share]] of Object.entries(grounds)) {
+      const v = theme[mode]
+      assert.ok(contrast(v[status], composite(v[ground], share, v[under])) >= 4.5, `${accent} ${mode} ${status} on ${under}`)
+    }
+  }
+})
+
 test("leaves an accent alone when it already passes, and says nothing", () => {
   const theme = makeTheme(tokens.light.primary, tokens)
   assert.deepEqual(theme, { light: tokens.light, dark: tokens.dark, notes: [] })

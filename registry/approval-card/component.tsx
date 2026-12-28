@@ -1,19 +1,22 @@
 "use client"
 
 import * as React from "react"
-import { BanIcon, CheckIcon, LoaderCircleIcon, ShieldAlertIcon, TriangleAlertIcon } from "lucide-react"
+import { BanIcon, ShieldAlertIcon, TriangleAlertIcon } from "lucide-react"
 import { cn } from "cn"
 
 import { Button } from "@/registry/base-nova/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/registry/base-nova/ui/card"
 import { Input } from "@/registry/base-nova/ui/input"
+import { Arc, Ripple, Tick, unfold, useGrow } from "@/registry/base-nova/lib/holdfast-ui/animate"
 import { useLabels } from "@/registry/base-nova/lib/holdfast-ui/labels"
 import { LiveRegion } from "@/registry/base-nova/lib/holdfast-ui/live-region"
 import { touch } from "@/registry/base-nova/lib/holdfast-ui/motion"
+import { surface } from "@/registry/base-nova/lib/holdfast-ui/surface"
 
 export const approvalCardLabels = {
   en: {
     waiting: "Needs your approval",
+    missed: "The buttons had just moved, so that press did not count. Press again.",
     command: "Command",
     risks: "Risks",
     once: "Approve once",
@@ -31,6 +34,7 @@ export const approvalCardLabels = {
   },
   zh: {
     waiting: "待批准",
+    missed: "按钮刚动过，那一下没有算数，再点一次",
     command: "命令",
     risks: "风险",
     once: "批准这一次",
@@ -77,13 +81,18 @@ export interface ApprovalListProps {
   className?: string
 }
 
-/** How long the buttons stay inert after the card appears or moves. */
-const SETTLE_MS = 500
+/** The options of a command, which are what a person has to look at twice. */
+const flags = /((?<=\s)--?[\w-]+)/
+
+/** How long the buttons stay inert after the card appears or moves, and after somebody scrolled it there, who knows that it moved. */
+const SETTLE_MS = 500, SCROLL_MS = 180
 
 interface ListHandle {
   setTitle: (id: string, element: HTMLElement | null) => void
   /** Called before the answer is sent; the returned function is called once it is accepted. */
   begin: (id: string) => (mayMoveFocus: boolean) => void
+  /** The list has been on the screen before now. */
+  running: () => boolean
 }
 const ListContext = React.createContext<ListHandle | null>(null)
 
@@ -94,7 +103,7 @@ const ListContext = React.createContext<ListHandle | null>(null)
  */
 function useSettled(target: React.RefObject<HTMLElement | null>, active: boolean) {
   const [settled, setSettled] = React.useState(false)
-  const seen = React.useRef<{ top: number; left: number; since: number }>(null)
+  const seen = React.useRef<{ top: number; left: number; since: number; wait: number }>(null), rolled = React.useRef(-Infinity)
 
   const check = React.useCallback(() => {
     const element = target.current
@@ -102,22 +111,35 @@ function useSettled(target: React.RefObject<HTMLElement | null>, active: boolean
     const { top, left } = element.getBoundingClientRect()
     const last = seen.current
     const now = performance.now()
-    if (!last || Math.abs(top - last.top) > 1 || Math.abs(left - last.left) > 1) seen.current = { top, left, since: now }
-    const ready = now - seen.current!.since >= SETTLE_MS
+    if (!last || Math.abs(top - last.top) > 1 || Math.abs(left - last.left) > 1) seen.current = { top, left, since: now, wait: now - rolled.current < 120 ? SCROLL_MS : SETTLE_MS }
+    const ready = now - seen.current!.since >= seen.current!.wait
     setSettled(ready)
     return ready
   }, [target])
 
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     if (!active) return
     let frame = 0
+    // By hand: a page that scrolls itself moves the card without anybody knowing.
+    // And only what the card moves with: a log that is scrolled elsewhere says nothing about the card.
+    const roll = (event: Event) => {
+      let box = event.target instanceof Element ? event.target : null
+      while (box && !(box.scrollHeight > box.clientHeight && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement
+      if (!box || (target.current && box.contains(target.current))) rolled.current = performance.now()
+    }
+    window.addEventListener("wheel", roll, { passive: true, capture: true })
+    window.addEventListener("touchmove", roll, { passive: true, capture: true })
     const watch = () => {
       check()
       frame = requestAnimationFrame(watch)
     }
     watch()
-    return () => cancelAnimationFrame(frame)
-  }, [active, check])
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener("wheel", roll, { capture: true })
+      window.removeEventListener("touchmove", roll, { capture: true })
+    }
+  }, [active, check, target])
 
   return { settled, check }
 }
@@ -134,7 +156,6 @@ function RequestCard({ request, onDecide, labels, className }: ApprovalCardProps
   const noteId = React.useId()
   const root = React.useRef<HTMLDivElement>(null)
   const actions = React.useRef<HTMLDivElement>(null)
-  const record = React.useRef<HTMLDivElement>(null)
   const toggle = React.useRef<HTMLButtonElement>(null)
   const busy = React.useRef(false)
   const focusRecord = React.useRef(false)
@@ -144,15 +165,29 @@ function RequestCard({ request, onDecide, labels, className }: ApprovalCardProps
   const [noteOpen, setNoteOpen] = React.useState(false)
   const [note, setNote] = React.useState("")
   const { settled, check } = useSettled(actions, !answer)
+  /** A press was not counted. Somebody who gets no answer thinks that the button is broken. */
+  const [missed, setMissed] = React.useState(false)
+  // The card folds up into its one-line record, and what was on it fades on the way.
+  const leave = useGrow(root, answer === null)
+
+  const arrived = React.useRef(false)
+  React.useLayoutEffect(() => {
+    // One that joins a list already on the screen opens up; the first ones are simply there, also when they are hidden and shown again.
+    if (list?.running() && !arrived.current) unfold(root.current)
+    arrived.current = true
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
+  }, [])
 
   React.useLayoutEffect(() => {
-    if (answer && focusRecord.current) record.current?.focus()
+    if (answer && focusRecord.current) root.current?.focus()
   }, [answer])
 
   // A key press is always meant for the button that has the focus, also when
   // moving the focus there has just scrolled the page.
   const decide = async (decision: ApprovalDecision, byKey = false) => {
-    if (busy.current || !(byKey || check())) return
+    if (busy.current) return
+    if (!byKey && !check()) return setMissed(true)
+    setMissed(false)
     busy.current = true
     setPending(decision)
     setFailed(false)
@@ -164,6 +199,7 @@ function RequestCard({ request, onDecide, labels, className }: ApprovalCardProps
       const here = document.activeElement
       const mayMove = !here || here === document.body || !!root.current?.contains(here)
       // `busy` stays set for good: the buttons are still there until the next redraw, and one answer is enough.
+      leave()
       setAnswer({ decision, note: sent })
       if (accepted) accepted(mayMove)
       else focusRecord.current = mayMove
@@ -176,19 +212,19 @@ function RequestCard({ request, onDecide, labels, className }: ApprovalCardProps
 
   if (answer) {
     const denied = answer.decision === "deny"
-    const Icon = denied ? BanIcon : CheckIcon
     return (
       <Card
-        ref={record}
+        ref={root}
         size="sm"
         tabIndex={-1}
         data-slot="approval-record"
         data-decision={answer.decision}
-        className={cn("w-full min-w-0 outline-none focus-visible:ring-3 focus-visible:ring-ring/50", className)}
+        className={cn("relative w-full min-w-0 outline-none focus-visible:ring-3 focus-visible:ring-ring/50", className)}
       >
-        <CardContent className="flex items-start gap-2">
-          <span aria-hidden className={cn("grid size-5 shrink-0 animate-in place-items-center rounded-full duration-200 zoom-in-50 motion-reduce:animate-none", denied ? "bg-destructive/12 text-destructive" : "bg-success/12 text-success")}>
-            <Icon className="size-3" />
+        <CardContent className="flex animate-hf-rise items-start gap-2 motion-reduce:animate-none">
+          <span aria-hidden className={cn("relative grid size-5 shrink-0 animate-hf-pop place-items-center rounded-full motion-reduce:animate-none", denied ? "bg-destructive/12 text-destructive" : "bg-success-vivid text-background")}>
+            <Ripple className={denied ? "bg-destructive/40" : "bg-success-vivid/60"} />
+            {denied ? <BanIcon className="size-3" /> : <Tick draw className="size-3.5" />}
           </span>
           <p className="min-w-0 wrap-anywhere">
             <span className="font-medium">{answer.decision === "once" ? t.approved : answer.decision === "always" ? t.approvedAlways(request.scope ?? "") : t.denied}</span>
@@ -209,10 +245,11 @@ function RequestCard({ request, onDecide, labels, className }: ApprovalCardProps
       aria-busy={pending === decision || undefined}
       onClick={(event) => void decide(decision, event.detail === 0)}
       // `transition-colors`: a half-faded button must not be readable as ready.
-      className={cn(touch, "h-auto min-h-8 max-w-full shrink px-3 py-1 text-left whitespace-normal transition-colors aria-disabled:opacity-60", pending === decision && "aria-disabled:cursor-progress")}
+      className={cn(touch, "relative h-auto min-h-8 max-w-full shrink px-3 py-1 text-left whitespace-normal transition-colors aria-disabled:opacity-60", pending === decision && "aria-disabled:cursor-progress aria-disabled:opacity-100")}
     >
-      {pending === decision && <LoaderCircleIcon aria-hidden className="animate-spin motion-reduce:animate-none" />}
-      <span className="min-w-0 wrap-anywhere">{pending === decision ? t.sending : text}</span>
+      {/* It keeps its width, or the ones beside it would move while somebody looks at them. */}
+      <span className={cn("min-w-0 wrap-anywhere", pending === decision && "opacity-0")} aria-hidden={pending === decision || undefined}>{text}</span>
+      {pending === decision && <span className="absolute inset-0 grid place-items-center"><Arc /><span className="sr-only">{t.sending}</span></span>}
     </Button>
   )
 
@@ -222,15 +259,16 @@ function RequestCard({ request, onDecide, labels, className }: ApprovalCardProps
       data-slot="approval-card"
       role="group"
       aria-labelledby={titleId}
-      className={cn("w-full min-w-0", className)}
+      className={cn(surface.tray, "relative w-full min-w-0", className)}
       // A key held down repeats; only the first press is a decision.
       onKeyDownCapture={(event) => {
         if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault()
       }}
     >
-      <CardHeader className="flex items-start gap-3">
-        <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-lg border border-warning-vivid/30 bg-warning-vivid/12 text-warning">
-          <ShieldAlertIcon className="size-4.5" />
+      <div className={surface.sheet}>
+      <CardHeader className="flex items-start gap-3 p-0">
+        <span aria-hidden className="relative grid size-9 shrink-0 place-items-center rounded-lg border border-warning-vivid/35 bg-linear-to-b from-warning-vivid/10 to-warning-vivid/25 text-warning">
+          <ShieldAlertIcon className="relative size-4.5" />
         </span>
         <CardTitle className="min-w-0 flex-1">
           <h2
@@ -242,26 +280,28 @@ function RequestCard({ request, onDecide, labels, className }: ApprovalCardProps
             {request.title}
           </h2>
           <p className="mt-0.5 flex items-center gap-1.5 text-xs font-normal text-muted-foreground">
-            <span aria-hidden className="size-1.5 shrink-0 animate-pulse rounded-full bg-warning-vivid motion-reduce:animate-none" />
-            {t.waiting}
+            <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-warning-vivid" />
+            {missed ? <span role="alert" className="text-warning">{t.missed}</span> : t.waiting}
           </p>
         </CardTitle>
       </CardHeader>
-      <CardContent className="flex min-w-0 flex-col gap-3">
         {/* Always dark, like the terminal it will run in. */}
         <pre
           role="region"
           aria-label={`${t.command}: ${request.title}`}
           // Focusable so the arrow keys can scroll a long command.
           tabIndex={0}
-          className="dark flex max-h-40 gap-2 overflow-auto rounded-lg bg-background px-3 py-2.5 font-mono text-xs leading-5 text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring"
+          className="dark relative flex max-h-40 gap-2 overflow-auto rounded-lg border border-border bg-background bg-linear-to-b from-foreground/10 to-transparent px-3 py-2.5 font-mono text-xs leading-5 text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring"
         >
           <span aria-hidden className="text-success select-none">$</span>
-          <code>{request.command}</code>
+          <code>
+            {request.command.split(flags).map((part, i) => (i % 2 ? <span key={i} className="text-info">{part}</span> : part))}
+            <span aria-hidden className="ml-1 inline-block h-3.5 w-1.5 animate-hf-caret rounded-sm bg-foreground/70 align-[-0.15em] motion-reduce:hidden" />
+          </code>
         </pre>
         {request.reason && <p className="text-muted-foreground wrap-anywhere">{request.reason}</p>}
         {!!request.risks?.length && (
-          <ul aria-label={t.risks} className="flex flex-col gap-1.5 rounded-lg bg-warning-vivid/12 px-3 py-2 text-warning">
+          <ul aria-label={t.risks} className="flex flex-col gap-1.5 rounded-lg bg-linear-to-r from-warning-vivid/16 to-warning-vivid/8 px-3 py-2 text-warning">
             {request.risks.map((risk, index) => (
               <li key={index} className="flex items-start gap-2">
                 <TriangleAlertIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
@@ -270,7 +310,9 @@ function RequestCard({ request, onDecide, labels, className }: ApprovalCardProps
             ))}
           </ul>
         )}
-        <div ref={actions} className="flex flex-wrap items-center gap-2 pt-1">
+      </div>
+      <CardContent className="min-w-0 p-0">
+        <div ref={actions} className={surface.controls}>
           {button("once", t.once, "default")}
           {request.scope && button("always", t.always(request.scope), "outline")}
           {button("deny", t.deny, "outline")}
@@ -304,10 +346,10 @@ function RequestCard({ request, onDecide, labels, className }: ApprovalCardProps
                 toggle.current?.focus()
               }
             }}
-            className="bg-background"
+            className="mx-3 mb-3 w-[calc(100%-1.5rem)] animate-hf-rise motion-reduce:animate-none"
           />
         )}
-        {failed && <p role="alert" className="text-destructive">{t.failed}</p>}
+        {failed && <p role="alert" className="animate-hf-nudge px-3 pb-3 text-destructive motion-reduce:animate-none">{t.failed}</p>}
       </CardContent>
     </Card>
   )
@@ -354,6 +396,7 @@ export function ApprovalList({ requests, onDecide, labels, className }: Approval
         setAnswered((done) => new Set(done).add(id))
       }
     },
+    running: () => known.current !== null,
   }
 
   return (

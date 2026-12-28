@@ -1,0 +1,218 @@
+/* The first screen. `--u` is one step of the drawing, which is 1440 by 844 of them. It shrinks with
+   the window and stops growing early: a picture in the middle of a page, not a poster. `--z` is the same as a plain number, for `scale`. */
+/* `jet` and `snow` are the ink and the white of the drawings. They stay when the lights go out. */
+:root {
+  --jet: #17151c; --snow: #fff; --night: #0b090e; --yl3: #ffcf3d;
+  --vi: #5b45ff; --vi2: #3d28cc; --vi3: #2c1c9c; --blush: #ff7fb0; --yl: #ffc61a; --yl2: #e89e00; --gr: #12ae66; --gr2: #087a47;
+  --rd: #f23a3f; --rd2: #b51f2c; --or: #ff8b1f; --or2: #d65f08; --pk: #ff6bab; --pk2: #d8327c; --drop: #6fc8ff; --ink: #17151c; --paper: #fff;
+  --bx: #f1e4cf; --bx2: #ddc8a4; --bx3: #a5855a; --floor: #efede8; --nr: #17151c; --nr2: #4a4656; --nrt: #fff; --nose: #17151c;
+}
+.dark { --ink: #f7f3ec; --paper: #0b0b0d; --floor: #1b1b1f; --nr: #f7f3ec; --nr2: #c9c2b6; --nrt: #17151c; --nose: #f7f3ec; --bx: #d9c9ae; --bx2: #bfa983; --bx3: #7d6440; }
+:root:has(.play) { --background: var(--paper); --foreground: var(--ink); overflow-x: clip; }
+
+/* `play` is the first screen. `toon` is whatever is drawn: also the switch in the bar, and the dog on the shelf. */
+.play {
+  --u: min(100vw / 1980, (100svh - 3.5rem) / 1161, 0.74px); --z: tan(atan2(var(--u), 1px));
+  /* The cast is a little smaller than the drawing, so that the words have room. */
+  --cast: 0.85; --v: calc(var(--u) * var(--cast));
+  position: relative; display: flex; flex-direction: column; overflow-x: clip; color: var(--ink);
+}
+.toon .font-display, .toon.font-display { font-family: "Geist Variable", "Headline SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-weight: 700; font-stretch: normal; letter-spacing: 0; }
+
+/* ---- words ---- */
+.play .copy { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: calc(46 * var(--u)); pointer-events: none; }
+.play .copy > * { pointer-events: auto; }
+.play .title { position: relative; font-size: calc(80 * var(--u)); line-height: 1.2; }
+.play h1 { font-size: 1em; line-height: inherit; white-space: nowrap; text-wrap: nowrap; }
+.play h1 span { display: inline-block; }
+/* Yours, wherever it is written: the skin of the button. */
+.play h1 mark { display: inline-block; margin-inline: 0.04em 0.12em; padding: 0 0.3em; border-radius: 999px; background: var(--yl); color: var(--jet); line-height: 1.14; box-shadow: 0 0.09em 0 var(--yl2); rotate: -2deg; }
+.play .copy p { margin-top: calc(18 * var(--u)); font-size: 17px; color: color-mix(in oklab, var(--ink), transparent 14%); text-wrap: pretty; max-width: 92vw; }
+.play .copy p span { display: inline-block; }
+.play .do { display: flex; gap: 12px; margin-top: calc(28 * var(--u)); }
+.play .do > * { height: 44px; border-radius: 999px; padding: 0 1.35em; font-size: 17px; border: 0; }
+.play .look { background: var(--night); color: var(--snow); font-weight: 600; } .dark .play .look { background: var(--snow); color: var(--night); }
+.play .look:hover, .dark .play .look:hover { background: var(--vi); color: var(--snow); }
+/* At once, and as in the bar at the top. */
+.play :is(.look, .command) { transition-property: color, background-color; }
+.play :is(.look, .command):focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; } .dark .play :is(.look, .command):focus-visible { outline-color: color-mix(in oklab, var(--ring), var(--snow) 45%); }
+.play .command { background: var(--floor); color: var(--ink); gap: 0.7em; font-weight: 400; max-width: 92vw; }
+.play .command:hover { background: var(--yl); color: var(--jet); }
+.play .command code { font-family: "Geist Mono Variable", ui-monospace, monospace; font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---- places ---- */
+/* As high as Zhua with its tuft, and what stands in front of its feet. */
+.play .cast { position: relative; height: calc((536 + 76) * var(--gk) * var(--v)); margin: 50px 0 calc(34 * var(--u)); pointer-events: none; }
+.play .char { left: calc(50% + var(--x, 0) * var(--v) - var(--ox)); top: calc(100% - var(--b, 0) * var(--v) - var(--oy)); scale: calc(var(--k, 1) * var(--z) * var(--cast)); }
+.toon .char { position: absolute; transform-origin: var(--ox) var(--oy); pointer-events: none; }
+.toon .char :is(button, input, [data-slot="fine-slider"], [data-slot="search-field"], [data-slot="switch"]) { pointer-events: auto; }
+.toon .layer { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.toon .face { pointer-events: none; overflow: visible; }
+.toon .lean, .toon .lungs { position: absolute; width: 0; height: 0; }
+/* The two of them are one drawing: a box goes from hand to hand. So the courier's place follows from Zhua's. */
+.play { --gx: -104; --gb: 74; --gk: 0.98; }
+.c-grip { --x: var(--gx); --b: var(--gb); --k: var(--gk); z-index: 3; }
+.c-courier { --x: calc(var(--gx) + 634 * var(--gk)); --b: calc(var(--gb) + 6); --k: calc(var(--gk) * 0.86); z-index: 4; }
+
+/* English needs two lines, so everybody gives a little. */
+.play:not([data-locale="zh"]) .copy { padding-top: calc(8 * var(--u)); } .play:not([data-locale="zh"]) .copy p { margin-top: calc(12 * var(--u)); } .play:not([data-locale="zh"]) .do { margin-top: calc(22 * var(--u)); }
+.play:not([data-locale="zh"]) .title { font-size: calc(68 * var(--u)); line-height: 1.16; letter-spacing: -0.02em; }
+.play:not([data-locale="zh"]) h1 span { display: block; } .play:not([data-locale="zh"]) h1 mark { margin-inline: 0.02em 0.04em; }
+.play:not([data-locale="zh"]) :is([data-slot="hold-button"], [data-slot="async-button"]) { font-size: 34px; } .play:not([data-locale="zh"]) [data-yours] { font-size: 92px; padding-bottom: 12px; }
+
+@media (max-width: 1100px) {
+  .play { --u: min(100vw / 1640, (100svh - 3.5rem) / 1161); }
+}
+/* A phone reads from top to bottom: the words, the one button, the cast, and the command last. */
+@media (max-width: 700px) {
+  .play, .play:not([data-locale="zh"]) { --u: calc(100vw / 390); --cast: 1; --gx: -41; --gb: 23; --gk: 0.305; align-items: center; }
+  .play :is(.copy, .do) { display: contents; }
+  .play .title { order: 1; margin-top: calc(18 * var(--u)); font-size: calc(38 * var(--u)); line-height: 1.24; text-align: center; }
+  .play h1 span { display: block; }
+  .play .copy p { order: 2; padding: 0 20px; margin-top: 10px; text-align: center; font-size: 15px; line-height: 1.5; }
+  .play .look { order: 3; margin-top: 14px; }
+  .play .cast { order: 4; width: 100%; margin: 46px 0 10px; }
+  .play .command { order: 5; margin: 6px 0 0; padding: 0 14px; gap: 8px; } .play .command code { font-size: min(10.6px, 2.7vw); }
+  .play:not([data-locale="zh"]) .title { font-size: calc(36 * var(--u)); line-height: 1.2; margin-top: calc(18 * var(--u)); }
+  .play .sprouts { scale: 1.25; transform-origin: 100% 100%; }
+  .play[data-locale="zh"] .c-courier [data-slot="async-button"] { font-size: 48px; }
+}
+
+/* In the bar at the top, 34 px high. */
+.toon.mini { position: relative; flex: none; width: 48px; height: 40px; margin-left: 4px; }
+.toon.mini .char { left: calc(50% - var(--ox)); top: calc(24px - var(--oy)); scale: 0.22; }
+.toon.mini [data-slot="switch"]::after { inset: -50px -20px; } .toon.mini [data-slot="switch"]:focus-visible { outline-width: 14px; outline-offset: 12px; }
+
+
+/* ---- eyes, mouths, words ---- */
+.toon .eye-ball { transition: transform 0.13s ease-out; }
+.toon .eye-dot { transition: scale 0.16s ease-out; }
+.toon .eye-lid, .toon .eye-low { transform: translate(var(--lx), var(--ly)) rotate(var(--tilt)) translateY(var(--drop)); transition: transform 0.17s ease-out; }
+.toon .eye-lash { transition: opacity 0.12s 0.08s; }
+.toon .tuft { transform-origin: 6px -290px; }
+.toon .mouth { opacity: 0; } .toon .mouth[data-on] { opacity: 1; }
+.toon .sweat { opacity: 0; } .toon .sweat[data-on] { opacity: 1; }
+.toon [data-voice]:not(circle) { position: absolute; width: 0; height: 0; }
+.toon .bubble {
+  position: absolute; z-index: 20; left: 0; top: 0; width: max-content; max-width: min(17em, 86vw); padding: 0.42em 0.85em 0.5em; border-radius: 1.3em; border-bottom-left-radius: 0.2em; background: var(--ink); color: var(--paper); pointer-events: none;
+  font: 500 15px/1.35 var(--font-sans); white-space: pre-line; text-wrap: balance; translate: 0 -100%; transform-origin: 0 100%; opacity: 0; scale: 0.4; visibility: hidden;
+  transition: opacity 0.12s, scale 0.12s, visibility 0.12s;
+}
+.toon .bubble[data-side="below"] { translate: 0 0; transform-origin: 0 0; border-radius: 1.3em; border-top-left-radius: 0.2em; }
+.toon .bubble[data-side="under"] { translate: 0 0; transform-origin: 100% 0; border-radius: 1.3em; border-top-right-radius: 0.2em; }
+.toon .bubble[data-side="right"] { transform-origin: 100% 100%; border-radius: 1.3em; border-bottom-right-radius: 0.2em; }
+.toon .bubble[data-on]:not([data-away]) { opacity: 1; scale: 1; visibility: visible; transition: opacity 0.1s, scale 0.42s var(--ease-hf-spring); }
+
+/* ---- the one who holds on ---- */
+.toon [data-yours] {
+  position: absolute; left: -230px; top: -223px; width: 452px; height: 146px; min-height: 0; border: 0; border-radius: 73px; background: var(--yl); color: var(--jet);
+  font-size: 80px; line-height: 1; box-shadow: 0 18px 0 var(--yl2); transform-origin: 226px 76px; cursor: grab; touch-action: none; transition: none; translate: none; padding: 0 0 16px;
+}
+.toon [data-yours]::after { content: ""; position: absolute; inset: -26px -20px; border-radius: 99px; }
+.toon [data-yours]:hover { background: var(--yl3); } .toon [data-held] [data-yours] { cursor: grabbing; }
+.toon :is([data-yours], [data-slot="hold-button"], [data-slot="async-button"], [data-slot="switch"]):focus-visible { outline: 6px solid var(--ink); outline-offset: 6px; box-shadow: none; }
+.toon [data-yours]:focus-visible { box-shadow: 0 18px 0 var(--yl2); }
+
+/* Flat, all of them: the sheen and the shadow of the theme stay out. */
+.toon :is([data-slot="hold-button"], [data-slot="async-button"], [data-slot="switch"], .look, .command) { box-shadow: none; background-image: none; }
+
+/* The palm is up under a box, and the fingers are out for everything else. */
+.toon .taker .palm, .toon .taker[data-palm] > :not(.palm) { display: none; } .toon .taker[data-palm] .palm { display: inline; }
+.toon .carried[data-off] { visibility: hidden; }
+/* Set down and opened. */
+.toon .crate { transform-box: view-box; }
+.toon .flap.l { rotate: -126deg; } .toon .flap.r { rotate: 126deg; }
+/* What was in it: your yellow, your corners. */
+.toon .sprouts { position: absolute; display: flex; flex-direction: row-reverse; align-items: flex-end; gap: 20px; width: max-content; translate: -100% -100%; }
+.toon .kid { position: relative; display: block; padding-bottom: 24px; transform-origin: 50% 100%; } .toon .kid[data-off] { visibility: hidden; }
+.toon .kid > svg { position: absolute; left: 50%; bottom: 0; margin-left: -30px; }
+.toon .kid [data-slot="button"] { position: relative; height: 60px; min-height: 0; min-width: 60px; padding: 0 25px; gap: 8px; border: 0; border-radius: 999px; background: var(--yl); color: var(--jet); font: inherit; font-size: 29px; box-shadow: 0 8px 0 var(--yl2); transition: none; }
+.toon .kid [data-slot="button"]:hover { background: var(--yl3); } .toon .kid [data-slot="button"][aria-label] { padding: 0; }
+.toon .kid [data-slot="button"] svg { width: 30px; height: 30px; stroke-width: 3; }
+.toon .kid [data-slot="button"]:focus-visible { outline: 5px solid var(--ink); outline-offset: 5px; }
+
+/* Whoever is pulled at comes to the front, and stays there until it is all over. */
+.c-grip { transition: z-index 0s 0.4s; } .c-grip[data-held] { z-index: 6; transition: none; }
+
+/* ---- the lookout ---- */
+.c-awake [data-slot="switch"] { position: absolute; left: -92px; top: -108px; width: 188px; height: 104px; border: 0; padding: 0 9px; background: var(--pk); }
+.c-awake [data-slot="switch-thumb"] { width: 86px; height: 86px; background: var(--snow); translate: 84px 0; transition: translate 0.4s var(--ease-hf-spring); }
+.c-awake [data-slot="switch-thumb"][data-checked] { translate: 0 0; }
+.c-awake .face { position: absolute; left: -92px; top: -108px; }
+.c-awake .roll { transform: translateX(84px); transition: transform 0.4s var(--ease-hf-spring); }
+.c-awake .lean { transition: translate 0.4s var(--ease-hf-spring); }
+.c-awake .dangle { transform-origin: 0 -20px; transition: scale 0.25s; }
+/* Lying down: the legs are gone, and the belly is on the floor. */
+.c-awake[data-asleep] .roll { transform: none; } .c-awake[data-asleep] .lean { translate: 0 50px; } .c-awake[data-asleep] .dangle { scale: 1 0; }
+
+/* ---- the dachshund ---- */
+.c-dog .under { position: absolute; height: 22px; border-radius: 50%; background: var(--floor); }
+.c-dog .bar { position: absolute; width: 400px; height: 98px; }
+.c-dog [data-slot="fine-slider"] { height: 98px; padding: 0; --foreground: var(--or2); --card: var(--or); --secondary: transparent; --muted-foreground: var(--jet); color: var(--jet); font-size: 28px; border-radius: 46px; box-shadow: none; }
+/* The dog is the slider, from the nose to the tail. Where there is no dog, whoever stands behind can be reached. */
+.toon .c-dog [data-slot="fine-slider"] { pointer-events: none; } .toon .c-dog [data-slot="fine-slider"] > label { pointer-events: auto; }
+.c-dog [data-slot="fine-slider"]:is(*)::before, .c-dog [data-slot="fine-slider"]::after { content: ""; position: absolute; pointer-events: auto; right: calc((1 - var(--at)) * (100% - 18px) - 110px); }
+.c-dog [data-slot="fine-slider"]::before { top: -76px; bottom: 0; width: 190px; } .c-dog [data-slot="fine-slider"]::after { top: 0; bottom: -40px; left: -160px; right: calc((1 - var(--at)) * (100% - 18px)); }
+.c-dog [data-slot="fine-slider"] > span:nth-of-type(1) { box-shadow: none; --tw-ring-shadow: 0 0 transparent; background: none; }
+.c-dog [data-slot="fine-slider"] > span:nth-of-type(2) { background: var(--or); box-shadow: none; border-right: 80px solid var(--or); box-sizing: content-box; translate: -100px 0; border-radius: 0 46px 46px 0; }
+.c-dog [data-slot="fine-slider"] > span:nth-of-type(2) > span { display: none; }
+.c-dog [data-slot="fine-slider"] > span:nth-of-type(3) { opacity: 1; translate: -100px 0; bottom: 8px; clip-path: inset(-20px calc((1 - var(--at)) * 100%) -20px 0); }
+.c-dog [data-slot="fine-slider"] > span:nth-of-type(3) > span { width: 4px; border-radius: 4px; height: 48px; background: var(--or2); }
+.c-dog [data-slot="fine-slider"] > span[dir="auto"] { position: absolute; left: -112px; top: 20px; font-weight: 600; font-family: "Geist Variable", "Headline SC", "PingFang SC", sans-serif; }
+.c-dog [data-slot="fine-slider"] > label { position: absolute; z-index: 1; right: calc((1 - var(--at)) * (100% - 18px) + 129px); left: auto; top: 18px; font-family: "Geist Variable", sans-serif; justify-content: flex-end; opacity: clamp(0, (var(--at) - 0.28) * 14, 1); font-size: 25px; font-weight: 600; }
+.c-dog [data-slot="fine-slider"] > label :is(span, input) { font-size: 25px; color: var(--jet); white-space: pre; } .c-dog [data-slot="fine-slider"] > label input:not(:focus) { color: transparent; }
+.c-dog[data-short] [data-slot="fine-slider"] > span[dir="auto"] { opacity: 0; }
+.c-dog .go, .c-dog .under { transition: transform 0.4s var(--ease-hf-spring), width 0.4s var(--ease-hf-spring); }
+.c-dog:has([data-held]) :is(.go, .under) { transition: none; }
+.c-dog .ear { transform-origin: -44px -170px; transition: rotate 0.3s var(--ease-hf-spring); }
+.c-dog .tongue { transform-origin: 80px -98px; scale: 0.9 0.62; transition: scale 0.2s ease-out; }
+.c-dog .nod { transform-origin: -40px -90px; transition: rotate 0.35s var(--ease-hf-spring); }
+.c-dog .tail { transform-origin: 26px -108px; }
+.c-dog[data-rush] .ear { rotate: 74deg; } .c-dog[data-rush] .tongue { scale: 1; } .c-dog[data-rush] .nod { rotate: -4deg; }
+/* Come by keyboard, there is a line around it. */
+.c-dog:not([data-hand]) [data-slot="fine-slider"]:has([type="range"]:focus-visible)::after { outline: 5px solid var(--ring); outline-offset: 8px; border-radius: 30px; }
+/* The field lies over the digits, and nothing else: the unit stays where it is, and so does the name. */
+.c-dog [data-slot="fine-slider"] > label { margin: 0; padding: 2px 5px; min-height: 0; background: none; cursor: inherit; } .c-dog [data-slot="fine-slider"] > label > span { min-width: 0 !important; }
+.c-dog [data-slot="fine-slider"] > label > span > span:last-child { visibility: visible; } .c-dog [data-slot="fine-slider"] > label > input { right: 48px; left: 0; width: auto; min-width: 0; padding: 0; cursor: inherit; }
+.c-dog [data-slot="fine-slider"] > label:has(:focus-visible) { box-shadow: none; } .c-dog [data-slot="fine-slider"] > label > input:focus { border-radius: 6px; background: var(--snow); }
+
+/* ---- the brick that holds its breath ---- */
+/* It swells to the front, and into a ball. */
+
+/* ---- the courier, and the boxes ---- */
+.c-courier :is(.lean, .lean-g) { rotate: -4deg; transition: rotate 0.4s var(--ease-hf-spring); } .c-courier .lean { transform-origin: 0 -130px; }
+.c-courier [data-slot="async-button"] { position: absolute; left: -78px; top: -462px; width: 156px; height: 346px; border: 0; border-radius: 60px; background: var(--gr); color: var(--snow); font-size: 44px; padding: 258px 0 0; }
+.c-courier [data-slot="async-button"]:hover { background: var(--gr); } .c-courier [data-slot="async-button"] svg { width: 30px; height: 30px; } .c-courier [data-slot="async-button"][data-status="pending"], .c-courier [data-slot="async-button"][data-status="success"] { font-size: 31px; } .c-courier [data-slot="async-button"]:is([data-status="pending"], [data-status="success"]) svg { width: 22px; height: 22px; }
+.c-courier .face { position: absolute; left: -160px; top: -540px; }
+.c-courier .cap { transform-origin: 60px -414px; transition: transform 0.4s var(--ease-hf-spring); } .c-courier[data-status="success"] .cap { transform: translateY(-20px) rotate(9deg); }
+.c-courier[data-asleep] :is(.lean, .lean-g) { rotate: 0deg; } .c-courier[data-asleep] .cap { transform: translateY(16px) rotate(-4deg); }
+.c-courier[data-dropped] :is(.lean, .lean-g) { rotate: 5deg; } .c-courier[data-shrug] :is(.lean, .lean-g) { rotate: 3deg; }
+
+/* ---- the detective ---- */
+
+/* ---- small things, one at a time ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .toon [data-act] .eye-lid { animation: blink 0.24s 0.1s; }
+  @keyframes blink { 50% { transform: translate(var(--lx), var(--ly)) translateY(var(--full)); } }
+  .c-dog[data-act] .tail { animation: wag 0.26s 4 alternate ease-in-out; } @keyframes wag { from { rotate: -10deg; } to { rotate: 26deg; } }
+  .c-dog[data-rush] .tail { animation: wag 0.13s infinite alternate ease-in-out; }
+  .c-awake[data-act] .dangle { animation: dangle 0.42s 2 alternate ease-in-out; } .c-awake[data-act] .dangle.two { animation-delay: 0.12s; } @keyframes dangle { to { rotate: 14deg; } }
+  .c-courier[data-act]:not([data-asleep]) .cap { animation: tip 0.3s 2 alternate ease-in-out; } @keyframes tip { to { transform: translateY(-16px) rotate(7deg); } }
+  .crate[data-lid="open"] .flap.l { animation: lid-l 0.38s; } .crate[data-lid="open"] .flap.r { animation: lid-r 0.38s; } @keyframes lid-l { from { rotate: 0deg; } 55% { rotate: -164deg; } } @keyframes lid-r { from { rotate: 0deg; } 55% { rotate: 164deg; } }
+  /* Hands it over, and has the next one behind the back already. */
+  /* holdfast-ui-ignore H14: a scene that is played, not an answer to a press */
+  .c-courier[data-status="pending"] .push { animation: over 1s; } @keyframes over { 22% { translate: -58px 14px; } 46%, 78% { translate: -4px 34px; } }
+  /* holdfast-ui-ignore H14: the same scene */
+  .c-courier[data-status="pending"] :is(.lean, .lean-g) { animation: bow 1s; } @keyframes bow { 22% { rotate: -9deg; } 50%, 78% { rotate: 3deg; } }
+  .toon .sweat[data-on] path { animation: drip 0.55s infinite ease-out; } .toon .sweat g:nth-child(2) path { animation-delay: 0.2s; } @keyframes drip { from { translate: 0 12px; scale: 0.4; } 40% { scale: 1; } to { translate: 0 -16px; scale: 0.7; opacity: 0; } }
+  .toon .snore { animation: snore 2.6s infinite alternate ease-in-out; transform-origin: 4px -304px; } @keyframes snore { from { scale: 0.6; } to { scale: 1.15; } }
+  /* holdfast-ui-ignore H14: the cast comes on once */
+  .play .cast > .char { animation: enter 0.6s var(--ease-hf-spring) both; }
+  .c-grip { animation-delay: 0.05s !important; } .c-courier { animation-delay: 0.16s !important; }
+  @keyframes enter { from { translate: 0 60px; opacity: 0; } 30% { opacity: 1; } }
+}
+@media (prefers-reduced-motion: reduce) { .toon * { transition-duration: 0s !important; } .kid .animate-spin { animation: none; } }
+
+/* Where the dog's words come out. */
+.c-dog [data-voice="below"] { display: none; }
+@media (max-width: 1100px) { .c-dog [data-voice="left"] { display: none; } .c-dog [data-voice="below"] { display: block; } }

@@ -1,8 +1,9 @@
 /** Every address and version the site prints. Change them here. */
-export const VERSION = "0.2.0"
+export const VERSION = "0.3.0"
 export const REPO = "yihuanliu731/holdfast-ui"
 export const REPO_URL = `https://github.com/${REPO}`
-export const REGISTRY_URL = "https://yihuanliu731.github.io/holdfast-ui/r/{style}/{name}.json"
+export const SITE_URL = "https://yihuanliu731.github.io/holdfast-ui"
+export const REGISTRY_URL = `${SITE_URL}/r/{style}/{name}.json`
 
 /** Until the package is on npm, commands name the tagged GitHub source, so nobody can squat the name. */
 export const CLI = `npx github:${REPO}#v${VERSION}`

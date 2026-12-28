@@ -11,6 +11,7 @@ import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/registry/base-nova/ui/popover"
 import { RadioGroup, RadioGroupItem } from "@/registry/base-nova/ui/radio-group"
 import { AdaptiveDialog } from "@/registry/base-nova/components/holdfast-ui/adaptive-dialog"
+import { Roll, useFlow } from "@/registry/base-nova/lib/holdfast-ui/animate"
 import { useLabels } from "@/registry/base-nova/lib/holdfast-ui/labels"
 import { LiveRegion } from "@/registry/base-nova/lib/holdfast-ui/live-region"
 import { motion, touch } from "@/registry/base-nova/lib/holdfast-ui/motion"
@@ -181,7 +182,7 @@ function TriggerButton({ children, ...props }: React.ComponentProps<typeof Butto
   return (
     <Button variant="outline" data-filter-trigger {...props} className={cn(touch, "max-w-full", props.className)}>
       <span className="truncate">{children}</span>
-      <ChevronDownIcon aria-hidden className="text-muted-foreground" />
+      <ChevronDownIcon aria-hidden className="text-muted-foreground transition-transform duration-200 ease-hf-glide group-aria-expanded/button:rotate-180 motion-reduce:transition-none" />
     </Button>
   )
 }
@@ -269,6 +270,8 @@ export function FilterBar<V extends object>({ filters, value, onChange, search, 
   const [draft, setDraft] = React.useState<Values>({})
   const root = React.useRef<HTMLDivElement>(null)
   const lost = React.useRef<{ key: string; index: number }>(null)
+  const row = React.useRef<HTMLDivElement>(null)
+  useFlow(row)
 
   const chips = definitions.flatMap((filter) => {
     const current = applied[filter.id]
@@ -346,14 +349,15 @@ export function FilterBar<V extends object>({ filters, value, onChange, search, 
             </AdaptiveDialog>
           </>
         )}
-        {count !== undefined && <p className="ml-auto text-sm text-muted-foreground tabular-nums">{t.count(count)}</p>}
+        {count !== undefined && <p className="ml-auto text-sm text-muted-foreground tabular-nums"><Roll text={t.count(count)} /></p>}
       </div>
       {chips.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2">
+        <div ref={row} className="relative flex flex-wrap items-center gap-2">
           {chips.map((chip, index) => (
             <Button
               key={chip.key}
               data-chip
+              data-flow={chip.key}
               variant="secondary"
               size="sm"
               aria-label={t.remove(chip.text)}
@@ -370,6 +374,7 @@ export function FilterBar<V extends object>({ filters, value, onChange, search, 
           <Button
             variant="ghost"
             size="sm"
+            data-flow="*"
             className={touch}
             onClick={() => {
               lost.current = { key: "*", index: 0 }

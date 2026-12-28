@@ -6,8 +6,11 @@ export type Mode = "light" | "dark"
 export type Vars = Record<string, string>
 
 export const DEFAULT_ACCENT: string = tokens.light.primary
+/** What this website wears until somebody picks another colour. It is in accent.css, so it needs no script. */
+// holdfast-ui-ignore H1: the one place that says so
+export const SITE_ACCENT = "#5b45ff"
 // holdfast-ui-ignore H1: these are the examples a visitor picks from, not colours of the page
-export const ACCENTS = [DEFAULT_ACCENT, "#1d6bf0", "#7c3aed", "#db2777", "#c2410c", "#0f766e"]
+export const ACCENTS = [SITE_ACCENT, DEFAULT_ACCENT, "#1d6bf0", "#db2777", "#c2410c", "#0f766e"]
 export const isHex = (value: string | null): value is string => /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(value ?? "")
 
 export function themeFor(accent: string): Record<Mode, Vars> {
@@ -41,19 +44,19 @@ export function chosenNow() {
   const asked = new URLSearchParams(location.search).get("accent")
   let saved: string | null = null
   try { saved = (JSON.parse(localStorage.getItem(KEY) ?? "null") as { accent?: string } | null)?.accent ?? null } catch { /* private window */ }
-  return (chosen = isHex(asked) ? asked : isHex(saved) ? saved : DEFAULT_ACCENT)
+  return (chosen = isHex(asked) ? asked : isHex(saved) ? saved : SITE_ACCENT)
 }
 
 export function chooseAccent(accent: string) {
   if (!isHex(accent)) return
   chosen = accent
   // With its variables, so that index.html can apply them before the first paint of the next page.
-  try { if (accent === DEFAULT_ACCENT) localStorage.removeItem(KEY); else localStorage.setItem(KEY, JSON.stringify({ accent, ...themeFor(accent) })) } catch { /* private window */ }
+  try { if (accent === SITE_ACCENT) localStorage.removeItem(KEY); else localStorage.setItem(KEY, JSON.stringify({ accent, ...themeFor(accent) })) } catch { /* private window */ }
   listeners.forEach((listener) => listener())
 }
 
 /** The colour chosen on this site: the same on every page until it is changed. */
-export const useChosenAccent = () => React.useSyncExternalStore(watchChoice, chosenNow, () => DEFAULT_ACCENT)
+export const useChosenAccent = () => React.useSyncExternalStore(watchChoice, chosenNow, () => SITE_ACCENT)
 function watchChoice(listener: () => void) {
   // Other tabs, and the previews on this page, are documents of their own.
   const elsewhere = (event: StorageEvent) => {
@@ -75,9 +78,6 @@ export function useAccent(only?: string) {
   React.useEffect(() => {
     const vars = themeFor(accent)[dark ? "dark" : "light"]
     const style = document.documentElement.style
-    // The kelp has a green of its own until somebody picks a colour.
-    const own = { ...vars, ...(accent !== DEFAULT_ACCENT && { kelp: vars.primary }) }
-    for (const [key, value] of Object.entries(own)) accent === DEFAULT_ACCENT ? style.removeProperty(`--${key}`) : style.setProperty(`--${key}`, value)
-    if (accent === DEFAULT_ACCENT) style.removeProperty("--kelp")
+    for (const [key, value] of Object.entries(vars)) accent === SITE_ACCENT ? style.removeProperty(`--${key}`) : style.setProperty(`--${key}`, value)
   }, [accent, dark])
 }

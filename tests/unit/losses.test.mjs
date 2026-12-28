@@ -124,6 +124,10 @@ describe("remove finds who uses a file", { concurrency: 4 }, () => {
     registry.publish("r-kit", V1); const p = make(); p.put("components.json", p.read("components.json").replace("@/components/ui", "@/shared/kit")); await run(p, "add", "r-kit"); assert.ok(p.has("src/shared/kit/r-kit.tsx"))
     p.put("src/page.tsx", 'import { Box } from "@/shared/kit/r-kit"\nexport { Box }\n'); assert.match((await run(p, "remove", "r-kit")).out, /Still in use/)
   })
+  it("and does not take the examples in a Skill for users", async () => {
+    registry.publish("r-skill", V1); const p = make(); await run(p, "add", "r-skill"); p.put(".agents/skills/holdfast-ui/references/components/r-skill.md", '```tsx\nimport { Box } from "@/components/ui/r-skill"\n```\n'); p.put(".claude/skills/other/SKILL.md", 'import { Box } from "@/components/ui/r-skill"\n')
+    const r = await run(p, "remove", "r-skill"); assert.equal(r.code, 0, r.out); assert.ok(!p.has(ui("r-skill")))
+  })
   it("and is not put off by a package with the same last word", async () => {
     registry.publish("r-same", V1); const p = make({ pkg: { dependencies: { "@base-ui/react": "1.0.0", tailwindcss: "4.1.0", cn: "0.5.2" } } }); await run(p, "add", "r-same"); p.put("src/page.tsx", 'import { X } from "@base-ui/react/r-same"\nexport { X }\n'); const r = await run(p, "remove", "r-same"); assert.equal(r.code, 0, r.out); assert.ok(!p.has(ui("r-same")))
   })

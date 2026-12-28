@@ -5,6 +5,7 @@ import { CircleAlertIcon } from "lucide-react"
 import { cn } from "cn"
 
 import { Label } from "@/registry/base-nova/ui/label"
+import { useChanged } from "@/registry/base-nova/lib/holdfast-ui/animate"
 import { useLabels } from "@/registry/base-nova/lib/holdfast-ui/labels"
 
 export const formRowLabels = {
@@ -39,6 +40,7 @@ const shown = (node: React.ReactNode) => node !== undefined && node !== null && 
 export function FormRow({ label, hint, error, required = false, id, labelPosition = "top", labels, className, children, ...props }: FormRowProps) {
   const t = useLabels(formRowLabels, labels)
   const own = React.useId()
+  const turned = useChanged(shown(error))
   const controlId = id ?? `${own}-control`
   const hintId = `${own}-hint`
   const errorId = `${own}-error`
@@ -68,14 +70,14 @@ export function FormRow({ label, hint, error, required = false, id, labelPositio
         {shown(hint) && <div id={hintId} className="text-sm text-muted-foreground wrap-anywhere">{hint}</div>}
       </div>
       <div className={apart ? "contents" : "flex min-w-0 flex-col gap-1.5"}>
-        <div className={cn("flex min-w-0 flex-col items-start *:max-w-full", apart && "max-w-full")}>
+        <div className={cn("flex min-w-0 flex-col items-start *:max-w-full", apart && "max-w-full", turned && shown(error) && "animate-hf-nudge motion-reduce:animate-none")}>
           {children({ id: controlId, "aria-describedby": describedBy || undefined, "aria-invalid": shown(error) || undefined, "aria-required": required || undefined })}
         </div>
         {/* Always there and one line high, so an error does not push the page down. */}
         <div id={errorId} data-slot="form-row-error" aria-live="polite" className={cn("min-h-5 text-sm/5 text-destructive wrap-anywhere", apart && "basis-full empty:absolute")}>
           {shown(error) && (
-            <div className="flex gap-1.5">
-              <CircleAlertIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
+            <div className={cn("flex gap-1.5", turned && "animate-hf-rise [--hf-from:-0.4em] motion-reduce:animate-none")}>
+              <CircleAlertIcon aria-hidden className={cn("mt-0.5 size-4 shrink-0", turned && "animate-hf-pop motion-reduce:animate-none")} />
               <span className="min-w-0">{error}</span>
             </div>
           )}
@@ -99,12 +101,14 @@ export interface FormSummaryProps extends Omit<React.ComponentProps<"div">, "chi
   labels?: Partial<(typeof formRowLabels)["en"]>
 }
 
-export function FormSummary({ errors, attempt, labels, className, ...props }: FormSummaryProps) {
+export function FormSummary({ errors, attempt, labels, className, ref, ...props }: FormSummaryProps) {
   const t = useLabels(formRowLabels, labels)
   const titleId = React.useId()
   const box = React.useRef<HTMLDivElement>(null)
   const answered = React.useRef(0)
   const visible = attempt > 0 && errors.length > 0
+  // Whoever passes a ref gets the same element, and ours stays.
+  React.useImperativeHandle(ref, () => box.current!)
 
   // Once per attempt: errors that change while the user types must not pull focus back.
   // Errors that arrive after `attempt` went up (a server check) still get it.
@@ -140,15 +144,12 @@ export function FormSummary({ errors, attempt, labels, className, ...props }: Fo
         <CircleAlertIcon aria-hidden className="size-4 shrink-0" />
         {t.summary(errors.length)}
       </p>
-      <ul className="mt-2 flex flex-col gap-1">
+      <ul className="mt-1.5 flex flex-col">
         {errors.map((error) => (
           <li key={error.id}>
-            <a href={`#${error.id}`} onClick={(event) => jump(event, error.id)} className="inline-flex max-w-full items-center rounded-sm underline underline-offset-4 wrap-anywhere pointer-coarse:min-h-11">
-              <span className="min-w-0">
-                <span className="font-medium">{error.label}</span>
-                {" — "}
-                {error.message}
-              </span>
+            <a href={`#${error.id}`} onClick={(event) => jump(event, error.id)} className="-mx-1.5 flex flex-wrap items-baseline gap-x-3 rounded-md px-1.5 py-1 transition-colors duration-150 outline-none wrap-anywhere hover:bg-destructive/8 focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none pointer-coarse:min-h-11 pointer-coarse:items-center">
+              <span className="font-medium">{error.label}</span>{" "}
+              <span className="text-muted-foreground">{error.message}</span>
             </a>
           </li>
         ))}

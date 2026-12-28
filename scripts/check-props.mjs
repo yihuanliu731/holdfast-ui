@@ -32,6 +32,8 @@ for (const name of names) {
   const used = (re) => [...new Set([...code.matchAll(re)].map((m) => m[1]))].sort().join()
   if (used(/@\/registry\/base-nova\/ui\/([\w-]+)/g) !== [...meta.requires].sort().join()) complain(`${name}: requires says [${meta.requires}], the code imports [${used(/@\/registry\/base-nova\/ui\/([\w-]+)/g)}]`)
   if (used(/components\/holdfast-ui\/([\w-]+)/g) !== [...meta.uses].sort().join()) complain(`${name}: uses says [${meta.uses}], the code imports [${used(/components\/holdfast-ui\/([\w-]+)/g)}]`)
+  const packages = [...new Set([...code.matchAll(/^(?:import|export)\b[^"';]*\bfrom\s+"([^"@./][^"]*|@[^/"]+\/[^"]+)"/gm)].map((m) => m[1]).filter((p) => !p.startsWith("@/") && !/^react(\/|$|-dom)/.test(p)).map((p) => p.split("/").slice(0, p.startsWith("@") ? 2 : 1).join("/")))].sort().join()
+  if (packages !== [...meta.npm].sort().join()) complain(`${name}: npm says [${meta.npm}], the code imports [${packages}]`)
 }
 console.log(bad ? `${bad} problem(s)` : `${names.length} component(s) match their meta.ts`)
 process.exit(bad ? 1 : 0)

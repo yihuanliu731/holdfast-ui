@@ -1,0 +1,14 @@
+/* The components as they come. Their tops look over the edge of the first screen. */
+.shelf { position: relative; padding: 0 1.5rem 6rem; color: var(--foreground); }
+.shelf .columns { display: grid; grid-template-columns: 1.25fr 1.1fr 1fr; gap: 1.25rem; align-items: start; max-width: 76rem; max-height: 46rem; margin-inline: auto; padding: 0.5rem; overflow: clip; mask-image: linear-gradient(to bottom, #000 84%, transparent); }
+.shelf .column { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }
+@media (max-width: 1023px) { .shelf .columns { grid-template-columns: 1.1fr 1fr; } .shelf .column:nth-child(3) { display: none; } }
+@media (max-width: 700px) { .shelf { padding-inline: 1rem; } .shelf .columns { grid-template-columns: 1fr; max-height: 44rem; } .shelf .column:nth-child(2) { display: none; } }
+.shelf [data-slot="date-range-calendar"] { max-width: none; }
+
+/* The dachshund stands on the edge of the first card, and grows along it. */
+.shelf .perch { position: absolute; z-index: 6; top: 0.5rem; left: calc(max(1.5rem, 50% - 38rem) + 0.5rem); width: 0; height: 0; }
+.shelf .perch .char { --k: 0.42; left: calc(34px - var(--ox)); top: calc(1px - var(--oy)); scale: var(--k); }
+.shelf .perch .under { display: none; }
+@media (max-width: 1100px) { .shelf .perch .char { --k: 0.36; } }
+@media (max-width: 700px) { .shelf { padding-top: 5.75rem; } .shelf .perch { top: 6.25rem; left: 1.5rem; } .shelf .perch .char { --k: 0.4; left: calc(30px - var(--ox)); } }

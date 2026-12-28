@@ -1,11 +1,12 @@
 "use client"
 
 import * as React from "react"
-import { ChevronLeftIcon, ChevronRightIcon, LoaderCircleIcon, TriangleAlertIcon } from "lucide-react"
+import { ChevronLeftIcon, ChevronRightIcon, TriangleAlertIcon } from "lucide-react"
 import { cn } from "cn"
 
 import { Button } from "@/registry/base-nova/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/base-nova/ui/select"
+import { Arc, Glide, Roll } from "@/registry/base-nova/lib/holdfast-ui/animate"
 import { useLabels } from "@/registry/base-nova/lib/holdfast-ui/labels"
 import { LiveRegion } from "@/registry/base-nova/lib/holdfast-ui/live-region"
 import { touch } from "@/registry/base-nova/lib/holdfast-ui/motion"
@@ -163,6 +164,8 @@ function PageNumbers({ page, pageCount, total, pageSize, onPageChange, pageSizeO
         </Failure>
       )}
       <div className="flex max-w-full flex-wrap items-center justify-center gap-x-4 gap-y-2">
+        <div className="relative isolate max-w-full">
+        <Glide to="[aria-current=page]" className="rounded-lg bg-foreground/8" />
         <ul className="flex max-w-full flex-wrap items-center justify-center gap-1">
           <li>{step(current - 1, t.previous, <ChevronLeftIcon aria-hidden />)}</li>
           {slots(current, count).map((slot) =>
@@ -170,7 +173,7 @@ function PageNumbers({ page, pageCount, total, pageSize, onPageChange, pageSizeO
               <li key={slot} className="hidden @xl:block">
                 <Button
                   variant="ghost"
-                  className={cn(touch, "tabular-nums aria-disabled:cursor-default", slot === current ? "bg-foreground/8 hover:bg-foreground/8" : "text-muted-foreground")}
+                  className={cn(touch, "tabular-nums aria-disabled:cursor-default", slot === current ? "hover:bg-transparent dark:hover:bg-transparent" : "text-muted-foreground")}
                   style={width}
                   aria-label={t.page(slot)}
                   aria-current={slot === current ? "page" : undefined}
@@ -185,11 +188,12 @@ function PageNumbers({ page, pageCount, total, pageSize, onPageChange, pageSizeO
             )
           )}
           <li className="min-w-16 px-1 text-center tabular-nums @xl:hidden">
-            <span aria-hidden>{count ? current : 0} / {count}</span>
+            <span aria-hidden><Roll text={`${count ? current : 0} / ${count}`} /></span>
             <span className="sr-only">{t.position(count ? current : 0, count)}</span>
           </li>
           <li>{step(current + 1, t.next, <ChevronRightIcon aria-hidden />, true)}</li>
         </ul>
+        </div>
         {pageSizeOptions && (
           <div className="flex items-center gap-2">
             <span className="text-muted-foreground">{t.perPage}</span>
@@ -235,7 +239,7 @@ function LoadMore({ hasMore, onLoadMore, loaded, total, auto = false, busy = fal
 
   const { ref } = kept
   // Observing again after each batch keeps loading while the pager is still in view.
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     const target = ref.current
     if (!auto || !hasMore || busy || failed || !target) return
     const observer = new IntersectionObserver((entries) => {
@@ -258,7 +262,7 @@ function LoadMore({ hasMore, onLoadMore, loaded, total, auto = false, busy = fal
           aria-disabled={busy || undefined}
           onClick={() => ask(failed && onRetry ? onRetry : onLoadMore)}
         >
-          {busy && <LoaderCircleIcon aria-hidden className="animate-spin motion-reduce:animate-none" />}
+          {busy && <Arc />}
           {busy ? t.loading : failed ? t.retry : t.loadMore}
         </Button>
       )}

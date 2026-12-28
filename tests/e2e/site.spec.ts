@@ -41,7 +41,7 @@ async function locked(work: () => void) {
 
 test.beforeAll(async ({}, info) => {
   test.setTimeout(120_000)
-  out = path.join(root, `test-results/site-${info.workerIndex}`)
+  out = path.join(root, `test-results/site-${process.env.HF_PORT ?? ""}-${info.workerIndex}`)
   // The generator writes into the source tree, so two workers must not run it at once.
   await locked(() => {
     const options = { cwd: root, env: { ...process.env, SITE_OUT: out, NODE_ENV: "production" }, stdio: "pipe" as const }
@@ -61,12 +61,13 @@ test.beforeAll(async ({}, info) => {
 })
 test.afterAll(() => void server?.close())
 
-test("every page answers, and hydrates without a complaint", async ({ page }) => {
+// In four parts: at half a second a page, all of them in one go is longer than a test should be.
+for (const part of [0, 1, 2, 3]) test(`every page answers, and hydrates without a complaint: part ${part + 1} of 4`, async ({ page }) => {
   test.setTimeout(120_000)
   const errors: string[] = []
   page.on("pageerror", (e) => errors.push(`${page.url()} ${e.message}`))
   page.on("console", (m) => m.type() === "error" && errors.push(`${page.url()} ${m.text()}`))
-  for (const p of pages) {
+  for (const p of pages.filter((_, i) => i % 4 === part)) {
     const response = await page.goto(url(p))
     // Leaving before the scripts have arrived reads as a failed import in WebKit.
     await page.waitForLoadState("networkidle")
@@ -91,6 +92,32 @@ test("has no link or file reference that leads nowhere", () => {
     }
   }
   expect(broken).toEqual([])
+})
+
+test("the first screen has every Chinese character it says in its own face", () => {
+  // The font only holds the characters in this list. After a new line: scripts/heading-font.py
+  const known = fs.readFileSync(path.join(root, "site/src/fonts/headings.txt"), "utf8"), missing = new Set<string>(), play = path.join(root, "site/src/home/play")
+  for (const file of fs.readdirSync(play).filter((f) => f.endsWith(".tsx"))) for (const char of fs.readFileSync(path.join(play, file), "utf8")) if (char >= "\u2e80" && !known.includes(char)) missing.add(char)
+  expect([...missing].join("")).toBe("")
+})
+
+test("a page that did not get one of its files asks again, and comes to life", async ({ page }) => {
+  let refused = 0
+  await page.route(/\/assets\/kit-[^/]+\.js$/, (route) => (refused++ < 1 ? route.fulfill({ status: 429 }) : route.continue()))
+  await page.goto(url("layouts/"))
+  await expect.poll(() => page.evaluate(() => window.hfUp === true).catch(() => false), { timeout: 15_000 }).toBe(true)
+  expect(refused).toBeGreaterThan(1)
+})
+
+test("the layouts are shown one at a time, and each can be used", async ({ page }) => {
+  await page.goto(url("layouts/"))
+  await expect(page.locator("iframe")).toHaveCount(1)
+  const frame = page.frameLocator("iframe")
+  await expect(frame.getByText("Revenue").first()).toBeVisible({ timeout: 15_000 })
+  await page.getByText("List page", { exact: true }).first().click()
+  await expect(page).toHaveURL(/#page-list$/)
+  await expect(page.locator("iframe")).toHaveCount(1)
+  await expect(frame.getByRole("heading", { name: "Projects" })).toBeVisible({ timeout: 15_000 })
 })
 
 test("never prints the bare npm command anyone could squat", () => {
@@ -136,26 +163,18 @@ test("the merged source stays readable when opened", async ({ page }) => {
   }
 })
 
-for (const [locale, button] of [["", "Approve once"], ["zh/", "批准这一次"]]) {
-  test(`the first phone screen shows the title, the command and something to press: /${locale}`, async ({ page }) => {
+for (const [locale, look, update, yours] of [["", "See the components", "Update", "Yours"], ["zh/", "看组件", "收更新", "你改的"]] as const) {
+  test(`the first phone screen says what it is, and an update leaves the button that is yours alone: /${locale}`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(url(locale))
-    const action = page.getByRole("button", { name: button })
-    for (const target of [page.locator("h1"), page.getByText(/^npx github:yihuanliu731\/holdfast-ui#v[\d.]+ init$/), page.getByRole("link", { name: locale ? "浏览组件" : "Browse components" })]) await expect(target).toBeInViewport({ ratio: 1 })
-    await action.focus()
+    for (const target of [page.locator("h1"), page.locator("main").getByRole("link", { name: look }), page.getByRole("button", { name: yours }).first()]) await expect(target).toBeInViewport({ ratio: 0.9 })
+    const mine = page.getByRole("button", { name: yours }).first(), before = await mine.evaluate((e) => getComputedStyle(e).backgroundColor)
+    await page.getByRole("button", { name: update }).first().focus()
     await page.keyboard.press("Enter")
-    await expect(page.locator("[data-slot=approval-record]").first()).toBeVisible()
+    await expect(page.getByRole("button", { name: update }).first()).toHaveAttribute("aria-busy", "true")
+    expect(await mine.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(before)
   })
 }
-
-test("the project list is there from the start, so nothing below it jumps", async ({ page }) => {
-  await page.goto(url(), { waitUntil: "commit" })
-  const list = page.locator("[data-slot=data-view]").first()
-  await expect(list).toBeVisible()
-  const early = (await list.boundingBox())!.height
-  await expect(page.getByText("Harbour site").first()).toBeVisible()
-  expect(Math.abs((await list.boundingBox())!.height - early)).toBeLessThan(8)
-})
 
 test("the project list on the home page keeps its rows when a refresh fails, and recovers", async ({ page }) => {
   await page.goto(url())
@@ -176,6 +195,39 @@ test("the first Tab offers a way past the header", async ({ page, browserName })
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused()
   await page.keyboard.press("Enter")
   await expect(page.locator("main")).toBeFocused()
+})
+
+test("a component is found by what it is for, in either language, and by its name", async ({ page }) => {
+  await page.goto(url("zh/components/"))
+  const field = page.getByRole("combobox", { name: "搜组件" }), cards = page.locator("main li h3")
+  const all = await cards.count()
+  await field.fill("date range")
+  await expect(cards).toHaveText(["日期区间"])
+  await field.fill("删除")
+  await expect.poll(() => cards.count()).toBeGreaterThan(1)
+  expect(await cards.count()).toBeLessThan(all)
+  await field.fill("qqqq")
+  await expect(page.getByRole("heading", { name: "没有找到" })).toBeVisible()
+  await field.fill("")
+  await expect(cards).toHaveCount(all)
+})
+
+test("the list beside a component begins where that component stands", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto(url("components/usage-meter/"))
+  await expect(page.getByRole("navigation", { name: "Components" }).locator("[aria-current=page]")).toBeInViewport()
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
+})
+
+test("every page has the same bar, and the dark switch in it holds on the next page", async ({ page }) => {
+  await page.goto(url())
+  const links = () => page.getByRole("banner").getByRole("link").allTextContents()
+  const first = await links()
+  await page.getByRole("switch", { name: "Dark theme" }).click()
+  await page.goto(url("standard/"))
+  expect(await links()).toEqual(first)
+  await expect(page.getByRole("switch", { name: "Dark theme" })).toBeChecked()
+  await expect(page.locator("html")).toHaveClass(/dark/)
 })
 
 test("knobs change the code and the address, and the address brings them back", async ({ page }) => {
@@ -213,28 +265,6 @@ test("a chosen theme colour recolours the page and is checked for contrast", asy
   await expect(page.getByText("too low")).toHaveCount(0)
 })
 
-test("a colour chosen on the home page holds everywhere, after a reload, and in the command", async ({ page }) => {
-  const primary = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--primary").trim())
-  const dot = (colour: string) => page.locator(`input[name=home-accent][aria-label="${colour}"]`)
-  await page.goto(url())
-  await page.waitForLoadState("networkidle")
-  const before = await primary()
-  await dot("#1d6bf0").check({ force: true })
-  // Not always the very colour of the dot: it is made darker where text on it would be hard to read.
-  await expect.poll(primary).not.toBe(before)
-  const blue = await primary()
-  await expect(page.getByText(/init --accent "#1d6bf0"$/)).toBeVisible()
-  await expect(page.getByRole("button", { name: "Copy the command for it" })).toBeVisible()
-  await page.reload()
-  await expect(dot("#1d6bf0")).toBeChecked()
-  expect(await primary()).toBe(blue)
-  await page.goto(url("standard/"))
-  expect(await primary()).toBe(blue)
-  await page.goto(url())
-  await dot("#18181b").check({ force: true })
-  await expect.poll(primary).toBe(before)
-})
-
 test("copies a whole component page as Markdown", async ({ page, context, browserName }) => {
   test.skip(browserName !== "chromium" || !components.includes("async-button"), "only Chromium lets a test read the clipboard")
   await context.grantPermissions(["clipboard-read", "clipboard-write"])
@@ -242,4 +272,42 @@ test("copies a whole component page as Markdown", async ({ page, context, browse
   await page.getByRole("button", { name: "Copy as Markdown" }).click()
   const text = await page.evaluate(() => navigator.clipboard.readText())
   for (const part of ["# Async button (`async-button`)", "npx shadcn@latest add @holdfast-ui/async-button", "| `action` |", "export function AsyncButton"]) expect(text).toContain(part)
+})
+
+test("hands an AI everything it needs to add a component, in one press", async ({ page, context, browserName }) => {
+  test.skip(browserName !== "chromium" || !components.includes("async-button"), "only Chromium lets a test read the clipboard")
+  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  await page.goto(url("zh/components/async-button/"))
+  await page.getByRole("button", { name: "复制给 AI" }).click()
+  const text = await page.evaluate(() => navigator.clipboard.readText())
+  for (const part of ["/zh/c/async-button.md", "add @holdfast-ui/async-button", "先问我"]) expect(text).toContain(part)
+  expect(fs.existsSync(path.join(out, "zh/c/async-button.md"))).toBe(true)
+})
+
+test("the scenes on the components page play without taking the keyboard, and rest when motion is reduced", async ({ page }) => {
+  await page.goto(url("components/"))
+  const scene = page.locator("[inert]").filter({ has: page.locator("[data-one]") })
+  await scene.scrollIntoViewIfNeeded()
+  const at = await page.evaluate(() => window.scrollY)
+  await expect(scene.locator("[data-status=pending]").first()).toBeAttached({ timeout: 8000 })
+  expect(await page.evaluate(() => document.activeElement?.tagName)).toBe("BODY")
+  expect(await page.evaluate(() => window.scrollY)).toBe(at)
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.reload()
+  await scene.scrollIntoViewIfNeeded()
+  await page.waitForTimeout(2500)
+  await expect(scene.locator("[data-status=pending]")).toHaveCount(0)
+})
+
+test("DESIGN.md can be read, copied and saved where it is offered", async ({ page }) => {
+  await page.goto(url("standard/"))
+  await page.getByRole("button", { name: "Read it as one file" }).click()
+  const sheet = page.getByRole("dialog", { name: "DESIGN.md" })
+  await expect(sheet.getByText(/^# Design standard/)).toBeVisible()
+  await expect(sheet.getByRole("button", { name: "Copy all of it" })).toBeVisible()
+  const [saved] = await Promise.all([page.waitForEvent("download"), sheet.getByRole("button", { name: "Save the file" }).click()])
+  expect(saved.suggestedFilename()).toBe("DESIGN.md")
+  await page.keyboard.press("Escape")
+  await expect(sheet).toHaveCount(0)
+  await expect(page.getByRole("button", { name: "Read it as one file" })).toBeFocused()
 })

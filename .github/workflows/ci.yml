@@ -33,7 +33,7 @@ jobs:
     timeout-minutes: 40
     # Browsers and what they need are in here already. The version has to match @playwright/test.
     container: { image: "mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199", options: --ipc=host }
-    strategy: { fail-fast: false, matrix: { shard: [1, 2, 3, 4] } }
+    strategy: { fail-fast: false, matrix: { shard: [1, 2, 3, 4, 5, 6] } }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -41,7 +41,7 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci --ignore-scripts
       - run: npm run gen
-      - run: npx playwright test registry tests/e2e/common.spec.ts --shard ${{ matrix.shard }}/4
+      - run: npx playwright test registry tests/e2e/common.spec.ts --shard ${{ matrix.shard }}/6
         env: { HF_WORKERS: 2 }
 
   site:

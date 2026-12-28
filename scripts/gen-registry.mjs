@@ -12,7 +12,7 @@ export const SITE = "https://yihuanliu731.github.io/holdfast-ui"
 // The files are the same for every Base UI style; only the shadcn/ui parts next to them differ.
 export const STYLES = ["nova", "vega", "maia", "lyra", "mira", "luma", "rhea", "sera"].map((s) => `base-${s}`)
 const { version } = JSON.parse(read("package.json"))
-const tokens = JSON.parse(read("design/tokens.json"))
+const tokens = JSON.parse(read("design/tokens.json")), motion = JSON.parse(read("design/motion.json"))
 const REQUIRES = "Needs React 19, Tailwind CSS v4 and shadcn/ui with a Base UI style (base-*)."
 
 const evaluate = async (p) => (await import(`data:text/javascript,${encodeURIComponent(ts.transpileModule(read(p), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText)}`)).meta
@@ -26,15 +26,17 @@ const libs = fs.readdirSync(path.join(root, "registry/lib")).filter((f) => f !==
 const published = (code) => code.replace(/^"use client"\n/, '"use client";\n')
 
 const states = ["success", "warning", "info"]
+/** The colours a component uses beyond shadcn/ui's basic ones. A project that has them keeps its own. */
 const statusVars = (code) => {
-  const used = states.filter((s) => new RegExp(`-${s}\\b`).test(code))
-  if (!used.length) return {}
-  const names = used.flatMap((s) => [s, `${s}-foreground`, `${s}-vivid`]), pick = (mode) => Object.fromEntries(names.map((n) => [n, tokens[mode][n]]))
+  const names = [...states.filter((s) => new RegExp(`-${s}\\b`).test(code)).flatMap((s) => [s, `${s}-foreground`, `${s}-vivid`]), ...[1, 2, 3, 4, 5].map((n) => `chart-${n}`).filter((n) => /-chart-(?:\$\{|\d)/.test(code) && (code.includes(n) || /chart-\$\{/.test(code)))]
+  if (!names.length) return {}
+  const pick = (mode) => Object.fromEntries(names.map((n) => [n, tokens[mode][n]]))
   return { cssVars: { theme: Object.fromEntries(names.map((n) => [`color-${n}`, `var(--${n})`])), light: pick("light"), dark: pick("dark") } }
 }
 const imports = (code, re) => [...new Set([...code.matchAll(re)].map((m) => m[1]))]
 const ourUrl = (style, name) => `${SITE}/r/${style}/${name}.json`
-const packages = (code) => imports(code, /from "([^"@./][^"]*|@[^/"]+\/[^"]+)"/g).filter((p) => !p.startsWith("@/") && !/^react(\/|$|-dom)/.test(p)).map((p) => (p.startsWith("@") ? p.split("/").slice(0, 2).join("/") : p.split("/")[0])).filter((p, i, a) => a.indexOf(p) === i).sort()
+// Only real import lines: words such as from "thinking" to "done" also stand in comments.
+const packages = (code) => imports(code, /^(?:import|export)\b[^"';]*\bfrom\s+"([^"@./][^"]*|@[^/"]+\/[^"]+)"/gm).filter((p) => !p.startsWith("@/") && !/^react(\/|$|-dom)/.test(p)).map((p) => (p.startsWith("@") ? p.split("/").slice(0, 2).join("/") : p.split("/")[0])).filter((p, i, a) => a.indexOf(p) === i).sort()
 
 for (const style of STYLES) {
   const deps = (code) => [...imports(code, /@\/registry\/base-nova\/ui\/([\w-]+)/g), ...imports(code, /holdfast-ui\/([\w-]+)"/g).map((n) => ourUrl(style, libs.some((l) => l.name === `lib-${n}`) ? `lib-${n}` : n))]
@@ -42,7 +44,7 @@ for (const style of STYLES) {
   const put = (item) => { items.push(item); write(`site/public/r/${style}/${item.name}.json`, JSON.stringify({ $schema: "https://ui.shadcn.com/schema/registry-item.json", ...item }, null, 2) + "\n") }
   for (const { file, name } of libs) {
     const code = read(`registry/lib/${file}`)
-    put({ name, type: "registry:lib", title: name, description: "Shared by the holdfast-ui components.", dependencies: packages(code), registryDependencies: deps(code), files: [{ path: `registry/base-nova/lib/holdfast-ui/${file}`, type: "registry:lib", content: published(code) }], meta: { version } })
+    put({ name, type: "registry:lib", title: name, description: "Shared by the holdfast-ui components.", dependencies: packages(code), registryDependencies: deps(code), ...(name === "lib-motion" && { cssVars: { theme: motion.theme }, css: Object.fromEntries(Object.entries(motion.keyframes).map(([n, steps]) => [`@keyframes ${n}`, steps])) }), files: [{ path: `registry/base-nova/lib/holdfast-ui/${file}`, type: "registry:lib", content: published(code) }], meta: { version } })
   }
   for (const name of names) {
     const code = read(`registry/${name}/component.tsx`), m = metas[name]
@@ -137,7 +139,7 @@ const install = (a) => (a.kind === "ours" ? `\`npx --no-install holdfast-ui add 
 const needsTable = table(["You need", "Use", "Note", "Install"], rules.needs.filter((n) => n.answer.kind !== "ours" || metas[n.answer.name]).map(({ need, answer: a }) => [need.en, a.kind === "ours" ? `**${a.name}** (holdfast-ui)` : a.kind === "shadcn" ? `${a.name} (shadcn/ui)` : "your own, by the rules", a.note.en, install(a)]))
 // Code in backticks; a description of what happens as plain words.
 const sample = (x) => (typeof x === "string" ? `\`${x}\`` : x.en)
-const ruleText = rules.sections.map((s) => `## ${s.title.en}\n\n${s.rules.map((r) => `- **${r.id}**${r.checkable ? " (checked)" : ""} ${r.text.en}${r.good || r.bad ? `\n  ${[r.good && `Good: ${sample(r.good)}`, r.bad && `Bad: ${sample(r.bad)}`].filter(Boolean).join("  ")}` : ""}`).join("\n")}`).join("\n\n")
+const ruleText = rules.sections.map((s) => `## ${s.title.en}\n\n${s.rules.map((r) => `- **${r.id}**${r.checkable ? " (checked)" : ""} ${r.text.en}${r.good || r.bad ? `\n  ${[r.good && `Good: ${sample(r.good)}`, r.bad && `Bad: ${sample(r.bad)}`].filter(Boolean).join("  ")}` : ""}${r.source ? `\n  After: [${r.source.name}](${r.source.url})` : ""}`).join("\n")}`).join("\n\n")
 const design = `# Design standard
 
 Generated from \`design/\`, version ${version}. Rules marked "checked" are counted by \`holdfast-ui audit\`. The others need eyes.
@@ -151,7 +153,11 @@ ${needsTable}
 write("DESIGN.md", design)
 write("skills/holdfast-ui/references/standard.md", `# The standard\n\nVersion ${version}. Rules marked "checked" are counted by \`audit\`. The others need eyes.\n\n${ruleText}\n`)
 write("skills/holdfast-ui/references/what-to-use.md", `# What to use for what\n\nVersion ${version}. Look the need up here before writing any interface code.\n\n${needsTable}\n`)
-write("skills/holdfast-ui/references/components.md", `# The components\n\nVersion ${version}. Import from \`@/components/holdfast-ui/<name>\`. Use only the props listed here.\n\nThe built-in texts ("Loading…", "Try again", "Required") are in English and Chinese. They follow the page once the app is wrapped:\n\n\`\`\`tsx\nimport { HoldfastLocale } from "@/lib/holdfast-ui/labels"\n\n<HoldfastLocale locale="zh"><App /></HoldfastLocale>\n\`\`\`\n\nFor any other language, or to change one text, pass \`labels\` to the component.\n\n${names.map((n) => { const m = metas[n]; return `## ${n}\n\n${m.summary.en}\n\nUse it for: ${m.whenToUse.map((x) => x.en).join(" ")}\nUse something else for: ${m.whenNotToUse.map((x) => x.en).join(" ")}\n\n\`\`\`tsx\n${m.usage.trim()}\n\`\`\`\n\n${m.props.map((p) => `${p.of}: ${p.items.map((i) => `\`${i.name}\` ${i.type.replaceAll("\n", " ")}${i.default ? ` = ${i.default}` : ""}`).join("; ")}`).join("\n\n")}` }).join("\n\n")}\n`)
+// One small file per component: whoever builds a page reads the two or three it needs, not all of them.
+const inShort = (n) => { const m = metas[n]; return `# ${n}\n\n${m.summary.en}\n\nUse it for: ${m.whenToUse.map((x) => x.en).join(" ")}\nUse something else for: ${m.whenNotToUse.map((x) => x.en).join(" ")}\n\n\`\`\`tsx\n${m.usage.trim()}\n\`\`\`\n\n${m.props.map((p) => `${p.of}: ${p.items.map((i) => `\`${i.name}\` ${i.type.replaceAll("\n", " ")}${i.default ? ` = ${i.default}` : ""}`).join("; ")}`).join("\n\n")}\n\nEvery prop explained: ${SITE}/c/${n}.md\n` }
+fs.rmSync(path.join(root, "skills/holdfast-ui/references/components"), { recursive: true, force: true })
+for (const n of names) write(`skills/holdfast-ui/references/components/${n}.md`, inShort(n))
+write("skills/holdfast-ui/references/components.md", `# The components\n\nVersion ${version}. Find the one you need here, then read its own file before using it: it has an example and every prop. Do not guess a prop. Import from \`@/components/holdfast-ui/<name>\`.\n\n${names.map((n) => `- [${n}](components/${n}.md): ${metas[n].summary.en}`).join("\n")}\n\nThe built-in texts ("Loading…", "Try again", "Required") are in English and Chinese. They follow the page once the app is wrapped:\n\n\`\`\`tsx\nimport { HoldfastLocale } from "@/lib/holdfast-ui/labels"\n\n<HoldfastLocale locale="zh"><App /></HoldfastLocale>\n\`\`\`\n\nFor any other language, or to change one text, pass \`labels\` to the component.\n`)
 write("site/public/llms.txt", `# Holdfast UI
 
 > React components that finish the job, on top of shadcn/ui and Base UI. A design standard an AI can follow and a command that checks it. Updates that keep your edits.

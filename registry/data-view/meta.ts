@@ -85,11 +85,11 @@ const q = useQuery({
     ],
   }],
   keyboard: [{ keys: "Enter / Space", does: { en: "Retries or clears the filters. When the button goes away, focus stays on the data region.", zh: "重试或清除筛选。按钮消失后，焦点留在数据区。" } }],
-  reducedMotion: { en: "The spinner and the placeholder stand still.", zh: "转圈图标和占位块都不动。" },
+  reducedMotion: { en: "No light passes, and the content is simply there.", zh: "没有光扫过，内容直接出现。" },
   knobs: [
     { prop: "outcome", kind: "choice", options: ["flaky", "success", "failure", "empty"], default: "flaky", label: { en: "Server", zh: "接口" } },
     { prop: "delay", kind: "range", min: 0, max: 5000, step: 100, unit: "ms", default: 900, label: { en: "Takes", zh: "耗时" } },
   ],
   credits: [{ name: "60fps feedback-states checklist", url: "https://60fps.design", note: { en: "Which states exist and what each one owes the reader.", zh: "有哪些状态、每种该交代什么。" } }],
-  changelog: [{ version: "0.2.0", date: "2026-12-23", note: {en: "New look for the notice above old data.", zh: "旧数据上方的提示换了样子。"} }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
+  changelog: [{ version: "0.3.0", date: "2026-12-28", note: { en: "A light passes over the placeholder and the refresh line, and an answer that was waited for comes in. The retry button keeps its width.", zh: "占位和刷新条有光扫过，等来的内容浮现出来。重试按钮宽度不变。" } }, { version: "0.2.0", date: "2026-12-23", note: {en: "New look for the notice above old data.", zh: "旧数据上方的提示换了样子。"} }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
 }

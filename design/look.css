@@ -13,8 +13,12 @@
   --shadow-xl: 0 4px 8px -2px rgb(17 17 26 / 0.06), 0 24px 48px -16px rgb(17 17 26 / 0.2);
 }
 @layer base {
-  :root { --hf-shine: rgb(255 255 255 / 0.18); --hf-sheen: rgb(255 255 255 / 0.1); --hf-under: rgb(17 17 26 / 0.22); --hf-field: var(--card); }
-  .dark { --hf-shine: rgb(255 255 255 / 0.6); --hf-sheen: transparent; --hf-under: rgb(0 0 0 / 0.5); --hf-field: transparent; }
+  :root { --hf-shine: rgb(255 255 255 / 0.18); --hf-sheen: rgb(255 255 255 / 0.1); --hf-under: rgb(17 17 26 / 0.22); --hf-field: var(--card); --hf-lift: white; }
+  /* What the browser draws itself belongs to the page as well. */
+  :root { color-scheme: light; scrollbar-color: color-mix(in oklab, var(--foreground), transparent 74%) transparent; caret-color: var(--primary); }
+  .dark { color-scheme: dark; }
+  ::selection { background: color-mix(in oklab, var(--ring), transparent 68%); }
+  .dark { --hf-shine: rgb(255 255 255 / 0.6); --hf-sheen: transparent; --hf-under: rgb(0 0 0 / 0.5); --hf-field: transparent; --hf-lift: black; }
   [data-slot="card"] { --tw-shadow: var(--shadow-sm); }
   :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) { --tw-shadow: var(--shadow-xl); }
   .dark :is([data-slot="card"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"]) { --tw-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 16px 32px -16px rgb(0 0 0 / 0.7); }
@@ -28,6 +32,12 @@
     box-shadow: inset 0 1px 0 var(--hf-shine), 0 1px 2px -1px var(--hf-under), 0 3px 4px -2px var(--hf-under);
     background-image: linear-gradient(to bottom, var(--hf-sheen), transparent);
   }
+  /* Hovering turns the light up. The plain way, a see-through ground, only washes the colour out. */
+  [class~="group/button"][class~="bg-primary"]:not([aria-disabled="true"], :disabled):hover { background-image: linear-gradient(to bottom, color-mix(in oklab, var(--primary), var(--hf-lift) 22%), color-mix(in oklab, var(--primary), var(--hf-lift) 8%)); }
+  /* Pressed: a little smaller, and the light comes from below, as in something that has been pushed in. */
+  [class~="group/button"]:active:not([aria-disabled="true"], :disabled, [aria-haspopup]) { scale: 0.97; }
+  [class~="group/button"][class~="bg-primary"]:active:not([aria-disabled="true"], :disabled) { background-image: linear-gradient(to bottom, var(--hf-under), transparent 60%), linear-gradient(var(--primary), var(--primary)); box-shadow: inset 0 1px 2px var(--hf-under); }
+  @media (prefers-reduced-motion: reduce) { [class~="group/button"]:active { scale: none !important; } }
   :is(h1, h2, h3, [data-slot$="-title"]) { letter-spacing: -0.012em; }
   :lang(zh) :is(h1, h2, h3, [data-slot$="-title"]) { letter-spacing: 0; }
 }

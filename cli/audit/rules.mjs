@@ -44,6 +44,18 @@ export const rules = [
   rule("H14", "M1", "warning", "Animation longer than 500 ms", "动效超过 500ms",
     "Keep it at 500 ms or less: press 100–160, popups 150–250, dialogs 200–500.", "控制在 500ms 以内：按压 100–160，下拉 150–250，弹窗 200–500。",
     "lib/motion"),
+  rule("H15", "D1", "warning", "Arrow behind the words of a link or button", "链接或按钮的文字后面跟着箭头",
+    "Leave it out, and let the words say where it goes: All invoices.", "去掉，让文字自己说清去哪：看全部发票。",
+    "words"),
+  rule("H16", "D2", "warning", "Little label above a heading", "标题上面顶着小标签",
+    "Put it into the sentence below the heading, or leave it out.", "写进标题下面那句话，或者删掉。",
+    "the sentence below"),
+  rule("H17", "D3", "warning", "Gradient letters or a coloured glow", "字里填渐变，或彩色的光晕",
+    "Use size, weight and room. Shadows come from the theme.", "用大小、字重和留白来突出。阴影用主题里的。",
+    "text-3xl font-semibold"),
+  rule("H18", "D4", "warning", "Moves or grows when the pointer is over it", "鼠标经过就挪位置或变大",
+    "Change its ground or its line: hover:bg-muted.", "改它的底色或边线：hover:bg-muted。",
+    "hover:bg-muted"),
 ]
 
 export const ruleById = Object.fromEntries(rules.map((r) => [r.id, r]))

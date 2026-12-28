@@ -4,8 +4,8 @@ export const meta: Meta = {
   name: "page-form",
   title: { en: "Form page", zh: "表单页" },
   summary: {
-    en: "A page for creating or editing one thing: your fields, a list of what to fix, a Save button that reports the outcome, and a question before unsaved changes are lost.",
-    zh: "新建或编辑一样东西的页面：放你的字段，提交时列出要改的地方，保存按钮自己报结果，有没保存的改动时离开前先问。",
+    en: "A page for creating or editing one thing: a longer form has its parts listed on the left and a preview on the right that follows what is typed, with a list of what to fix, a Save button that stays in sight, and a question before unsaved changes are lost.",
+    zh: "新建或编辑一样东西的页面：长表单左边有目录，右边的预览跟着输入变；提交时列出要改的地方，保存按钮一直在，有没保存的改动时离开前先问。",
   },
   group: "page",
   requires: ["button", "card"],
@@ -44,9 +44,19 @@ const [name, setName] = useState(saved)
       { name: "validate", type: "() => FormSummaryError[]", description: { en: "What is wrong right now.", zh: "现在哪些地方不对。" } },
       { name: "onSubmit", type: "() => unknown", description: { en: "Save. Return errors to reject fields, throw on failure.", zh: "保存。返回错误表示字段被拒，抛错表示没保存上。" } },
       { name: "dirty", type: "boolean", description: { en: "There are unsaved changes. Links, reloading and closing the tab then ask first. The browser’s back button does not, guard that in your router.", zh: "有没保存的改动。这时点链接、刷新、关页面都会先问；浏览器的后退键不会，要在你的路由里拦。" } },
+      { name: "sections", type: "{ id, label, fields? }[]", description: { en: "The parts of a longer form, listed on the left. `fields` are the ids of its rows, so the list can say where something has to be fixed.", zh: "长表单的各部分，列在左边。`fields` 写这部分有哪些行的 id，目录就能标出哪里要改。" } },
+      { name: "aside", type: "ReactNode", description: { en: "Stays in sight beside the form: a preview, a summary, what it costs.", zh: "一直停在表单旁边：预览、摘要、花多少钱。" } },
       { name: "onCancel", type: "() => void", description: { en: "Shows Cancel.", zh: "传了就有取消按钮。" } },
-      { name: "labels", type: "{ submit, pending, success, error, cancel, unsaved, failed }", description: { en: "Replace any of the built-in texts.", zh: "换掉自带的文字。" } },
+      { name: "labels", type: "{ submit, pending, success, error, cancel, unsaved, … }", description: { en: "Replace any of the built-in texts.", zh: "换掉自带的文字。" } },
       { name: "className", type: "string", description: { en: "Added to the outer element.", zh: "加在最外层。" } },
+    ],
+  }, {
+    of: "FormSection",
+    items: [
+      { name: "id", type: "string", description: { en: "The `id` it has in `sections`.", zh: "和 `sections` 里的 `id` 一样。" } },
+      { name: "title", type: "ReactNode", description: { en: "Its heading.", zh: "这部分的标题。" } },
+      { name: "description", type: "ReactNode", description: { en: "One line under it.", zh: "标题下面一句话。" } },
+      { name: "children", type: "ReactNode", description: { en: "Form rows.", zh: "表单行。" } },
     ],
   }],
   keyboard: [
@@ -59,5 +69,5 @@ const [name, setName] = useState(saved)
     { prop: "delay", kind: "range", min: 0, max: 4000, step: 200, unit: "ms", default: 500, label: { en: "Takes", zh: "耗时" } },
   ],
   credits: [],
-  changelog: [{ version: "0.2.0", date: "2026-12-23", note: { en: "New look: no grey foot.", zh: "新外观：去掉灰色的底栏。" } }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
+  changelog: [{ version: "0.3.0", date: "2026-12-28", note: { en: "Parts with a list beside them, a preview or summary that stays in sight, and buttons that do too. A short form looks as it did. Content on a sheet, buttons on the tray.", zh: "长表单可以分部分、左边有目录，右边可以放一直看得见的预览或摘要，按钮也一直在。短表单和以前一样。内容在白板上，按钮在托盘里。" } }, { version: "0.2.0", date: "2026-12-23", note: { en: "New look: no grey foot.", zh: "新外观：去掉灰色的底栏。" } }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
 }

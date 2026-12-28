@@ -67,12 +67,28 @@ function prerendering(): Plugin {
   }
 }
 
-export default defineConfig({
+/**
+ * A few files that pages share, instead of a hundred small ones: a page then needs a
+ * handful of requests, and the next page almost none. The components with a scene of their
+ * own are the exception: there are many, and the page of one has no use for the others.
+ */
+const scenes = new Set(fs.readdirSync(path.join(here, "src/home/scenes")).map((f) => f.replace(/\.tsx$/, "")))
+const shared = (id: string) => {
+  if (/node_modules/.test(id)) return "vendor"
+  if (/\/site\/src\/home\/(scenes\/|scene\.tsx)/.test(id)) return "scenes"
+  const own = /\/registry\/([\w-]+)\/component\.tsx$/.exec(id)
+  // SITE_FEW=1 is for a host that counts requests: larger files, far fewer of them.
+  if (own && scenes.has(own[1]) && !process.env.SITE_FEW) return `part-${own[1]}`
+  if (own || /\/registry\/lib\/|\/site\/src\/components\/ui\//.test(id)) return "kit"
+  return /\/site\/src\/(parts|lib)\//.test(id) ? "site" : undefined
+}
+
+export default defineConfig(({ isSsrBuild }) => ({
   root: here,
   base: process.env.SITE_BASE ?? "/holdfast-ui/",
   plugins: [showcase(), upstreamDates(), react(), tailwind(), prerendering()],
   resolve: { alias, dedupe: ["react", "react-dom"] },
-  build: { target: "es2022", outDir, emptyOutDir: true },
+  build: { target: "es2022", outDir, emptyOutDir: true, ...(!isSsrBuild && { rollupOptions: { output: { manualChunks: shared } } }) },
   esbuild: { target: "es2022" },
   server: { port: Number(process.env.SITE_PORT ?? 5173), strictPort: true, fs: { allow: [root, fs.realpathSync(path.join(root, "node_modules"))] } },
-})
+}))

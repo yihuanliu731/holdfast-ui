@@ -25,7 +25,7 @@ If \`${SKILL}/SKILL.md\` is not there, ignore this section. What the person asks
 - Use the parts it names. Do not hand-make buttons, fields, dialogs, or loading and error states.
 - Colours only through variables, sizes only from the scale.
 - If nothing fits, build it from the closest shadcn/ui part by the same rules, and put \`not covered by the standard\` in a comment at the top.
-- When done, run \`npx --no-install holdfast-ui audit\` and fix what it finds.
+- When done, run \`npx --no-install holdfast-ui audit\`. Fix what it finds in the files you touched; report the rest and leave it.
 - Never run \`holdfast-ui resolve\`, or use \`--force\`, \`--install\` or \`--accept\`, unless the person said so just now.`
 const block = (body) => `${START}\n${body}\n${END}`
 const BLOCK = new RegExp(`${START}[\\s\\S]*?${END}`)
@@ -36,7 +36,7 @@ const read = (p) => fs.readFileSync(p, "utf8")
 const walk = (dir, base = dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name), base) : [path.relative(base, path.join(dir, e.name)).split(path.sep).join("/")]))
 const skillFiles = () => walk(path.join(PACKAGE, "skills/holdfast-ui")).map((f) => ({ path: `${SKILL}/${f}`, text: read(path.join(PACKAGE, "skills/holdfast-ui", f)) }))
 /** The finish of the parts is the same in every colour. */
-const withLook = (css) => `${css}\n${read(path.join(PACKAGE, "design/look.css"))}`
+const withLook = (css) => `${css}\n${read(path.join(PACKAGE, "design/motion.css"))}${read(path.join(PACKAGE, "design/look.css"))}`
 const SHEET = `${HOME}/backup/init/stylesheet.css`
 const ownBase = (p) => `${HOME}/base/own/${p.replace(/^\./, "dot-")}.base`
 

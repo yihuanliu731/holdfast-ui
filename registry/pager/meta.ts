@@ -52,7 +52,7 @@ export const meta: Meta = {
     { keys: "Tab", does: { en: "Moves through previous, the numbers, next and the page size.", zh: "依次经过上一页、页码、下一页、每页条数。" } },
     { keys: "Enter / Space", does: { en: "Turns the page or loads more. Focus stays in the pager.", zh: "翻页或加载更多，焦点留在翻页区。" } },
   ],
-  reducedMotion: { en: "The spinner stands still.", zh: "转圈图标停住不转。" },
+  reducedMotion: { en: "The highlight is on the new page at once, and the spinner stands still.", zh: "高亮直接到新的一页，转圈图标停住不转。" },
   knobs: [
     { prop: "mode", kind: "choice", options: ["pages", "more"], default: "pages", label: { en: "Kind", zh: "方式" } },
     { prop: "outcome", kind: "choice", options: ["success", "failure"], default: "success", label: { en: "Outcome", zh: "结果" } },
@@ -60,5 +60,5 @@ export const meta: Meta = {
     { prop: "auto", kind: "toggle", default: false, label: { en: "Load on scroll", zh: "滚到底自动加载" } },
   ],
   credits: [],
-  changelog: [{ version: "0.2.0", date: "2026-12-23", note: { en: "The current page is quieter. Load more: a fast second press no longer fetches a batch twice.", zh: "当前页码不再抢眼。加载更多：手快多点一下不会再取两遍。" } }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
+  changelog: [{ version: "0.3.0", date: "2026-12-28", note: { en: "The highlight slides to the page you pick, and the number rolls.", zh: "高亮滑到你点的那一页，数字滚过去。" } }, { version: "0.2.0", date: "2026-12-23", note: { en: "The current page is quieter. Load more: a fast second press no longer fetches a batch twice.", zh: "当前页码不再抢眼。加载更多：手快多点一下不会再取两遍。" } }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
 }

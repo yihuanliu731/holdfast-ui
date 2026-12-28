@@ -131,10 +131,12 @@ export class Project {
    */
   importers() {
     const can = /\.([cm]?[jt]sx?|mdx?|astro|vue|svelte|html)$/, top = this.top, listed = git(top, "ls-files", "-z", "--cached", "--others", "--exclude-standard")
-    if (listed !== null) return listed.split("\0").filter((p) => can.test(p) && !p.split("/").includes(HOME)).map((p) => path.join(top, p)).filter((p) => fs.existsSync(p))
+    // What a Skill shows as an example is not used by anybody. Every component is in ours.
+    const quiet = (p) => p.split("/").some((part) => part === HOME || part === ".agents" || part === ".claude")
+    if (listed !== null) return listed.split("\0").filter((p) => can.test(p) && !quiet(p)).map((p) => path.join(top, p)).filter((p) => fs.existsSync(p))
     const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
       const p = path.join(dir, e.name)
-      if (["node_modules", ".git", HOME, ".next", ".turbo"].includes(e.name) || (fs.existsSync(path.join(dir, "package.json")) && ["dist", "build", "out", "coverage"].includes(e.name))) return []
+      if (["node_modules", ".git", HOME, ".agents", ".claude", ".next", ".turbo"].includes(e.name) || (fs.existsSync(path.join(dir, "package.json")) && ["dist", "build", "out", "coverage"].includes(e.name))) return []
       return e.isDirectory() ? walk(p) : can.test(e.name) ? [p] : []
     })
     return walk(top)

@@ -4,8 +4,8 @@ export const meta: Meta = {
   name: "page-settings",
   title: { en: "Settings page", zh: "设置页" },
   summary: {
-    en: "Settings in groups, each saved on its own, with a danger zone that asks first and a question before unsaved changes are lost.",
-    zh: "分组的设置页，每组自己保存；危险操作先确认，有没保存的改动时离开前先问。",
+    en: "Settings in groups, listed on the left while the page scrolls. Each group shows its Save button once something in it was changed; the danger zone asks first, and so does leaving with something unsaved.",
+    zh: "分组的设置页，左边的目录跟着滚动。哪组改了，哪组才出现保存；危险操作先确认，有没保存的改动时离开前先问。",
   },
   group: "page",
   requires: ["button", "card"],
@@ -37,6 +37,8 @@ const [digest, setDigest] = useState(saved)
       items: [
         { name: "title", type: "ReactNode", description: { en: "Page title.", zh: "页面标题。" } },
         { name: "description", type: "ReactNode", description: { en: "One line under it.", zh: "标题下面一句话。" } },
+        { name: "outline", type: "boolean", default: "false", description: { en: "Lists the groups on the left and marks the one being read. For more than about four.", zh: "左边列出各组，标出正在看的那组。超过四组左右时用。" } },
+        { name: "labels", type: "{ groups }", description: { en: "Replace the name of that list.", zh: "换掉目录的名字。" } },
         { name: "children", type: "ReactNode", description: { en: "Groups, then the danger zone.", zh: "各组设置，最后是危险区。" } },
         { name: "className", type: "string", description: { en: "Added to the outer element.", zh: "加在最外层。" } },
       ],
@@ -48,6 +50,7 @@ const [digest, setDigest] = useState(saved)
         { name: "description", type: "ReactNode", description: { en: "One line under it.", zh: "组名下面一句话。" } },
         { name: "dirty", type: "boolean", description: { en: "There are unsaved changes in this group. The browser’s back button does not ask before leaving, guard that in your router.", zh: "这一组有没保存的改动。浏览器的后退键不会先问，要在你的路由里拦。" } },
         { name: "onSave", type: "() => unknown", description: { en: "Saves this group. Throw on failure.", zh: "保存这一组，失败就抛错。" } },
+        { name: "id", type: "string", description: { en: "Its place on the page, for links to it.", zh: "在页面上的位置，链接可以指过来。" } },
         { name: "onReset", type: "() => void", description: { en: "Shows “Undo changes”.", zh: "传了就有「撤销改动」。" } },
         { name: "children", type: "ReactNode", description: { en: "The settings.", zh: "设置项。" } },
         { name: "labels", type: "{ save, pending, success, error, discard, unsaved, failed }", description: { en: "Replace any of the built-in texts.", zh: "换掉自带的文字。" } },
@@ -77,8 +80,8 @@ const [digest, setDigest] = useState(saved)
     { keys: "Space", does: { en: "Ticks or clears a box.", zh: "勾上或去掉一个框。" } },
     { keys: "Escape", does: { en: "Closes a confirmation; focus returns to the button.", zh: "关掉确认框，焦点回到按钮。" } },
   ],
-  reducedMotion: { en: "The spinner stands still.", zh: "转圈图标停住不转。" },
+  reducedMotion: { en: "The spinner stands still, and the buttons of a group are there at once.", zh: "转圈图标停住不转，保存那一行直接出现。" },
   knobs: [{ prop: "outcome", kind: "choice", options: ["success", "failure"], default: "success", label: { en: "Saving", zh: "保存结果" } }],
   credits: [],
-  changelog: [{ version: "0.2.0", date: "2026-12-23", note: { en: "New look: no grey foot, and settings with the control at the far end.", zh: "新外观：去掉灰色的底栏，控件靠最右。" } }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
+  changelog: [{ version: "0.3.0", date: "2026-12-28", note: { en: "A list of the groups that follows the scrolling, with `outline`. The Save button of a group comes with the first change, and goes once it has said how it went. Each group is a sheet, with its button on the tray below.", zh: "加了 `outline`：左边的目录跟着滚动。每组的保存按钮改了才出现，报完结果就收起。每一组设置是一块白板，保存按钮在下面的托盘里。" } }, { version: "0.2.0", date: "2026-12-23", note: { en: "New look: no grey foot, and settings with the control at the far end.", zh: "新外观：去掉灰色的底栏，控件靠最右。" } }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
 }

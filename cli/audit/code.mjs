@@ -15,6 +15,10 @@ const controls = new Set(["button", "input", "select", "textarea"])
 const inert = new Set(["div", "span", "li", "p", "img"])
 const iconModules = /^(?:lucide-react|@heroicons\/|@tabler\/icons|@radix-ui\/react-icons|react-icons|@phosphor-icons\/)/
 
+/** Icons that only say "onwards". A chevron in a menu or a pager says more than that. */
+const onwards = /^(?:Lucide)?(?:Arrow(?:Up)?Right|MoveRight|LongArrowRight)(?:Icon)?$/
+const colouredShadow = /^(?:drop-)?shadow-(?:\[0_0_|(?:primary|accent|info|success|warning|destructive|chart-\d)(?:-vivid)?(?:\/|$))/
+
 const text = (node) => node.getText()
 const isJsxElement = (node) => ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)
 const attributeName = (attribute) => text(attribute.name)
@@ -120,6 +124,10 @@ function onlyIcons(children, icons) {
   }
   return children.every(visit) && found
 }
+
+/** The parts of an element that show something, in order. */
+const shownChildren = (parent) => (parent && (ts.isJsxElement(parent) || ts.isJsxFragment(parent)) ? parent.children.filter((c) => !(ts.isJsxText(c) && c.containsOnlyTriviaWhiteSpaces) && !(ts.isJsxExpression(c) && !c.expression)) : [])
+const openingOf = (node) => (ts.isJsxElement(node) ? node.openingElement : ts.isJsxSelfClosingElement(node) ? node : undefined)
 
 /** Elements handed to `render` are how Base UI composes parts, not controls of their own. */
 function isRenderTarget(element) {
@@ -279,6 +287,22 @@ export function checkCode(file, content, scale, report, blind) {
       const named = [node, inner].some((e) => e && (hasSpread(e) || ["aria-label", "aria-labelledby", "title", "aria-hidden"].some((n) => findAttribute(e, n))))
       if (!named && onlyIcons([...node.parent.children], icons)) at("H11", node, `<${tag}>`)
     }
+    if ((tag === "button" || tag === "a" || /(?:Button|Link)$/.test(tag)) && ts.isJsxOpeningElement(node)) {
+      const inside = shownChildren(node.parent), last = inside.at(-1), icon = last && openingOf(last)
+      if (inside.length > 1 && icon && onwards.test(text(icon.tagName))) at("H15", icon, `<${text(icon.tagName)}>`)
+      else if (last && ts.isJsxText(last) && /\S\s*[→↗➔➜]\s*$/.test(last.text)) at("H15", last, last.text.trim().slice(-24))
+    }
+
+    // Only what stands right before the heading, inside the same parent.
+    if (/^h[12]$/.test(tag)) {
+      const self = ts.isJsxOpeningElement(node) ? node.parent : node, around = shownChildren(self.parent), before = around[around.indexOf(self) - 1], label = before && openingOf(before)
+      if (label) {
+        const its = findAttribute(label, "className"), names = its?.initializer ? text(its.initializer).split(/[\s"'`,{}()]+/) : []
+        const pill = names.includes("rounded-full") && names.some((n) => /^text-(?:xs|sm)$/.test(n))
+        if (/^(?:Badge|StatusTag|Eyebrow|Kicker)$/.test(text(label.tagName)) || pill) at("H16", label, `<${text(label.tagName)}>`)
+      }
+    }
+
     if ((tag === "button" || /Button$/.test(tag)) && ts.isJsxSelfClosingElement(node) && !target && /^icon/.test(String(literal(node, "size") ?? ""))) {
       if (!hasSpread(node) && !["aria-label", "aria-labelledby", "title", "children", "aria-hidden"].some((n) => findAttribute(node, n))) at("H11", node, `<${tag}>`)
     }
@@ -311,12 +335,19 @@ export function checkCode(file, content, scale, report, blind) {
     const names = tokens.map((t) => splitClass(t).name)
     const scrim = names.includes("fixed") && names.includes("inset-0")
     const focusShown = showsFocus(tokens) || (isJsxElement(owner) && ancestorShowsFocus(owner))
+    // Spaced-out capitals are the same label without a pill.
+    const spaced = names.includes("uppercase") && entries.find((e) => /^tracking-(?:wide|wider|widest|\[)/.test(splitClass(e.token).name))
+    if (spaced) at("H16", spaced.node, `uppercase ${spaced.token}`, spaced.position)
     for (const { token, node, position } of entries) {
       const { variants, name } = splitClass(token)
+      if ((name === "bg-clip-text" && names.includes("text-transparent")) || colouredShadow.test(name)) at("H17", node, token, position)
+      if (variants.some((v) => /^(?:group-|peer-)?hover(?:$|\/)/.test(v)) && (/^-?translate-y-/.test(name) || /^scale-(?:10[1-9]|1[1-9]\d|\[1\.)/.test(name))) at("H18", node, token, position)
       // A see-through black sheet behind a dialog looks right in every theme.
       const colour = scrim && /^bg-black\/\d+$/.test(name) ? undefined : colourRule(name)
       const rule = colour ?? motionRule(name) ?? scaleRule(name, scale)
-      if (rule) at(rule, node, token, position)
+      // The one headline of a landing page may be larger than the scale of an app.
+      const headline = rule === "H6" && /^text-[4-7]xl$/.test(name) && isJsxElement(owner) && text(owner.tagName) === "h1"
+      if (rule && !headline) at(rule, node, token, position)
       if (removesOutline(name) && !focusShown && canTakeFocus(owner, variants, tokens)) at("H12", node, token, position)
     }
   }

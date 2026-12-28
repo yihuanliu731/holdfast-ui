@@ -1,13 +1,14 @@
 # Writing a component
 
-`registry/async-button` is the pattern. Copy its shape, not just its style.
+`registry/async-button` is the pattern for something that finishes a task, `registry/fine-slider` for something that is moved by hand. Copy their shape, not just their style.
 
 ```
 registry/<name>/component.tsx   what users install, one file
 registry/<name>/demo.tsx        Playground (knobs arrive as props) and fixed scenes in `demos`
 registry/<name>/meta.ts         the page, the .md, llms.txt and the Skill are generated from this
 registry/<name>/e2e.ts          the behaviour this component promises
-registry/lib/*                  shared pieces
+registry/lib/*                  shared pieces: dragging, springs, rolling numbers, the tray and the sheet
+site/src/home/scenes/<name>.tsx the little film in the gallery, and its one line of text
 ```
 
 **Imports.** Users' projects get these paths rewritten, so use exactly these forms:
@@ -27,7 +28,11 @@ registry/lib/*                  shared pieces
 - Export the props type as `<Component>Props`. Every prop of it is in `meta.ts`.
 - Comments say why, not what.
 
-**Scenes.** `normal` and `worst` are required, `empty` where it means something. `worst` holds the longest unbroken word, the longest sentence, and as many items as can really happen (1000 for lists). The shared checks in `tests/e2e/common.spec.ts` run over every scene: 320 px, 200% zoom, axe in light and dark, four difficult accents, reduced motion, 44 px targets.
+**Scenes.** `normal` and `worst` are required, `empty` where it means something. `worst` holds the longest unbroken word, the longest sentence, and as many items as can really happen (1000 for lists). The shared checks in `tests/e2e/common.spec.ts` run over every scene: 320 px, 200% zoom, axe in light and dark, 44 px targets. Four difficult accents and reduced motion are tried on the normal one.
+
+**What makes it fine.** One moment worth remembering, and that moment explains something. Everything else is quiet. It also looks good when nothing moves. It follows the hand without delay, gives a little at its ends, and survives Escape, a lost pointer and a second press. Nothing performs on arrival. Every state has been drawn: resting, hovered, pressed, focused by keyboard, dragged, working, done, failed, disabled, empty, full.
+
+**Look closely.** `node tests/shoot.mjs my-shots.mjs` takes pictures of a scene at twice the size, light next to dark, and films a change frame by frame at a tenth of its speed (`HF_PORT` is the port of the test bench). Look at the pictures before saying it is done.
 
 **Before handing in**
 

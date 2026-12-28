@@ -28,14 +28,53 @@ shadcn/ui
   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
   SOFTWARE.
 
+liquid-glass (https://github.com/bilalgursen/liquid-glass)
+  One formula in registry/lib/plate.ts, used by pour-menu: how the pull is
+  gathered at the neck between two shapes. The rest of that file is our own.
+
+  MIT License
+  Copyright (c) 2026 Bilal Abdullah Gürşen
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+
 Installed as dependencies, not copied: Base UI (MIT), React (MIT), Tailwind CSS
-(MIT), tailwind-merge (MIT), class-variance-authority (Apache-2.0), Lucide (ISC),
-Prettier (MIT), TypeScript (Apache-2.0), PostCSS (MIT).
+(MIT), cn (MIT), tailwind-merge (MIT), class-variance-authority (Apache-2.0),
+Lucide (ISC), @shadcn/registry (MIT), Prettier (MIT), TypeScript (Apache-2.0),
+PostCSS (MIT).
+
+On the website only, not in anything you install:
+  Noto Sans SC, Copyright 2014-2021 Adobe, cut down to the characters of the
+  first screen, and Geist and Geist Mono, Copyright 2024 The Geist Project Authors, all
+  SIL Open Font License 1.1 (site/src/fonts/OFL.txt).
 
 Ideas, with thanks. No code or text was taken from these:
   Emil Kowalski's skills (https://github.com/emilkowalski/skills): timings,
   reserving the width of the longest label, tests that interrupt an animation.
+  impeccable (https://github.com/pbakaus/impeccable), hallmark
+  (https://github.com/Nutlope/hallmark), taste-skill
+  (https://github.com/Leonxlnx/taste-skill), no-slop-ui
+  (https://github.com/LeoStehlik/no-slop-ui) and frontend-design in
+  https://github.com/anthropics/skills: which habits give a page away, and that
+  a page should be looked at before it is handed over.
   60fps (https://github.com/60fps-Design/plugin): the list of states a screen
   can be in, and what each owes the person looking at it.
+  Where things go (rules L1-L7): the public guidelines of Apple, Material 3,
+  Fluent 2 and Carbon, each named beside its rule.
 
 Holdfast UI is not affiliated with shadcn/ui or Base UI.

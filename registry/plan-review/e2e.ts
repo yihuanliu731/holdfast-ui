@@ -107,3 +107,16 @@ test("a press between the plan being handed over and the screen saying so does n
   await expect(run(page)).toHaveText("Running…")
   await expect(page.getByTestId("calls")).toHaveText("1")
 })
+
+test("the highlight lies exactly behind the choice, also where the page is scaled", async ({ page }) => {
+  await open(page, { c: "plan-review", demo: "driven" })
+  await page.evaluate(() => { document.querySelector<HTMLElement>("[data-slot=plan-review]")!.style.transform = "scale(0.8)" })
+  for (const name of ["Approve", "Skip"]) {
+    const button = step(page, "date field").getByRole("button", { name })
+    await button.click()
+    await expect.poll(async () => {
+      const want = (await button.boundingBox())!, got = (await step(page, "date field").locator("[data-slot=glide]").boundingBox())!
+      return Math.max(Math.abs(want.x - got.x), Math.abs(want.y - got.y), Math.abs(want.width - got.width))
+    }).toBeLessThan(1)
+  }
+})

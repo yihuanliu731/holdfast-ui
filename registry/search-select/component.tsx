@@ -2,11 +2,12 @@
 
 import * as React from "react"
 import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox"
-import { CircleAlertIcon, LoaderCircleIcon, SearchXIcon, XIcon } from "lucide-react"
+import { CircleAlertIcon, SearchXIcon, XIcon } from "lucide-react"
 import { cn } from "cn"
 
 import { Combobox, ComboboxContent, ComboboxInput, ComboboxItem, ComboboxList, ComboboxTrigger } from "@/registry/base-nova/ui/combobox"
 import { InputGroupAddon, InputGroupButton } from "@/registry/base-nova/ui/input-group"
+import { Arc, Glide } from "@/registry/base-nova/lib/holdfast-ui/animate"
 import { useLabels } from "@/registry/base-nova/lib/holdfast-ui/labels"
 import { LiveRegion } from "@/registry/base-nova/lib/holdfast-ui/live-region"
 import { motion, touch } from "@/registry/base-nova/lib/holdfast-ui/motion"
@@ -60,6 +61,13 @@ const rows: Record<Row, Entry> = {
   searching: { value: "\0searching", label: "", row: "searching" },
   empty: { value: "\0empty", label: "", row: "empty" },
   error: { value: "\0error", label: "", row: "error" },
+}
+
+/** What was typed stands out in the names it was found in. */
+function found(label: string, term: string) {
+  const at = term ? label.toLocaleLowerCase().indexOf(term.toLocaleLowerCase()) : -1
+  if (at < 0) return label
+  return <>{label.slice(0, at)}<mark className="rounded-sm bg-info-vivid/16 text-inherit">{label.slice(at, at + term.length)}</mark>{label.slice(at + term.length)}</>
 }
 
 export function SearchSelect({ value, onValueChange, selectedOption, options, onSearch, labels, id, name, placeholder, disabled, required, className, ...aria }: SearchSelectProps) {
@@ -173,29 +181,33 @@ export function SearchSelect({ value, onValueChange, selectedOption, options, on
           </InputGroupAddon>
         </ComboboxInput>
         <ComboboxContent anchor={anchor} aria-busy={status === "searching" || undefined} className={motion.popup}>
+          <div className="relative isolate overflow-hidden rounded-[inherit]">
+          <Glide to="[data-highlighted]:not([data-disabled])" watch="data-highlighted" className="rounded-md bg-accent" />
           <ComboboxList aria-label={t.options}>
             {(item: Entry) =>
               item.row ? (
                 <ComboboxItem key={item.value} value={item} data-row={item.row} className="min-h-8 pr-1.5 text-muted-foreground pointer-coarse:min-h-11">
-                  {item.row === "searching" && <><LoaderCircleIcon aria-hidden className="animate-spin motion-reduce:animate-none" />{t.searching}</>}
+                  {item.row === "searching" && <><Arc /><span className={motion.shimmer}>{t.searching}</span></>}
                   {item.row === "empty" && <><SearchXIcon aria-hidden />{t.empty}</>}
                   {item.row === "error" && (
                     <>
                       <CircleAlertIcon aria-hidden className="text-destructive" />
-                      <span className="min-w-0">{t.error} <span className="font-medium text-foreground underline underline-offset-4">{t.retry}</span></span>
+                      <span className="min-w-0 flex-1">{t.error}</span>{" "}
+                      <span className="shrink-0 rounded-md bg-foreground/8 px-2 py-0.5 text-xs font-medium text-foreground">{t.retry}</span>
                     </>
                   )}
                 </ComboboxItem>
               ) : (
-                <ComboboxItem key={item.value} value={item} disabled={item.disabled} className="min-h-8 pointer-coarse:min-h-11">
+                <ComboboxItem key={item.value} value={item} disabled={item.disabled} className="min-h-8 data-highlighted:bg-transparent pointer-coarse:min-h-11">
                   <span className="flex min-w-0 flex-col wrap-anywhere">
-                    <span>{item.label}</span>
+                    <span>{found(item.label, term)}</span>
                     {item.description && <span className="text-xs text-muted-foreground">{item.description}</span>}
                   </span>
                 </ComboboxItem>
               )
             }
           </ComboboxList>
+          </div>
         </ComboboxContent>
       </Combobox>
       <LiveRegion message={status ? t[status] : ""} />

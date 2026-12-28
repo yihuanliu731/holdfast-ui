@@ -63,5 +63,5 @@ export const meta: Meta = {
     { prop: "disabled", kind: "toggle", default: false, label: { en: "Disabled", zh: "不可用" } },
   ],
   credits: [{ name: "Base UI Combobox", url: "https://base-ui.com/react/components/combobox", note: { en: "Keyboard, popup and selection behaviour.", zh: "键盘、弹出层和选中行为。" } }],
-  changelog: [{ version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
+  changelog: [{ version: "0.3.0", date: "2026-12-28", note: { en: "The highlight slides between the names, and what you typed is marked in them.", zh: "高亮在名字之间滑动，你打的字在名字里标出来。" } }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
 }

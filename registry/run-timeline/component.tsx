@@ -1,15 +1,17 @@
 "use client"
 
 import * as React from "react"
-import { ArrowDownToLineIcon, CheckIcon, CircleDashedIcon, CircleSlashIcon, HandIcon, LoaderCircleIcon, PauseIcon, PlayIcon, XIcon } from "lucide-react"
+import { ArrowDownToLineIcon, CircleDashedIcon, CircleSlashIcon, HandIcon, PauseIcon, PlayIcon, XIcon } from "lucide-react"
 import { cn } from "cn"
 
 import { Badge } from "@/registry/base-nova/ui/badge"
 import { Button } from "@/registry/base-nova/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/registry/base-nova/ui/card"
+import { Arc, follow, Glide, Ripple, Roll, Tick, useChanged } from "@/registry/base-nova/lib/holdfast-ui/animate"
 import { useLabels } from "@/registry/base-nova/lib/holdfast-ui/labels"
 import { LiveRegion } from "@/registry/base-nova/lib/holdfast-ui/live-region"
-import { touch } from "@/registry/base-nova/lib/holdfast-ui/motion"
+import { motion, touch } from "@/registry/base-nova/lib/holdfast-ui/motion"
+import { surface } from "@/registry/base-nova/lib/holdfast-ui/surface"
 
 export const runTimelineLabels = {
   en: {
@@ -69,19 +71,37 @@ export interface RunTimelineProps {
   paused?: boolean
   /** Height of the scrolling list: a number of pixels or any CSS length. */
   maxHeight?: number | string
+  /** For a panel that has an edge of its own: no tray, no edge, no shadow. */
+  flush?: boolean
   title?: string
+  /** Where the title stands in the order of headings on the page. */
+  headingLevel?: 2 | 3 | 4
   labels?: Partial<(typeof runTimelineLabels)["en"]>
   className?: string
 }
 
 // A different shape for every status, so that colour is never the only clue.
-const looks: Record<RunStepStatus, { Icon: typeof HandIcon; node: string; bar: string; spin?: boolean }> = {
+const looks: Record<RunStepStatus, { Icon: React.ComponentType<{ className?: string }>; node: string; bar: string }> = {
   queued: { Icon: CircleDashedIcon, node: "text-muted-foreground", bar: "bg-border" },
-  running: { Icon: LoaderCircleIcon, node: "bg-info-vivid/14 text-info", bar: "bg-info-vivid animate-pulse motion-reduce:animate-none", spin: true },
+  running: { Icon: Arc, node: "bg-info-vivid/14 text-info", bar: "bg-info-vivid" },
   waiting: { Icon: HandIcon, node: "bg-warning-vivid/18 text-warning", bar: "bg-warning-vivid" },
-  done: { Icon: CheckIcon, node: "bg-success-vivid text-background", bar: "bg-success-vivid" },
+  done: { Icon: Tick, node: "bg-success-vivid text-background", bar: "bg-success-vivid" },
   failed: { Icon: XIcon, node: "bg-destructive/12 text-destructive", bar: "bg-destructive" },
   skipped: { Icon: CircleSlashIcon, node: "text-muted-foreground", bar: "bg-border" },
+}
+
+/** The mark of a step. Coming to its end it is drawn, and one ripple goes out from it. */
+function Mark({ status }: { status: RunStepStatus }) {
+  const changed = useChanged(status)
+  const { Icon, node } = looks[status]
+  const quiet = status === "queued" || status === "skipped"
+  return (
+    <span aria-hidden className={cn("relative grid size-5 shrink-0 place-items-center rounded-full transition-colors duration-300 motion-reduce:transition-none", node)}>
+      {status === "running" && <span className="absolute inset-0 animate-hf-halo rounded-full bg-info-vivid/50 motion-reduce:hidden" />}
+      {changed && (status === "done" || status === "failed" || status === "waiting") && <Ripple key={status} className={looks[status].bar} />}
+      {status === "done" ? <Tick draw={changed} className="relative size-3.5" /> : <Icon key={`icon-${status}`} className={cn("relative", quiet ? "size-4 opacity-60" : "size-3 stroke-3", changed && status !== "running" && "animate-hf-pop motion-reduce:animate-none")} />}
+    </span>
+  )
 }
 
 /** The step being worked on, or else the furthest one reached. */
@@ -135,7 +155,7 @@ function useAnnouncements(steps: RunStep[], say: (step: RunStep) => string) {
   return { polite, urgent }
 }
 
-export function RunTimeline({ steps, onPause, onResume, paused = false, maxHeight = 320, title, labels, className }: RunTimelineProps) {
+export function RunTimeline({ steps, onPause, onResume, paused = false, maxHeight = 320, flush = false, title, headingLevel = 2, labels, className }: RunTimelineProps) {
   const t = useLabels(runTimelineLabels, labels)
   const box = React.useRef<HTMLDivElement>(null)
   const rows = React.useRef(new Map<string, HTMLLIElement>())
@@ -153,9 +173,11 @@ export function RunTimeline({ steps, onPause, onResume, paused = false, maxHeigh
     const list = box.current
     const row = current === undefined ? undefined : rows.current.get(current)
     if (!list || !row) return
-    const top = row.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop
+    // `offsetTop` and not the box on the screen, which may still be on its way.
+    const top = row.offsetTop, from = list.scrollTop
     list.scrollTop = Math.max(0, top - Math.max(0, list.clientHeight - row.offsetHeight) / 2)
     lastTop.current = list.scrollTop
+    follow(list.firstElementChild as HTMLElement | null, list.scrollTop - from)
   }
 
   React.useLayoutEffect(() => {
@@ -189,30 +211,39 @@ export function RunTimeline({ steps, onPause, onResume, paused = false, maxHeigh
     if (inner.top >= outer.top - 1 && inner.bottom <= outer.bottom + 1) setFollowing(true)
   }
 
+  const Heading = `h${headingLevel}` as const
   return (
     <Card
       data-slot="run-timeline"
-      className={cn("w-full min-w-0", className)}
+      className={cn(surface.tray, "w-full min-w-0", flush && "rounded-none bg-transparent p-0 ring-0 dark:bg-transparent", className)}
       onFocus={(event) => (lastFocus.current = event.target)}
     >
-      <CardHeader className="flex flex-wrap items-center justify-between gap-2">
-        <CardTitle className="min-w-0"><h2 className="wrap-anywhere">{title ?? t.title}</h2></CardTitle>
+      <CardHeader className={cn("flex flex-wrap items-center justify-between gap-2 pt-2 pb-3", flush ? "px-0" : "px-3")}>
+        <CardTitle className="min-w-0"><Heading className="wrap-anywhere">{title ?? t.title}</Heading></CardTitle>
         <div className="flex items-center gap-2">
           {paused && <Badge variant="outline"><PauseIcon aria-hidden />{t.paused}</Badge>}
-          <span className="text-xs text-muted-foreground tabular-nums">{t.progress(done, steps.length)}</span>
+          <span className="text-xs text-muted-foreground tabular-nums"><Roll text={t.progress(done, steps.length)} /></span>
           {toggle && unfinished && (
             <Button type="button" variant="outline" size="icon-sm" aria-label={paused ? t.resume : t.pause} onClick={() => toggle()} className={touch}>
-              {paused ? <PlayIcon aria-hidden /> : <PauseIcon aria-hidden />}
+              {paused ? <PlayIcon key="play" aria-hidden className="animate-hf-pop motion-reduce:animate-none" /> : <PauseIcon key="pause" aria-hidden />}
             </Button>
           )}
         </div>
         {steps.length > 0 && steps.length <= 40 && (
           <div aria-hidden className="flex w-full basis-full gap-1 pt-1">
-            {steps.map((step) => <span key={step.id} className={cn("h-1 min-w-0 flex-1 rounded-full transition-colors duration-200 motion-reduce:transition-none", looks[step.status].bar)} />)}
+            {steps.map((step) => {
+              const quiet = step.status === "queued" || step.status === "skipped"
+              return (
+                <span key={step.id} className="relative h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-foreground/8">
+                  <span className={cn("absolute inset-0 origin-left rounded-full transition-[scale,background-color] duration-500 ease-hf-glide motion-reduce:transition-none", looks[step.status].bar, quiet ? "scale-x-0" : step.status === "running" ? "scale-x-60" : "scale-x-100")} />
+                  {step.status === "running" && !paused && <span className="absolute inset-0 animate-hf-sweep bg-linear-to-r from-transparent via-info-vivid/60 to-transparent motion-reduce:hidden" />}
+                </span>
+              )
+            })}
           </div>
         )}
       </CardHeader>
-      <CardContent className="relative min-w-0">
+      <CardContent className={cn(surface.sheet, flush && "rounded-none bg-transparent px-0 py-0 shadow-none ring-0")}>
         <div
           ref={box}
           role="region"
@@ -226,9 +257,12 @@ export function RunTimeline({ steps, onPause, onResume, paused = false, maxHeigh
           {steps.length === 0 ? (
             <p className="px-2 text-muted-foreground">{t.empty}</p>
           ) : (
+            // The highlight belongs to the list, not to a row: it moves on with the work.
+            <div className="relative isolate">
+              <Glide to="[aria-current=step]" className="rounded-lg bg-muted" />
             <ol className="flex flex-col">
               {steps.map((step, index) => {
-                const { Icon, node, spin } = looks[step.status]
+                const quiet = step.status === "queued" || step.status === "skipped"
                 return (
                   <li
                     key={step.id}
@@ -238,27 +272,30 @@ export function RunTimeline({ steps, onPause, onResume, paused = false, maxHeigh
                     }}
                     data-status={step.status}
                     aria-current={step.id === current ? "step" : undefined}
-                    className="relative flex gap-3 rounded-lg px-2 py-2 aria-[current=step]:bg-muted"
+                    className="relative flex gap-3 rounded-lg px-2 py-2"
                   >
-                    {index < steps.length - 1 && <span aria-hidden className={cn("absolute top-8 -bottom-1 left-4.5 w-px -translate-x-1/2", step.status === "done" ? "bg-success-vivid/40" : "bg-border")} />}
-                    <span aria-hidden className={cn("relative grid size-5 shrink-0 place-items-center rounded-full", node)}>
-                      <Icon className={cn(spin && "animate-spin motion-reduce:animate-none", step.status === "queued" || step.status === "skipped" ? "size-4 opacity-60" : "size-3 stroke-3")} />
-                    </span>
+                    {index < steps.length - 1 && (
+                      <span aria-hidden className="absolute top-8 -bottom-1 left-4.5 w-px -translate-x-1/2 bg-border">
+                        <span className={cn("block size-full origin-top bg-success-vivid transition-[scale] duration-500 ease-hf-glide motion-reduce:transition-none", step.status !== "done" && "scale-y-0")} />
+                      </span>
+                    )}
+                    <Mark status={step.status} />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline justify-between gap-3 leading-5">
-                        <p className={cn("min-w-0 wrap-anywhere", step.status === "queued" || step.status === "skipped" ? "text-muted-foreground" : "font-medium")}>{step.title}</p>
-                        {step.time && <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{step.time}</span>}
+                        <p className={cn("min-w-0 wrap-anywhere transition-colors duration-300 motion-reduce:transition-none", quiet ? "text-muted-foreground" : "font-medium", step.status === "running" && !paused && motion.shimmer)}>{step.title}</p>
+                        {step.time && <span className="shrink-0 text-xs text-muted-foreground tabular-nums"><Roll text={step.time} /></span>}
                       </div>
                       {/* Present from the start, so a step keeps its height when it begins. */}
                       <p className="text-xs leading-4 text-muted-foreground wrap-anywhere">
-                        <span className={cn(step.status === "running" && "text-info", step.status === "failed" && "text-destructive", step.status === "waiting" && "text-warning")}>{t[step.status]}</span>
-                        {step.detail && ` · ${step.detail}`}
+                        <span className={cn(step.status === "running" && "text-info", step.status === "failed" && "text-destructive", step.status === "waiting" && "text-warning")}><Roll text={t[step.status]} /></span>
+                        {step.detail && <> <span className="ms-1">{step.detail}</span></>}
                       </p>
                     </div>
                   </li>
                 )
               })}
             </ol>
+            </div>
           )}
         </div>
         {!following && current !== undefined && (

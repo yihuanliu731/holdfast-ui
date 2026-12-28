@@ -32,11 +32,11 @@ export const meta: Meta = {
     ],
   }],
   keyboard: [],
-  reducedMotion: { en: "The progress icon stands still.", zh: "「进行中」的图标停住不转。" },
+  reducedMotion: { en: "The progress icon stands still, and changes are there at once.", zh: "进度图标停住不转，变化直接到位。" },
   knobs: [
     { prop: "tone", kind: "choice", options: ["success", "warning", "danger", "info", "progress", "neutral"], default: "success", label: { en: "Tone", zh: "状态" } },
     { prop: "trend", kind: "choice", options: ["none", "up", "down"], default: "none", label: { en: "Trend", zh: "涨跌" } },
   ],
   credits: [],
-  changelog: [{ version: "0.2.0", date: "2026-12-23", note: {en: "New look: clearer tints, one edge.", zh: "新外观：底色更清楚，只有一道边。"} }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
+  changelog: [{ version: "0.3.0", date: "2026-12-28", note: { en: "A change of state brings its icon in, draws its tick and rolls its number.", zh: "状态一变，图标弹进来，勾画出来，数字滚过去。" } }, { version: "0.2.0", date: "2026-12-23", note: {en: "New look: clearer tints, one edge.", zh: "新外观：底色更清楚，只有一道边。"} }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
 }

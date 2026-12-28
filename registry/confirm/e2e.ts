@@ -226,11 +226,11 @@ test("keeps long button texts inside the dialog on a wide screen", async ({ page
   }
 })
 
-test("arrives in 240 ms, leaves in 160 ms, and does not move when motion is reduced", async ({ page }) => {
+test("arrives in 320 ms, leaves in 160 ms, and does not move when motion is reduced", async ({ page }) => {
   await open(page, { c: "confirm" })
   const times = () => page.evaluate(() => [...document.querySelectorAll("[data-slot=alert-dialog-overlay], [data-slot=alert-dialog-content]")].map((e) => getComputedStyle(e).animationDuration))
   await page.getByRole("button", { name: "Delete project" }).click()
-  expect(await times()).toEqual(["0.24s", "0.24s"])
+  expect(await times()).toEqual(["0.32s", "0.32s"])
   await settled(page)
   await page.keyboard.press("Escape")
   expect(await times()).toEqual(["0.16s", "0.16s"])

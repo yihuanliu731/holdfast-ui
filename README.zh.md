@@ -1,6 +1,6 @@
 # Holdfast UI
 
-<a href="https://yihuanliu731.github.io/holdfast-ui/zh/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/images/home-dark.webp"><img src=".github/images/home-light.webp" alt="首页：12 个可以直接点的组件"></picture></a>
+<a href="https://yihuanliu731.github.io/holdfast-ui/zh/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/images/home-dark.webp"><img src=".github/images/home-light.webp" alt="首页：紫色的抓抓一手抱着写着「你改的」的按钮，一手接过「新版」箱子"></picture></a>
 
 把一件事办完的 React 组件，一套 AI 能照着做的设计标准，和不会冲掉你改动的更新。
 
@@ -10,9 +10,9 @@ holdfast 是海藻抓住礁石的那个部位：水一直在流，它抓得住�
 
 ## 里面有什么
 
-**12 个组件**，都是每个产品要反复重写的那部分：会等结果的按钮、会写明失去什么的确认框、能加载能失败能为空的列表、手机上也好用的筛选。它们建在 [shadcn/ui](https://ui.shadcn.com) 和 [Base UI](https://base-ui.com) 上面，按钮、弹窗、菜单仍然用 shadcn/ui 自己的。另有五种页面版式把它们拼起来。
+**55 个组件**。有的管手感：拖到哪、刻度就在哪抬起来的滑杆，甩一下会滑行再落进格子的滚轮，列可以抓着拖的表格。有的管把事办完：会等结果的按钮、会写明失去什么的确认框、能加载能失败能为空的列表。有的给 Agent 界面用：画在同一条时间尺上的工具调用，跑完自己收好的终端输出，撤之前先让你看见会连累谁的改动记录。不带动画库、图表库、日期库、拖拽库。它们建在 [shadcn/ui](https://ui.shadcn.com) 和 [Base UI](https://base-ui.com) 上面，按钮、弹窗、菜单仍然用 shadcn/ui 自己的。另有六种页面版式把它们拼起来，从仪表盘到 Agent 工作台。
 
-**一套设计标准**：35 条编了号的规则，加一张「什么需求用什么」的对照表。能数出来的规则，由一条命令来数。
+**一套设计标准**：62 条编了号的规则，加一张「什么需求用什么」的对照表。能数出来的规则，由一条命令来数。
 
 **一个 Skill**，把这两样教给 Claude Code 等能读 Skill 的工具。放进项目、提交，以后用平常话提需求就行。
 
@@ -34,7 +34,7 @@ npx shadcn@latest add @holdfast-ui/confirm
 ## 把标准交给你的 AI
 
 ```sh
-npx github:yihuanliu731/holdfast-ui#v0.2.0 init
+npx github:yihuanliu731/holdfast-ui#v0.3.0 init
 ```
 
 它先列出要改什么，问过你才动手：一个锁定到某次提交的开发依赖、`.agents/skills` 里的 Skill、让 Claude Code 找得到它的链接、`AGENTS.md` 里一小段规则（有 `CLAUDE.md` 的话也写）。加 `--theme` 会把整站换成我们的配色，加 `--ci` 会检查每个合并请求。`uninit` 可以全部拆掉。

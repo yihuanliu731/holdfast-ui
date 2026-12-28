@@ -4,7 +4,8 @@ import { useLocale } from "@/registry/base-nova/lib/holdfast-ui/labels"
 import { href, useT } from "../lib/i18n"
 import { Code } from "../parts/code"
 import { Docs, line, rows, Steps } from "../parts/docs"
-import { link, PageHeader, Rich, Section } from "../parts/rich"
+import { More, Rich, Section } from "../parts/rich"
+import { Cover } from "../parts/cover"
 
 export default function Updates() {
   const t = useT()
@@ -20,7 +21,7 @@ export default function Updates() {
     [t("settle a conflict, or --theirs, --edited", "处理冲突，也可以用 --theirs、--edited"), "resolve button --mine"],
   ].map(([note, command]) => `# ${note}\n${CLI} ${command}`).join("\n\n")
   const others = [
-    ["regpick", t("The most complete of the three. Works with any registry. Merges line by line.", "三个里最完整，任何源都能用。按行合并。")],
+    ["regpick", t("Works with any registry. Merges line by line.", "任何源都能用。按行合并。")],
     ["wingo-ui", t("Updates the components it installed itself.", "只管自家装的组件。")],
     ["shadcn-sync", t("Covers single files from the official registry, with a plain git merge.", "只管官方源的单文件组件，用普通的 git 合并。")],
     ["holdfast-ui", t("Any registry in shadcn format, any style. Merges class by class inside a line.", "任何 shadcn 格式的源、任何样式。同一行里按类名合并。")],
@@ -34,13 +35,9 @@ export default function Updates() {
     "all of these": t("All of these", "以上全部"),
   }
   return (
-    <Docs contents={[["commands", t("Commands", "命令")], ["how", t("Three versions, one result", "三个版本，合成一个")], ["measured", t("How often it works by itself", "多少能自动合好")], ["stops", t("When it stops and asks", "什么时候停下来问你")], ["limits", t("Limits", "限制")], ["others", t("Other tools for this", "同类工具")]]}>
-      <PageHeader title={t("How updates work", "更新是怎么回事")}>
+    <Docs cover={<Cover title={t("How updates work", "怎么吃到更新")} actions={<More href={`${href(locale)}#try-merge`}>{t("See one merged on the home page", "首页有一个合好的实例")}</More>}>
         {t("The components are files in your project, so you edit them. Then upstream changes, and you want both.", "组件是你项目里的文件，你会改它。后来上游也改了，你两边都想要。")}
-      </PageHeader>
-      <p className="-mt-8 text-sm">
-        <a className={link} href={`${href(locale)}#try-merge`}>{t("See one merged on the home page", "首页有一个合好的实例")}</a>
-      </p>
+      </Cover>} contents={[["commands", t("Commands", "命令")], ["how", t("Three versions, one result", "三个版本，合成一个")], ["measured", t("How often it works by itself", "多少能自动合好")], ["stops", t("When it stops and asks", "什么时候停下来问你")], ["limits", t("Limits", "限制")], ["others", t("Other tools for this", "同类工具")]]}>
       <Section id="commands" title={t("Commands", "命令")}>
         <Code code={commands} label={t("Update commands", "更新命令")} wrap>{commands}</Code>
       </Section>

@@ -51,7 +51,7 @@ export const meta: Meta = {
     { keys: "Enter / Space", does: { en: "Presses a button. Held-down repeats are ignored, and so is any press within half a second of the card appearing or moving.", zh: "按下按钮。按住不放的重复按键无效；卡片刚出现或刚挪过位置的半秒内按了也无效。" } },
     { keys: "Enter (reason field)", does: { en: "Denies with that reason. Escape closes the field.", zh: "带着理由拒绝；Esc 收起输入框。" } },
   ],
-  reducedMotion: { en: "The spinner stands still.", zh: "转圈图标停住不转。" },
+  reducedMotion: { en: "The card changes into its record at once. The dot, the caret and the glow stand still.", zh: "卡片直接变成记录，圆点、光标、光晕都不动。" },
   knobs: [
     { prop: "outcome", kind: "choice", options: ["success", "failure"], default: "success", label: { en: "Outcome", zh: "结果" } },
     { prop: "delay", kind: "range", min: 0, max: 4000, step: 200, unit: "ms", default: 900, label: { en: "Takes", zh: "耗时" } },
@@ -60,5 +60,5 @@ export const meta: Meta = {
   credits: [
     { name: "OpenAI Codex CLI", url: "https://github.com/openai/codex", note: { en: "Do not let typing turn into approval; write the scope of “don’t ask again”.", zh: "别让打字变成批准；「以后别问」要写明范围。" } },
   ],
-  changelog: [{ version: "0.2.0", date: "2026-12-23", note: {en: "New look: the command in a terminal, risks set apart. A fast second press can no longer approve twice.", zh: "新外观：命令放进终端样式的框，风险单独标出来。 手快多点一下，不会再批两次。"} }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
+  changelog: [{ version: "0.3.0", date: "2026-12-28", note: { en: "The answered card folds up into its record, with a tick that is drawn, and the cards below move up. Content on a sheet, buttons on the tray.", zh: "批准后整张卡收拢成一条记录，勾是画出来的，下面的卡跟着补位。内容在白板上，按钮在托盘里。" } }, { version: "0.2.0", date: "2026-12-23", note: {en: "New look: the command in a terminal, risks set apart. A fast second press can no longer approve twice.", zh: "新外观：命令放进终端样式的框，风险单独标出来。 手快多点一下，不会再批两次。"} }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
 }

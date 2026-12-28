@@ -66,7 +66,7 @@ test("lists every error after a failed submit and moves focus to the list", asyn
   await page.getByRole("textbox", { name: "Name" }).focus()
   await page.keyboard.press("Enter")
   await expect(summary).toBeFocused()
-  await expect(summary.getByRole("link")).toHaveText(["Name — Enter a name.", "Note — Write at least 3 characters."])
+  await expect(summary.getByRole("link")).toHaveText(["Name Enter a name.", "Note Write at least 3 characters."])
 })
 
 test("jumps from a listed error to its field by keyboard", async ({ page, browserName }) => {

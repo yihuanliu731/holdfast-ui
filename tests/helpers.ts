@@ -15,7 +15,7 @@ export async function open(page: Page, { c, demo = "normal", dark, accent, local
 
 /** Waits for everything that is still arriving. Half-faded text and half-grown buttons measure wrong. */
 export async function settled(page: Page) {
-  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => {}))))
+  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.playState !== "paused" && a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => {}))))
 }
 
 /** The keyboard user is still somewhere, not back at the top of the page. */
@@ -34,11 +34,19 @@ export async function expectNoOverflow(page: Page) {
 }
 
 export async function expectAxeClean(page: Page) {
-  await settled(page)
-  // A framed page is a page of its own, and is checked on its own address.
-  // Base UI's focus guards are nameless buttons in WebKit, on purpose.
-  const { violations } = await new AxeBuilder({ page }).exclude("[data-base-ui-focus-guard]").exclude("iframe").disableRules(["region", "page-has-heading-one"]).analyze()
-  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ") + " " + (n.any[0]?.message ?? "")).slice(0, 3).join(" | ")}`)).toEqual([])
+  let found: string[] = []
+  // A page that works by itself changes while it is being read, and a colour on its way to another
+  // is no finding. What is still wrong after coming to rest three times is.
+  for (let look = 0; look < 3; look++) {
+    await settled(page)
+    // A framed page is a page of its own, and is checked on its own address.
+    // Base UI's focus guards are nameless buttons in WebKit, on purpose.
+    const { violations } = await new AxeBuilder({ page }).exclude("[data-base-ui-focus-guard]").exclude("iframe").disableRules(["region", "page-has-heading-one"]).analyze()
+    found = violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ") + " " + (n.any[0]?.message ?? "")).slice(0, 3).join(" | ")}`)
+    if (!violations.some((v) => v.id === "color-contrast")) break
+    await page.waitForTimeout(400)
+  }
+  expect(found).toEqual([])
 }
 
 /** Everything that can be pressed is at least 44 by 44, counting a label around it. */

@@ -152,11 +152,11 @@ test("fits its own content at 320 px, with the footer still on screen", async ({
   await expect(dialog(page).getByRole("button", { name: "Save" })).toBeInViewport({ ratio: 1 })
 })
 
-test("arrives in 240 ms, leaves in 160 ms, and does not move when motion is reduced", async ({ page }) => {
+test("arrives in 320 ms, leaves in 160 ms, and does not move when motion is reduced", async ({ page }) => {
   await open(page, { c: "adaptive-dialog", demo: "side" })
   const times = () => page.evaluate(() => [...document.querySelectorAll("[data-slot=dialog-overlay], [data-slot=dialog-content]")].map((e) => getComputedStyle(e).animationDuration))
   await trigger(page).click()
-  expect(await times()).toEqual(["0.24s", "0.24s"])
+  expect(await times()).toEqual(["0.32s", "0.32s"])
   await box(page)
   await page.keyboard.press("Escape")
   expect(await times()).toEqual(["0.16s", "0.16s"])

@@ -3,7 +3,8 @@ import { OldSites, Trial } from "../home/trials"
 import { useT } from "../lib/i18n"
 import { Command } from "../parts/code"
 import { Docs, line, rows, Steps } from "../parts/docs"
-import { PageHeader, Rich, Section } from "../parts/rich"
+import { Rich, Section } from "../parts/rich"
+import { Cover } from "../parts/cover"
 
 export default function Skill() {
   const t = useT()
@@ -13,17 +14,16 @@ export default function Skill() {
     ["audit", t("Counts the places that break the standard and says what to write instead.", "数出不合标准的地方，说明该换成什么。"), t("After writing. Put it in CI to block merges.", "写完以后；接进 CI 才会拦合并。")],
   ]
   return (
-    <Docs contents={[["setup", t("Put it in your project", "放进项目")], ["layers", t("Three layers", "分三层")], ["existing", t("Bringing an existing site over", "改造已有网站")], ["old-sites", t("Three sites, before and after", "三个网站改前改后")], ["trial", t("With and without", "装和没装的对比")]]}>
-      <PageHeader title="Skill">
-        {t("Put it in your project and commit it. After that, the AI writing your interface follows the standard and reaches for these components without being told each time.", "下载到项目里，和代码一起提交。以后让 AI 写界面，它照这套标准做、用这些组件，不用每次交代。")}
-      </PageHeader>
-      <p className="-mt-8 text-sm text-muted-foreground">{t("A Skill is a set of instructions. An AI may not follow it every time, which is why there is also a check that reads the code.", "Skill 是一份说明，AI 不一定每次都听，所以另外配了一个读代码的检查命令。")}</p>
+    <Docs cover={<Cover title="Skill">
+        {t("Put it in your project and commit it. The AI writing your interface then reads the standard and these components by itself, without being told each time.", "下载到项目里，和代码一起提交。以后让 AI 写界面，它自己会读到这套标准和这些组件，不用每次交代。")}
+      </Cover>} contents={[["setup", t("Put it in your project", "放进项目")], ["layers", t("Three layers", "分三层")], ["existing", t("Bringing an existing site over", "改造已有网站")], ["old-sites", t("Three sites, before and after", "三个网站，改前改后")], ["trial", t("With and without", "装和没装的对比")]]}>
+      <p className="max-w-2xl text-base text-muted-foreground">{t("A Skill is a set of instructions. An AI may not follow it every time, which is why there is also a check that reads the code.", "Skill 是一份说明，AI 不一定每次都听，所以另外配了一个读代码的检查命令。")}</p>
       <Section id="setup" title={t("Put it in your project", "放进项目")}>
         <p className="text-sm">{t("It prints what it will add and change, and waits for a yes.", "先打印要新增和改动的清单，确认后才动手。")}</p>
         <Command label={t("Set up with init", "用 init 放进项目")}>{`${CLI} init`}</Command>
         <p className="text-sm">{t("The Skill alone. Adding components, the check and updates need the command, and your AI will ask you before fetching it:", "只要 Skill。装组件、检查和更新要用到命令，AI 会先问你再去取：")}</p>
         <Command label={t("Add only the Skill", "只装 Skill")}>{skillsAdd}</Command>
-        <p className="text-sm text-muted-foreground"><Rich>{t("`uninit` takes out what `init` put in. Component source you installed stays, it is yours.", "`uninit` 把 `init` 放进去的东西拆掉。装过的组件源码是你的，默认留下。")}</Rich></p>
+        <p className="text-sm text-muted-foreground"><Rich>{t("`uninit` takes out what `init` put in. Component source you installed stays, it is yours.", "`uninit` 把 `init` 放进去的东西拆掉。装过的组件源码是你的，会留下。")}</Rich></p>
       </Section>
       <Section id="layers" title={t("Three layers", "分三层")}>
         <dl className={rows}>

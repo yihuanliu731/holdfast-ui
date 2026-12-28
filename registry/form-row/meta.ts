@@ -5,7 +5,7 @@ export const meta: Meta = {
   title: { en: "Form row", zh: "一行表单" },
   summary: {
     en: "A label, a hint, a control and its error, wired together for screen readers. The line for the error is reserved, so the page does not jump when one appears.",
-    zh: "标签、说明、输入框和报错，读屏软件也能对上。报错的那一行提前留好，出现时页面不会跳。",
+    zh: "标签、说明、输入框和报错，读屏软件也认得。报错的那一行提前留好，出现时页面不会跳。",
   },
   group: "finish",
   requires: ["label"],
@@ -56,12 +56,12 @@ import { Input } from "@/components/ui/input"
     { keys: "Tab", does: { en: "From the error list, goes through the listed errors. In Safari use Option+Tab unless full keyboard access is on.", zh: "在错误列表里逐条移动。Safari 默认要按 Option+Tab。" } },
     { keys: "Enter", does: { en: "On a listed error, moves focus to its field.", zh: "在某条错误上按，焦点跳到对应输入框。" } },
   ],
-  reducedMotion: { en: "Nothing moves.", zh: "本来就没有动画。" },
+  reducedMotion: { en: "The error is simply there.", zh: "报错直接出现。" },
   knobs: [
     { prop: "labelPosition", kind: "choice", options: ["top", "left", "apart"], default: "top", label: { en: "Label", zh: "标签位置" } },
     { prop: "required", kind: "toggle", default: true, label: { en: "Required", zh: "必填" } },
     { prop: "showError", kind: "toggle", default: false, label: { en: "Show an error", zh: "显示报错" } },
   ],
   credits: [{ name: "GOV.UK Design System, error summary", url: "https://design-system.service.gov.uk/components/error-summary/", note: { en: "List the errors at the top, link each to its field, and move focus there.", zh: "在顶部列出错误，逐条链到输入框，焦点移过去。" } }],
-  changelog: [{ version: "0.2.0", date: "2026-12-23", note: { en: "New: `labelPosition=\"apart\"` for settings.", zh: "新增 `labelPosition=\"apart\"`，给设置页用。" } }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
+  changelog: [{ version: "0.3.0", date: "2026-12-28", note: { en: "An error drops in under the field, which shakes its head once.", zh: "报错从输入框下面落出来，框轻轻摇一下。" } }, { version: "0.2.0", date: "2026-12-23", note: { en: "New: `labelPosition=\"apart\"` for settings.", zh: "新增 `labelPosition=\"apart\"`，给设置页用。" } }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
 }

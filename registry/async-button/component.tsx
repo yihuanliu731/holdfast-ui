@@ -1,10 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { CheckIcon, LoaderCircleIcon, RotateCcwIcon } from "lucide-react"
+import { RotateCcwIcon } from "lucide-react"
 import { cn } from "cn"
 
 import { Button } from "@/registry/base-nova/ui/button"
+import { Arc, Tick } from "@/registry/base-nova/lib/holdfast-ui/animate"
 import { useLabels } from "@/registry/base-nova/lib/holdfast-ui/labels"
 import { LiveRegion } from "@/registry/base-nova/lib/holdfast-ui/live-region"
 import { touch } from "@/registry/base-nova/lib/holdfast-ui/motion"
@@ -15,6 +16,8 @@ export const asyncButtonLabels = {
 }
 
 export type AsyncButtonStatus = "idle" | "pending" | "success" | "error"
+
+const order: AsyncButtonStatus[] = ["idle", "pending", "success", "error"]
 
 export interface AsyncButtonProps extends Omit<React.ComponentProps<typeof Button>, "onClick" | "size" | "disabled" | "render"> {
   /** The work to do. The button follows the promise it returns. */
@@ -37,6 +40,12 @@ export function AsyncButton({ action, status: controlled, onStatusChange, onErro
   const status = controlled ?? own
   const running = React.useRef(false)
   const [runs, setRuns] = React.useState(0)
+  const [seen, setSeen] = React.useState(status)
+  const [failedNow, setFailedNow] = React.useState(false)
+  if (seen !== status) {
+    setSeen(status)
+    setFailedNow(status === "error")
+  }
   const finished = React.useRef(-Infinity)
   const mounted = React.useRef(false)
   const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -82,10 +91,11 @@ export function AsyncButton({ action, status: controlled, onStatusChange, onErro
   }
 
   const pending = status === "pending"
+  const at = order.indexOf(status)
   const faces: Record<AsyncButtonStatus, React.ReactNode> = {
     idle: children,
-    pending: <><LoaderCircleIcon aria-hidden className="animate-spin motion-reduce:animate-none" />{t.pending}</>,
-    success: <><CheckIcon aria-hidden />{t.success}</>,
+    pending: <><Arc />{t.pending}</>,
+    success: <><Tick draw={status === "success"} />{t.success}</>,
     error: <><RotateCcwIcon aria-hidden />{t.error}</>,
   }
 
@@ -104,17 +114,32 @@ export function AsyncButton({ action, status: controlled, onStatusChange, onErro
           if (pending || running.current) return event.preventDefault()
           void run()
         }}
-        className={cn(touch, "aria-disabled:cursor-progress aria-disabled:opacity-80", size === "touch" && "h-11 px-5 text-base", className)}
+        className={cn(
+          touch,
+          "relative overflow-hidden aria-disabled:cursor-progress",
+          // Only a press that failed shakes its head, not a button that is drawn in that state.
+          failedNow && "animate-hf-nudge motion-reduce:animate-none",
+          size === "touch" && "h-11 px-5 text-base",
+          className
+        )}
         {...props}
       >
         {/* All faces share one cell, so the button is always as wide as its longest text. */}
         <span className="grid">
-          {(Object.keys(faces) as AsyncButtonStatus[]).map((face) => (
-            <span key={face} className={cn("col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5", face !== status && "invisible")}>
+          {order.map((face, i) => (
+            // They take turns like the lines of a departure board: the old one leaves upwards, the next comes from below.
+            <span
+              key={face}
+              className={cn(
+                "col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 transition-[opacity,translate,filter,visibility] ease-hf-glide motion-reduce:transition-none",
+                face === status ? "duration-400" : cn("invisible opacity-0 blur-xs duration-150", i < at ? "-translate-y-[0.8em]" : "translate-y-[0.8em]")
+              )}
+            >
               {faces[face]}
             </span>
           ))}
         </span>
+        {pending && <span aria-hidden className="absolute inset-0 animate-hf-sweep bg-linear-to-r from-transparent via-current/15 to-transparent motion-reduce:hidden" />}
       </Button>
       <LiveRegion message={status === "success" ? t.success : status === "error" ? t.failed : ""} urgent={false} />
     </>

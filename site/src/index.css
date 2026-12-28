@@ -14,6 +14,8 @@
 @theme inline {
   --font-sans: "Geist Variable", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
   --font-heading: var(--font-sans);
+  /* Headings are the text, larger and heavier: one page, one hand. */
+  --font-display: var(--font-sans);
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --color-background: var(--background); --color-foreground: var(--foreground); --color-card: var(--card); --color-card-foreground: var(--card-foreground); --color-popover: var(--popover); --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary); --color-primary-foreground: var(--primary-foreground); --color-secondary: var(--secondary); --color-secondary-foreground: var(--secondary-foreground); --color-muted: var(--muted); --color-muted-foreground: var(--muted-foreground);
@@ -26,4 +28,31 @@
 @layer base {
   * { @apply border-border outline-ring/50; }
   body { @apply bg-background text-foreground font-sans antialiased; line-height: 1.55; }
+}
+
+/*
+ * The site's own colours. They belong to the site, not to the components. Yellow is always
+ * what you changed, purple is what comes from upstream, and the one who marks your place.
+ */
+:root {
+  --mark: #5b45ff;
+  --mine: #e89e00;
+  --good: #14805a;
+  --bad: #ff6a3d;
+  /* That can be read as text. */
+  --bad-ink: #b83c12;
+  /* The ground that examples stand on. */
+  --foam: color-mix(in oklab, var(--mark), white 95%);
+}
+.dark {
+  --mark: #8f7dff;
+  --mine: #ffc61a;
+  --bad-ink: #ff9a78;
+  --foam: color-mix(in oklab, var(--mark), var(--background) 95%);
+}
+@utility font-display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  &:lang(zh) { letter-spacing: 0; }
 }

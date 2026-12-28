@@ -1,10 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { XIcon } from "lucide-react"
+import { CheckIcon, ChevronsUpDownIcon, SearchIcon, XIcon } from "lucide-react"
 import { cn } from "cn"
 
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/registry/base-nova/ui/breadcrumb"
 import { Button } from "@/registry/base-nova/ui/button"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/registry/base-nova/ui/dropdown-menu"
+import { Kbd } from "@/registry/base-nova/ui/kbd"
 import {
   Sidebar,
   SidebarContent,
@@ -22,6 +25,7 @@ import {
   useSidebar,
 } from "@/registry/base-nova/ui/sidebar"
 import { confirm, ConfirmHost } from "@/registry/base-nova/components/holdfast-ui/confirm"
+import { Glide, still } from "@/registry/base-nova/lib/holdfast-ui/animate"
 import { useLabels } from "@/registry/base-nova/lib/holdfast-ui/labels"
 import { touch } from "@/registry/base-nova/lib/holdfast-ui/motion"
 
@@ -31,6 +35,8 @@ export const pageShellLabels = {
     navigation: "Main",
     menu: "Menu",
     closeMenu: "Close menu",
+    workspaces: "Workspaces",
+    search: "Search",
     discardTitle: "Discard your changes?",
     discardBody: "What you changed on this page has not been saved.",
     discard: "Discard changes",
@@ -41,6 +47,8 @@ export const pageShellLabels = {
     navigation: "主导航",
     menu: "菜单",
     closeMenu: "关闭菜单",
+    workspaces: "切换工作区",
+    search: "搜索",
     discardTitle: "放弃这些改动？",
     discardBody: "这一页改过的内容还没有保存。",
     discard: "放弃改动",
@@ -54,6 +62,10 @@ export interface PageShellNavItem {
   icon?: React.ReactNode
   /** A short count or word at the end of the row. */
   badge?: React.ReactNode
+  /** The badge counts what waits for the person: it stands out from the plain numbers. */
+  waiting?: boolean
+  /** For a pinned thing instead of an icon: a mark for how it is doing. Its word stands at the end of the row, unless all is well. */
+  state?: { tone: "success" | "progress" | "warning" | "danger" | "neutral"; label: string }
 }
 
 export interface PageShellNavGroup {
@@ -62,27 +74,43 @@ export interface PageShellNavGroup {
 }
 
 export interface PageShellProps {
-  /** The name or logo at the top of the sidebar. */
+  /** The name or logo at the top of the sidebar, or a `ShellWorkspace` to switch between several. */
   brand: React.ReactNode
+  /** Below the brand: a `ShellSearch`, on its own or as the `trigger` of a `command-menu`. */
+  search?: React.ReactNode
   nav: PageShellNavGroup[]
   /** The path of the page being shown. An item also counts as current for the pages under it. */
   current?: string
   /** For your router's link: `(item) => <Link to={item.href} />`. */
   renderLink?: (item: PageShellNavItem) => React.ReactElement<Record<string, unknown>>
-  /** Bottom of the sidebar, for example the signed-in account. */
+  /** Above the footer: a `ShellUsage`, or how long the trial still runs. */
+  usage?: React.ReactNode
+  /** Bottom of the sidebar, for example a `ShellAccount`. */
   footer?: React.ReactNode
-  /** Left side of the top bar, for example a breadcrumb. The current item’s name without it. */
+  /** What is left of the sidebar when it is closed: nothing, or its icons. */
+  collapse?: "hide" | "icons"
+  /** Where the page belongs, from the top down. The last one is the page itself. */
+  trail?: { label: string; href?: string }[]
+  /** Left side of the top bar, for example a breadcrumb. The trail without it, or else the current item’s name. */
   location?: React.ReactNode
   /** Right side of the top bar. */
   actions?: React.ReactNode
-  /** What the page is for: a form (640 px), one thing in detail (960 px) or a list (1200 px). */
-  width?: "form" | "detail" | "list"
+  /** What the page is for: a form (672 px), one thing in detail (896 px) or a list (1152 px). Or by size: `narrow` (768 px), `wide` (1280 px), `full`, and `bleed` for a page that draws up to the edges itself. */
+  width?: "form" | "detail" | "list" | "narrow" | "wide" | "full" | "bleed"
   children: React.ReactNode
   labels?: Partial<(typeof pageShellLabels)["en"]>
   className?: string
 }
 
-const widths = { form: "max-w-2xl", detail: "max-w-4xl", list: "max-w-6xl" }
+const widths = { form: "max-w-2xl", narrow: "max-w-3xl", detail: "max-w-4xl", list: "max-w-6xl", wide: "max-w-7xl", full: "", bleed: "flex-1 gap-0" }
+/** Dot, ring, square, diamond: the shapes differ too, not only the colours. */
+const marks = {
+  success: "rounded-full bg-success-vivid",
+  progress: "rounded-full border-2 border-info-vivid",
+  warning: "bg-warning-vivid",
+  danger: "rotate-45 bg-destructive",
+  neutral: "rounded-full border-2 border-muted-foreground/50",
+}
 
 /** The longest `href` that is the current path or one of its parents. */
 function currentHref(nav: PageShellNavGroup[], current: string | undefined) {
@@ -93,11 +121,13 @@ function currentHref(nav: PageShellNavGroup[], current: string | undefined) {
     .sort((a, b) => b.href.length - a.href.length)[0]
 }
 
-function Navigation({ brand, nav, footer, active, renderLink, t }: Pick<PageShellProps, "brand" | "nav" | "footer" | "renderLink"> & { active: PageShellNavItem | undefined; t: (typeof pageShellLabels)["en"] }) {
+type NavigationProps = Pick<PageShellProps, "brand" | "search" | "nav" | "usage" | "footer" | "renderLink"> & { collapse: "hide" | "icons"; active: PageShellNavItem | undefined; t: (typeof pageShellLabels)["en"] }
+
+function Navigation({ brand, search, nav, usage, footer, collapse, active, renderLink, t }: NavigationProps) {
   const { isMobile, setOpenMobile } = useSidebar()
   return (
-    <Sidebar>
-      <SidebarHeader className="flex-row items-center gap-2 px-4 py-3">
+    <Sidebar collapsible={collapse === "icons" ? "icon" : "offcanvas"}>
+      <SidebarHeader className="flex-row items-center gap-2 px-4 py-3 has-data-shell-row:min-h-14 has-data-shell-row:px-2 has-data-shell-row:py-2 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-2">
         <div className="flex min-h-7 min-w-0 flex-1 items-center gap-2 text-base font-semibold wrap-anywhere">{brand}</div>
         {/* The drawer has no close button of its own, and a touch screen reader has no Escape. */}
         {isMobile && (
@@ -106,26 +136,29 @@ function Navigation({ brand, nav, footer, active, renderLink, t }: Pick<PageShel
           </Button>
         )}
       </SidebarHeader>
+      {search && <div className="px-2 pb-1">{search}</div>}
       <SidebarContent>
         <nav aria-label={t.navigation}>
           {nav.map((group, index) => (
             <SidebarGroup key={group.label ?? index}>
               {group.label && <SidebarGroupLabel>{group.label}</SidebarGroupLabel>}
               <SidebarGroupContent>
-                <SidebarMenu className="gap-1">
+                <SidebarMenu className="gap-0.5">
                   {group.items.map((item) => (
                     <SidebarMenuItem key={item.href}>
                       <SidebarMenuButton
                         isActive={item === active}
                         aria-current={item === active ? "page" : undefined}
+                        tooltip={collapse === "icons" ? (item.state ? `${item.label}, ${item.state.label}` : item.label) : undefined}
                         render={renderLink ? renderLink(item) : <a href={item.href} />}
                         onClick={() => setOpenMobile(false)}
-                        className={cn(touch, item.badge !== undefined && "pr-10")}
+                        className={cn(touch, "[&>svg]:text-muted-foreground data-active:[&>svg]:text-current", item.badge !== undefined && "pr-10")}
                       >
-                        {item.icon}
+                        {item.state ? <span aria-hidden className="grid size-4 shrink-0 place-items-center"><span className={cn("size-2", marks[item.state.tone])} /></span> : item.icon}
                         <span>{item.label}</span>
+                        {item.state && (item.state.tone === "success" ? <span className="sr-only">{item.state.label}</span> : <span className={cn("ms-auto shrink-0 text-xs font-normal", item.state.tone === "danger" ? "text-destructive" : "text-muted-foreground")}>{item.state.label}</span>)}
                       </SidebarMenuButton>
-                      {item.badge !== undefined && <SidebarMenuBadge className="pointer-coarse:top-3!">{item.badge}</SidebarMenuBadge>}
+                      {item.badge !== undefined && <SidebarMenuBadge className={cn("pointer-coarse:top-3!", item.waiting ? "rounded-full bg-warning-vivid/18 px-1.5 text-warning! ring-1 ring-warning-vivid/30 ring-inset" : "text-muted-foreground")}>{item.badge}</SidebarMenuBadge>}
                     </SidebarMenuItem>
                   ))}
                 </SidebarMenu>
@@ -134,13 +167,14 @@ function Navigation({ brand, nav, footer, active, renderLink, t }: Pick<PageShel
           ))}
         </nav>
       </SidebarContent>
-      {footer && <SidebarFooter className="border-t border-sidebar-border px-4 py-3">{footer}</SidebarFooter>}
+      {usage && <div className="p-2">{usage}</div>}
+      {footer && <SidebarFooter className={cn("border-t border-sidebar-border px-4 py-3 has-data-shell-row:min-h-14 has-data-shell-row:justify-center has-data-shell-row:p-2", collapse === "icons" && "group-data-[collapsible=icon]:px-2")}>{footer}</SidebarFooter>}
     </Sidebar>
   )
 }
 
 /** The one frame around every page: sidebar, top bar and content. */
-export function PageShell({ brand, nav, current, renderLink, footer, location, actions, width = "detail", children, labels, className }: PageShellProps) {
+export function PageShell({ brand, search, nav, current, renderLink, usage, footer, collapse = "hide", trail, location, actions, width = "detail", children, labels, className }: PageShellProps) {
   const t = useLabels(pageShellLabels, labels)
   const mainId = React.useId()
   const main = React.useRef<HTMLElement>(null)
@@ -159,14 +193,15 @@ export function PageShell({ brand, nav, current, renderLink, footer, location, a
       >
         {t.skip}
       </a>
-      <Navigation brand={brand} nav={nav} footer={footer} active={active} renderLink={renderLink} t={t} />
+      <Navigation {...{ brand, search, nav, usage, footer, collapse, active, renderLink, t }} />
       <div data-slot="page-shell" className="flex min-w-0 flex-1 flex-col bg-background">
-        <header className="sticky top-0 z-10 flex min-h-12 items-center gap-2 border-b bg-background/85 px-4 py-2 backdrop-blur-md sm:px-6">
+        <header className="sticky top-0 z-10 flex min-h-12 items-center gap-2 border-b bg-background px-4 py-2 sm:px-6">
           <SidebarTrigger aria-label={t.menu} className={cn(touch, "-ml-1.5 shrink-0")} />
-          <div className="min-w-0 flex-1 truncate text-sm font-medium">{location ?? active?.label}</div>
+          <div className="min-w-0 flex-1 truncate text-sm font-medium">{location ?? (trail ? <Trail items={trail} renderLink={renderLink} /> : active?.label)}</div>
           {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
         </header>
-        <main ref={main} id={mainId} tabIndex={-1} className="flex min-w-0 flex-1 flex-col p-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset sm:p-6 lg:p-8">
+        {/* It ends with as much room as a floating `main-action` needs, and with none while nothing floats. */}
+        <main ref={main} id={mainId} tabIndex={-1} className={cn("flex min-w-0 flex-1 flex-col outline-none **:scroll-mt-16 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset", width !== "bleed" && "p-4 after:block after:h-(--main-action-space,0px) after:shrink-0 sm:p-6 lg:p-8")}>
           <div data-slot="page-content" data-width={width} className={cn("mx-auto flex w-full min-w-0 flex-col gap-6", widths[width])}>
             {children}
           </div>
@@ -174,6 +209,158 @@ export function PageShell({ brand, nav, current, renderLink, footer, location, a
       </div>
       <ConfirmHost />
     </SidebarProvider>
+  )
+}
+
+function Trail({ items, renderLink }: { items: NonNullable<PageShellProps["trail"]>; renderLink: PageShellProps["renderLink"] }) {
+  const last = items.length - 1
+  return (
+    <Breadcrumb>
+      <BreadcrumbList className="flex-nowrap">
+        {items.map(({ label, href }, i) => (
+          <React.Fragment key={`${i} ${label}`}>
+            {/* On a phone there is room for the page itself. The way up is in the menu. */}
+            {i > 0 && <BreadcrumbSeparator className="hidden sm:block" />}
+            <BreadcrumbItem className={cn("min-w-0", i < last && "hidden sm:inline-flex")}>
+              {i === last ? <BreadcrumbPage className="truncate font-medium">{label}</BreadcrumbPage> : href ? <BreadcrumbLink className={cn(touch, "truncate rounded-sm pointer-coarse:inline-flex pointer-coarse:items-center pointer-coarse:justify-center")} render={renderLink ? renderLink({ label, href }) : <a href={href} />}>{label}</BreadcrumbLink> : <span className="truncate">{label}</span>}
+            </BreadcrumbItem>
+          </React.Fragment>
+        ))}
+      </BreadcrumbList>
+    </Breadcrumb>
+  )
+}
+
+/** A row that opens a menu, the same at the top and at the bottom of the sidebar. Closed to icons, only its mark is left. */
+const shellRow = "h-10 gap-2.5 px-2 pointer-coarse:min-h-11 [&>svg]:text-muted-foreground"
+
+function RowText({ name, detail }: { name: string; detail?: string }) {
+  return (
+    <span className="grid min-w-0 flex-1 text-start leading-tight">
+      <span className="truncate text-sm font-medium">{name}</span>
+      {detail && <span className="truncate text-xs font-normal text-muted-foreground">{detail}</span>}
+    </span>
+  )
+}
+
+export interface ShellWorkspaceProps {
+  /** `mark` is a small picture or icon of 28 px. */
+  workspaces: { id: string; name: string; detail?: string; mark?: React.ReactNode }[]
+  value: string
+  onValueChange: (id: string) => void
+  /** More menu items below the list, for example “New workspace”. */
+  children?: React.ReactNode
+  labels?: Partial<(typeof pageShellLabels)["en"]>
+}
+
+/** For `brand`: the workspace that is open, and the way to the others. */
+export function ShellWorkspace({ workspaces, value, onValueChange, children, labels }: ShellWorkspaceProps) {
+  const t = useLabels(pageShellLabels, labels)
+  const { isMobile } = useSidebar()
+  const here = workspaces.find(({ id }) => id === value) ?? workspaces[0]
+  if (!here) return null
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<SidebarMenuButton size="lg" data-shell-row="" className={shellRow} />}>
+        {here.mark}
+        <RowText name={here.name} detail={here.detail} />
+        <span className="sr-only">{t.workspaces}</span>
+        <ChevronsUpDownIcon aria-hidden />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" side={isMobile ? "bottom" : "right"} sideOffset={8} className="w-60">
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>{t.workspaces}</DropdownMenuLabel>
+          {workspaces.map(({ id, name, detail, mark }) => (
+            <DropdownMenuItem key={id} aria-current={id === here.id || undefined} className="gap-2.5 py-1.5 pointer-coarse:min-h-11" onClick={() => onValueChange(id)}>
+              {mark}
+              <RowText name={name} detail={detail} />
+              {id === here.id && <CheckIcon aria-hidden />}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuGroup>
+        {children && <DropdownMenuSeparator />}
+        {children}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+export interface ShellSearchProps extends React.ComponentProps<typeof SidebarMenuButton> {
+  /** What can be found: “Search projects and people”. */
+  label?: string
+  /** Shown at the end, for example `⌘K`. */
+  shortcut?: string
+}
+
+/** For `search`: looks like a field and opens one. Give it to `command-menu` as its `trigger`. */
+export function ShellSearch({ label, shortcut, className, ...props }: ShellSearchProps) {
+  const t = useLabels(pageShellLabels)
+  return (
+    <SidebarMenuButton variant="outline" {...props} className={cn(touch, "text-muted-foreground dark:bg-foreground/6", className)}>
+      <SearchIcon aria-hidden />
+      <span className="min-w-0 flex-1 truncate text-start">{label ?? t.search}</span>
+      {shortcut && <Kbd aria-hidden className="-me-1 group-data-[collapsible=icon]:hidden">{shortcut}</Kbd>}
+    </SidebarMenuButton>
+  )
+}
+
+export interface ShellUsageProps {
+  label: string
+  value: number
+  limit: number
+  /** Written behind the numbers, for example ` GB`. */
+  unit?: string
+  /** One short line below: when it starts again, or what is left of the trial. */
+  note?: React.ReactNode
+  /** A small button, for example to get more. */
+  action?: React.ReactNode
+  /** From which share on it says that little is left, by colour and by weight. */
+  warnAt?: number
+}
+
+/** For `usage`: `usage-meter` for a narrow column. Closed to icons, the bar alone is left. */
+export function ShellUsage({ label, value, limit, unit = "", note, action, warnAt = 0.85 }: ShellUsageProps) {
+  const share = limit ? Math.min(value / limit, 1) : 0, low = share >= warnAt
+  return (
+    <div data-slot="shell-usage" className="flex flex-col gap-2 rounded-lg p-2 text-xs group-data-[collapsible=icon]:px-1">
+      <p className="flex items-baseline justify-between gap-2 group-data-[collapsible=icon]:hidden">
+        <span className="min-w-0 font-medium wrap-anywhere">{label}</span>
+        <span className={cn("shrink-0 tabular-nums", low ? "font-medium text-warning" : "text-muted-foreground")}>{`${value.toLocaleString("en-US")} / ${limit.toLocaleString("en-US")}${unit}`}</span>
+      </p>
+      <div role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={limit} aria-valuenow={Math.min(value, limit)} aria-valuetext={`${value} / ${limit}${unit}`} className="h-1.5 overflow-hidden rounded-full bg-foreground/8">
+        <div style={{ width: `${share * 100}%` }} className={cn("h-full min-w-1.5 rounded-full", low ? "bg-warning-vivid" : "bg-foreground/60")} />
+      </div>
+      {(note || action) && (
+        <div className="flex min-h-5 items-center justify-between gap-2 text-muted-foreground group-data-[collapsible=icon]:hidden">
+          <span className="min-w-0 wrap-anywhere">{note}</span>
+          {action}
+        </div>
+      )}
+    </div>
+  )
+}
+
+export interface ShellAccountProps {
+  name: string
+  detail?: string
+  /** 28 px, round. */
+  avatar?: React.ReactNode
+  /** Menu items: profile, appearance, sign out. */
+  children: React.ReactNode
+}
+
+/** For `footer`: who is signed in, with a menu. */
+export function ShellAccount({ name, detail, avatar, children }: ShellAccountProps) {
+  const { isMobile } = useSidebar()
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<SidebarMenuButton size="lg" data-shell-row="" className={shellRow} />}>
+        {avatar}
+        <RowText name={name} detail={detail} />
+        <ChevronsUpDownIcon aria-hidden />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" side={isMobile ? "top" : "right"} sideOffset={8} className="w-52">{children}</DropdownMenuContent>
+    </DropdownMenu>
   )
 }
 
@@ -193,6 +380,81 @@ export function PageHeader({ title, description, actions }: PageHeaderProps) {
       </div>
       {actions && <div className="flex max-w-full flex-wrap items-center gap-2">{actions}</div>}
     </div>
+  )
+}
+
+export interface SectionNavProps {
+  /** Names the list for screen readers. */
+  label: string
+  /** `id` is the one of the section on the page. `note` is a count or a word at the end of the row. */
+  items: { id: string; label: React.ReactNode; note?: React.ReactNode; tone?: "danger" }[]
+  className?: string
+}
+
+/** What an element scrolls in: the nearest box that does, or `null` for the window. */
+function boxOf(element: Element) {
+  for (let box = element.parentElement; box && box !== document.body && box !== document.documentElement; box = box.parentElement) {
+    if (/auto|scroll/.test(getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight) return box
+  }
+  return null
+}
+
+/** The sections of a long page as a list beside it. The one being read is marked while the page scrolls. */
+export function SectionNav({ label, items, className }: SectionNavProps) {
+  const [current, setCurrent] = React.useState(items[0]?.id), ids = items.map(({ id }) => id).join(" ")
+  // A press decides for itself: a short last section never reaches the top of the window.
+  const pressed = React.useRef(false)
+  React.useEffect(() => {
+    let frame = 0
+    const read = () => {
+      frame = 0
+      if (pressed.current) return
+      const sections = ids.split(" ").flatMap((id) => document.getElementById(id) ?? [])
+      const box = sections[0] && boxOf(sections[0]), root = box ?? document.documentElement
+      const end = root.scrollTop > 0 && root.scrollTop + (box ? box.clientHeight : window.innerHeight) >= root.scrollHeight - 2, line = (box?.getBoundingClientRect().top ?? 0) + 140
+      const now = end ? sections.at(-1) : (sections.filter((section) => section.getBoundingClientRect().top <= line).at(-1) ?? sections[0])
+      if (now) setCurrent(now.id)
+    }
+    const scrolled = () => { frame ||= requestAnimationFrame(read) }, byHand = () => { pressed.current = false }
+    read()
+    // On the way down: a box inside the page keeps its scrolling to itself.
+    window.addEventListener("scroll", scrolled, { passive: true, capture: true })
+    window.addEventListener("resize", scrolled)
+    for (const kind of ["wheel", "touchmove", "keydown", "pointerdown"]) window.addEventListener(kind, byHand, { passive: true })
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener("scroll", scrolled, { capture: true })
+      window.removeEventListener("resize", scrolled)
+      for (const kind of ["wheel", "touchmove", "keydown", "pointerdown"]) window.removeEventListener(kind, byHand)
+    }
+  }, [ids])
+  const go = (event: React.MouseEvent, id: string) => {
+    // Without this the address changes, and hash routers would take it for a page.
+    event.preventDefault()
+    const section = document.getElementById(id)
+    if (!section) return
+    pressed.current = true
+    setCurrent(id)
+    // Not `scrollIntoView`: that also moves everything around, up to the page this one is framed in.
+    const box = boxOf(section), top = section.getBoundingClientRect().top - (box?.getBoundingClientRect().top ?? 0) - (parseFloat(getComputedStyle(section).scrollMarginTop) || 0)
+    ;(box ?? window).scrollBy({ top, behavior: still() ? "instant" : "smooth" })
+    if (!section.hasAttribute("tabindex")) section.tabIndex = -1
+    section.focus({ preventScroll: true })
+  }
+  return (
+    <nav aria-label={label} data-slot="section-nav" className={cn("text-sm", className)}>
+      <ul className="relative isolate flex flex-col gap-0.5">
+        <Glide to="[aria-current=true]" className="rounded-lg bg-foreground/6" />
+        {items.map(({ id, label, note, tone }) => (
+          <li key={id}>
+            <a href={`#${id}`} aria-current={id === current ? "true" : undefined} onClick={(event) => go(event, id)} className={cn("flex min-h-8 items-center justify-between gap-2 rounded-lg px-2.5 py-1 transition-colors duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none pointer-coarse:min-h-11", tone === "danger" ? "text-destructive" : "text-muted-foreground hover:text-foreground aria-[current=true]:font-medium aria-[current=true]:text-foreground")}>
+              <span className="min-w-0 wrap-anywhere">{label}</span>
+              {note}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   )
 }
 

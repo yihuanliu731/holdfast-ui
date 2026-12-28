@@ -8,6 +8,7 @@ import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescript
 import { AsyncButton } from "@/registry/base-nova/components/holdfast-ui/async-button"
 import { useLabels } from "@/registry/base-nova/lib/holdfast-ui/labels"
 import { motion, touch } from "@/registry/base-nova/lib/holdfast-ui/motion"
+import { surface } from "@/registry/base-nova/lib/holdfast-ui/surface"
 import { useVisualViewport } from "@/registry/base-nova/lib/holdfast-ui/use-visual-viewport"
 
 export const confirmLabels = {
@@ -96,7 +97,7 @@ const wraps = "h-auto min-h-8 max-w-full py-1 whitespace-normal wrap-anywhere"
 
 // shadcn/ui gives the backdrop its own, shorter time and the same keyframes as the popup.
 const backdropKeepsTime =
-  "[[data-slot=alert-dialog-overlay]:has(~&)]:data-open:![animation-duration:240ms] [[data-slot=alert-dialog-overlay]:has(~&)]:![animation-duration:160ms] [[data-slot=alert-dialog-overlay]:has(~&)]:motion-reduce:![animation:none]"
+  "[[data-slot=alert-dialog-overlay]:has(~&)]:data-open:![animation-duration:320ms] [[data-slot=alert-dialog-overlay]:has(~&)]:![animation-duration:160ms] [[data-slot=alert-dialog-overlay]:has(~&)]:motion-reduce:![animation:none]"
 
 type ViewProps = ConfirmDialogProps & { opener?: Opener; onClosed?: () => void }
 
@@ -139,14 +140,16 @@ function ConfirmView({ open, onOpenChange, title, description, consequences, con
         finalFocus={() => focusTarget(returnFocus, opener.current)}
         style={area ? ({ "--hf-middle": `${area.top + area.height / 2}px`, "--hf-height": `${area.height}px` } as React.CSSProperties) : undefined}
         className={cn(
+          surface.tray,
           "top-(--hf-middle,50%) flex max-h-[calc(var(--hf-height,100dvh)-2rem)] flex-col overflow-hidden data-[size=default]:max-w-[min(20rem,calc(100%-2rem))] data-[size=default]:sm:max-w-md [@media(max-height:30rem)]:overflow-y-auto",
           motion.dialog,
           backdropKeepsTime
         )}
       >
+        <div className={cn(surface.sheet, "min-h-0 p-4 [@media(max-height:30rem)]:shrink-0")}>
         <AlertDialogHeader className="flex shrink-0 flex-row items-center gap-3 text-left wrap-anywhere">
           {tone === "danger" && (
-            <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-lg border border-destructive/20 bg-destructive/8 text-destructive">
+            <span aria-hidden className="grid size-9 shrink-0 animate-hf-pop place-items-center rounded-lg border border-destructive/25 bg-linear-to-b from-destructive/6 to-destructive/18 text-destructive [animation-delay:80ms] motion-reduce:animate-none">
               <TriangleAlertIcon className="size-4.5" />
             </span>
           )}
@@ -166,7 +169,8 @@ function ConfirmView({ open, onOpenChange, title, description, consequences, con
               {!!consequences?.length && (
                 <ul className="flex flex-col gap-1.5 rounded-lg bg-muted px-3 py-2.5 text-foreground">
                   {consequences.map((line, i) => (
-                    <li key={i} className="flex gap-2">
+                    // One after the other, so that each of them is read. The ninth and later ones come together.
+                    <li key={i} style={{ animationDelay: `${120 + Math.min(i, 8) * 50}ms` }} className="flex animate-hf-rise gap-2 motion-reduce:animate-none">
                       <MinusIcon aria-hidden className={cn("mt-0.5 size-4 shrink-0", tone === "danger" ? "text-destructive" : "text-muted-foreground")} />
                       <span className="min-w-0">{line}</span>
                     </li>
@@ -177,7 +181,7 @@ function ConfirmView({ open, onOpenChange, title, description, consequences, con
           )}
           {children}
           {failed && (
-            <div role="alert" data-slot="confirm-error" className="flex gap-2 text-sm text-destructive">
+            <div role="alert" data-slot="confirm-error" className="flex animate-hf-nudge gap-2 motion-reduce:animate-none text-sm text-destructive">
               <CircleAlertIcon aria-hidden className="mt-1 size-4 shrink-0" />
               <span className="min-w-0">
                 {t.failed}
@@ -186,7 +190,8 @@ function ConfirmView({ open, onOpenChange, title, description, consequences, con
             </div>
           )}
         </div>
-        <AlertDialogFooter className="shrink-0 border-t-0 bg-transparent pt-0 sm:flex-wrap">
+        </div>
+        <AlertDialogFooter className="mx-0 mb-0 shrink-0 border-t-0 bg-transparent px-3 py-2.5 sm:flex-wrap">
           <AlertDialogCancel ref={cancel} aria-disabled={busy || undefined} className={cn(touch, wraps, "aria-disabled:cursor-not-allowed aria-disabled:opacity-50")}>
             {cancelText ?? t.cancel}
           </AlertDialogCancel>

@@ -49,6 +49,8 @@ test("the buttons ignore presses just after the card appears, and just after it 
   await approve.click({ force: true })
   await page.waitForTimeout(150)
   await expect(page.getByTestId("log")).toHaveText("")
+  // It says so. A press that is swallowed in silence looks like a broken button.
+  await expect(card(page, "Run the database migration").getByRole("alert")).toContainText("did not count")
   await ready(approve)
   await page.getByRole("button", { name: "Push down" }).click()
   await approve.click({ force: true })

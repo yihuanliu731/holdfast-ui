@@ -92,7 +92,7 @@ test("a retry that succeeds removes the notice, says so, and keeps the focus", a
   await retry.focus()
   await hammer(page, retry)
   expect(await api.count()).toBe(3)
-  await expect(retry).toHaveText("Trying again…")
+  await expect(retry).toHaveAccessibleName("Trying again…")
   await expect(retry).toBeFocused()
   await api.answer(["Bruno"])
   await expect(page.locator('[data-slot="data-view-notice"]')).toHaveCount(0)

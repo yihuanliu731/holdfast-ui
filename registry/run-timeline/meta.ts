@@ -29,7 +29,9 @@ export const meta: Meta = {
       { name: "onResume", type: "() => void", description: { en: "Shows a resume button when `paused`.", zh: "`paused` 时显示继续按钮。" } },
       { name: "paused", type: "boolean", default: "false", description: { en: "Whether the run is paused.", zh: "现在是不是暂停着。" } },
       { name: "maxHeight", type: "number | string", default: "320", description: { en: "Height of the scrolling list.", zh: "步骤列表最高多少。" } },
+      { name: "flush", type: "boolean", default: "false", description: { en: "For a panel that has an edge of its own: no tray, no edge, no shadow.", zh: "放进本来就有边的面板里时用：去掉托盘、边线和阴影。" } },
       { name: "title", type: "string", default: '"Run"', description: { en: "Heading of the card.", zh: "卡片标题。" } },
+      { name: "headingLevel", type: "2 | 3 | 4", default: "2", description: { en: "Where the title stands in the order of headings on the page.", zh: "标题在页面里是第几级。" } },
       { name: "labels", type: "Partial<labels>", description: { en: "Replace any of the built-in texts.", zh: "换掉自带的文字。" } },
       { name: "className", type: "string", description: { en: "Classes for the card.", zh: "给卡片加类名。" } },
     ],
@@ -39,11 +41,11 @@ export const meta: Meta = {
     { keys: "↑ ↓ PageUp PageDown Home End", does: { en: "Scroll the list. Scrolling back stops the following.", zh: "滚动列表。往回翻就停止跟随。" } },
     { keys: "Enter / Space", does: { en: "On “Back to current step”, follows again.", zh: "按「回到当前」重新跟随。" } },
   ],
-  reducedMotion: { en: "The spinner stands still. The list always jumps, it never glides.", zh: "转圈图标停住。列表本来就是直接跳到位，不做滑动。" },
+  reducedMotion: { en: "Nothing slides or turns. Words, colours and ticks still change.", zh: "不滑也不转，文字、颜色和勾照样变。" },
   knobs: [
     { prop: "speed", kind: "range", min: 400, max: 4000, step: 200, unit: "ms", default: 1500, label: { en: "Time per step", zh: "每步耗时" } },
     { prop: "maxHeight", kind: "range", min: 160, max: 520, step: 40, unit: "px", default: 320, label: { en: "Height", zh: "高度" } },
   ],
   credits: [{ name: "Inspora: rollback timeline", url: "https://www.inspora.design", note: { en: "The idea of a list that follows the running step.", zh: "列表跟着正在跑的那一步走，这个想法来自它。" } }],
-  changelog: [{ version: "0.2.0", date: "2026-12-23", note: {en: "New look: steps on a rail, a bar for the whole run, `time` for each step. Pause is an icon in the title line.", zh: "新外观：步骤连成一条线，顶上一条总进度，每步可以传 `time`。暂停改成标题行里的图标。"} }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
+  changelog: [{ version: "0.3.0", date: "2026-12-28", note: { en: "The highlight slides on to the next step, the line grows with it, and each step done draws its tick.", zh: "高亮滑到下一步，线跟着往下长，每做完一步画一个勾。" } }, { version: "0.2.0", date: "2026-12-23", note: {en: "New look: steps on a rail, a bar for the whole run, `time` for each step. Pause is an icon in the title line.", zh: "新外观：步骤连成一条线，顶上一条总进度，每步可以传 `time`。暂停改成标题行里的图标。"} }, { version: "0.1.0", date: "2026-12-23", note: { en: "First version.", zh: "第一版。" } }],
 }

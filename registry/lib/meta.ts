@@ -10,7 +10,8 @@ export interface Meta {
   title: Text
   /** What it is, how it is used, what happens. One sentence that can be checked. */
   summary: Text
-  group: "finish" | "agent" | "page"
+  /** Which shelf it stands on. The names are in site/src/lib/registry.ts. */
+  group: "control" | "enter" | "show" | "arrange" | "finish" | "agent" | "page"
   /** shadcn/ui items it is built on. They install together with it. */
   requires: string[]
   /** Other holdfast-ui components it imports. */
