@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url"
 import { readConfig, renderText } from "../../cli/render.mjs"
 
 // Our own registry, served from here unless HOLDFAST_UI_SITE names the real one.
-const SITE = "https://yihuanliu731.github.io/holdfast-ui"
+const SITE = "https://holdfast.yihuanliu.com"
 async function serve(folder) {
   const server = http.createServer((q, r) => { const f = path.join(folder, decodeURIComponent(q.url)); if (!f.startsWith(folder) || !fs.existsSync(f)) { r.writeHead(404); return r.end("{}") } r.writeHead(200, { "content-type": "application/json" }); r.end(fs.readFileSync(f, "utf8").replaceAll(SITE, at)) })
   await new Promise((done) => server.listen(0, "127.0.0.1", done))

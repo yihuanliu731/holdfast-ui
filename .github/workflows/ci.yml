@@ -74,3 +74,21 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # The same files for Cloudflare Pages, which serves holdfast.yihuanliu.com. It only looks at this branch, so it never sees what failed a test.
+  live:
+    needs: [check, browsers, site]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: write }
+    concurrency: { group: live, cancel-in-progress: false }
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: github-pages }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir site && tar -xf artifact.tar -C site && cd site
+          git init -q -b live && git add -A -f
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "The site of $GITHUB_SHA"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" live

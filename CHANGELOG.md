@@ -1,5 +1,10 @@
 # Changes
 
+## 0.3.2 – 2026-12-28
+
+- **A shaky connection no longer stops an update.** One component is a dozen small files, and one that did not arrive stopped all of it. Every file is now asked for again, up to six times, and ours also from a second address.
+- The website and the components are at `holdfast.yihuanliu.com`. The old address goes on working, so nothing in your project has to change.
+
 ## 0.3.1 – 2026-12-28
 
 - **`init` moves you up.** Run from a newer version it now brings the fixed version in `package.json`, the Skill and the rules along, and keeps what you changed in them. Before, it left the old command in place, and `update` went on being the old one.

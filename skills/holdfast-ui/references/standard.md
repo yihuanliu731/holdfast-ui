@@ -1,6 +1,6 @@
 # The standard
 
-Version 0.3.1. Rules marked "checked" are counted by `audit`. The others need eyes.
+Version 0.3.2. Rules marked "checked" are counted by `audit`. The others need eyes.
 
 ## Colour
 

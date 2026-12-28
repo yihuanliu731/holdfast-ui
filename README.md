@@ -23,7 +23,7 @@ A holdfast is what keeps seaweed on its rock while the water keeps moving. Compo
 You need React 19, Tailwind CSS v4 and shadcn/ui with a Base UI style (`base-*`).
 
 ```sh
-npx shadcn@latest registry add "@holdfast-ui=https://yihuanliu731.github.io/holdfast-ui/r/{style}/{name}.json"
+npx shadcn@latest registry add "@holdfast-ui=https://holdfast.yihuanliu.com/r/{style}/{name}.json"
 npx shadcn@latest add @holdfast-ui/confirm
 ```
 
@@ -34,7 +34,7 @@ The address always serves the newest components that passed every test. Without 
 ## Give your AI the standard
 
 ```sh
-npx github:yihuanliu731/holdfast-ui#v0.3.1 init
+npx github:yihuanliu731/holdfast-ui#v0.3.2 init
 ```
 
 It lists what it will change and asks first: a development dependency fixed to one commit, the Skill in `.agents/skills`, a link so Claude Code finds it, and a short section in `AGENTS.md` (and `CLAUDE.md`, if you have one). `--theme` also switches the whole site to our colours, `--ci` checks pull requests. `uninit` takes all of it out again.

@@ -23,7 +23,7 @@ holdfast 是海藻抓住礁石的那个部位：水一直在流，它抓得住�
 需要 React 19、Tailwind CSS v4，以及 shadcn/ui 的 Base UI 样式（`base-*`）。
 
 ```sh
-npx shadcn@latest registry add "@holdfast-ui=https://yihuanliu731.github.io/holdfast-ui/r/{style}/{name}.json"
+npx shadcn@latest registry add "@holdfast-ui=https://holdfast.yihuanliu.com/r/{style}/{name}.json"
 npx shadcn@latest add @holdfast-ui/confirm
 ```
 
@@ -34,7 +34,7 @@ npx shadcn@latest add @holdfast-ui/confirm
 ## 把标准交给你的 AI
 
 ```sh
-npx github:yihuanliu731/holdfast-ui#v0.3.1 init
+npx github:yihuanliu731/holdfast-ui#v0.3.2 init
 ```
 
 它先列出要改什么，问过你才动手：一个锁定到某次提交的开发依赖、`.agents/skills` 里的 Skill、让 Claude Code 找得到它的链接、`AGENTS.md` 里一小段规则（有 `CLAUDE.md` 的话也写）。加 `--theme` 会把整站换成我们的配色，加 `--ci` 会检查每个合并请求。`uninit` 可以全部拆掉。

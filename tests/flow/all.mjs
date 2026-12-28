@@ -8,7 +8,7 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
-const SITE = "https://yihuanliu731.github.io/holdfast-ui"
+const SITE = "https://holdfast.yihuanliu.com"
 const names = fs.readdirSync(path.join(root, "registry")).filter((n) => n !== "lib" && fs.existsSync(path.join(root, "registry", n, "meta.ts")))
 const folder = path.join(root, "site/public")
 const server = http.createServer((q, r) => { const f = path.join(folder, decodeURIComponent(q.url)); if (!f.startsWith(folder) || !fs.existsSync(f)) { r.writeHead(404); return r.end("{}") } r.writeHead(200, { "content-type": "application/json" }); r.end(fs.readFileSync(f, "utf8").replaceAll(SITE, at)) })

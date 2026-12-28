@@ -1,10 +1,12 @@
 // Where components come from: shadcn/ui, our own registry, or any other one.
 import fs from "node:fs"
 import path from "node:path"
+import { SITE, sturdy } from "./net.mjs"
 import { Stop } from "./project.mjs"
 import { readConfig, render, styleName } from "./render.mjs"
 
-export const SITE = (process.env.HOLDFAST_UI_SITE ?? "https://yihuanliu731.github.io/holdfast-ui").replace(/\/$/, "")
+export { SITE }
+globalThis.fetch = sturdy(globalThis.fetch)
 export const OURS = "@holdfast-ui"
 
 export async function loadConfig(project) {
@@ -26,13 +28,11 @@ export function isTailwind3(project) {
 }
 
 const flaky = (error) => /ENOTFOUND|EAI_AGAIN|ECONN|socket|network|timed? ?out|terminated|fetch failed/i.test(`${error?.message} ${error?.cause?.code ?? ""} ${error?.cause?.message ?? ""}`)
-/** Three tries, a little apart. A dropped connection is not worth stopping for. */
+/** Every request has been tried several times by now. This is for what was lost on the way in spite of that. */
 async function patiently(work) {
-  for (let i = 0; ; i++) {
-    try { return await work() } catch (error) {
-      if (i === 2 || !flaky(error)) throw error
-      await new Promise((r) => setTimeout(r, 400 * 3 ** i))
-    }
+  try { return await work() } catch (error) {
+    if (!flaky(error)) throw error
+    return work()
   }
 }
 

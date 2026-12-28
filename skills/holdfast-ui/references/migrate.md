@@ -6,7 +6,7 @@ The person gets the same site, doing the same things, with one look. If somethin
 
 - **React, Tailwind v4, shadcn/ui with a `base-*` style:** all of this file.
 - **React, Tailwind v4, no shadcn/ui:** set it up first (`npx shadcn@latest init`, Base UI, Nova). Ask before you do. Then all of this file.
-- **shadcn/ui with Radix:** theme, rules and words. Keep its own `components/ui`. Say that using our components means moving to Base UI first, and that this is a separate job. Do not start it. Where the tables below name one of ours, write it once in the project's own `components/` from the Radix parts, and use that everywhere: one file for loading, empty and failed with a retry, one for a button that shows its work. How ours behave, and their source, is at `https://yihuanliu731.github.io/holdfast-ui/c/<name>.md`.
+- **shadcn/ui with Radix:** theme, rules and words. Keep its own `components/ui`. Say that using our components means moving to Base UI first, and that this is a separate job. Do not start it. Where the tables below name one of ours, write it once in the project's own `components/` from the Radix parts, and use that everywhere: one file for loading, empty and failed with a retry, one for a button that shows its work. How ours behave, and their source, is at `https://holdfast.yihuanliu.com/c/<name>.md`.
 - **Tailwind v3:** rules and words only, no theme.
 - **Anything else:** the rules on words, states and layout only. Keep the project's own colours and type.
 
