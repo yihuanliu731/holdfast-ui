@@ -13,4 +13,4 @@ import { PlanReview } from "@/components/holdfast-ui/plan-review"
 
 PlanReview: `steps` { id, title, detail?, status? }[]; `decisions` Record<string, "approved" | "skipped">; `defaultDecisions` PlanDecisions = {}; `onDecisionsChange` (decisions) => void; `running` boolean = false; `onRun` (approvedIds: string[]) => unknown; `title` string = "Plan"; `labels` Partial<labels>; `className` string
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/plan-review.md
+Every prop explained: https://holdfast.yihuanliu.com/c/plan-review.md

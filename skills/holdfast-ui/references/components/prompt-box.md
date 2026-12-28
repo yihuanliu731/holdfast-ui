@@ -20,4 +20,4 @@ import { PromptBox } from "@/components/holdfast-ui/prompt-box"
 
 PromptBox: `label` string = "Message"; `onSend` (message: PromptMessage) => unknown; `busy` boolean = false; `onStop` () => void; `queue` boolean = false; `value` string; `defaultValue` string; `onValueChange` (value: string) => void; `commands` PromptWord[]; `mentions` PromptWord[]; `models` PromptModel[]; `model` string; `onModelChange` (model: string) => void; `files` boolean = true; `accept` string; `defaultAttachments` PromptAttachment[]; `onUpload` (file, report, signal) => Promise<Result>; `longPaste` number = 1000; `history` string[]; `maxRows` number = 8; `placeholder` string; `disabled` boolean = false; `labels` Partial<typeof promptBoxLabels.en>
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/prompt-box.md
+Every prop explained: https://holdfast.yihuanliu.com/c/prompt-box.md

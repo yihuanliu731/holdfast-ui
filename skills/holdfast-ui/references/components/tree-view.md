@@ -20,4 +20,4 @@ import { changeNode, moveNodes, TreeView } from "@/components/holdfast-ui/tree-v
 
 TreeView: `label` string; `items` TreeNode[]; `open` string[]; `defaultOpen` string[] = []; `onOpenChange` (open: string[]) => void; `selected` string[]; `defaultSelected` string[] = []; `onSelectedChange` (selected: string[]) => void; `multiple` boolean = false; `onLoad` (node) => Promise; `onRename` (node, name) => void | Promise; `onMove` (ids, { parent, index }) => void | Promise; `query` string; `icon` (node, open) => ReactNode; `detail` (node) => ReactNode; `maxHeight` number | string; `labels` { failed, retry, nothing, noMatches, matches, rename, notSaved, moved, several }
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/tree-view.md
+Every prop explained: https://holdfast.yihuanliu.com/c/tree-view.md

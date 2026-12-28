@@ -19,4 +19,4 @@ import { SearchSelect } from "@/components/holdfast-ui/search-select"
 
 SearchSelect: `value` string | null; `onValueChange` (value, option) => void; `selectedOption` SearchSelectOption | null; `options` SearchSelectOption[]; `onSearch` (query, signal) => Promise<SearchSelectOption[]>; `labels` object; `id` string; `name` string; `placeholder` string; `disabled` boolean = false; `required` boolean = false; `aria-label` string; `aria-labelledby` string; `aria-describedby` string; `aria-invalid` boolean; `className` string
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/search-select.md
+Every prop explained: https://holdfast.yihuanliu.com/c/search-select.md

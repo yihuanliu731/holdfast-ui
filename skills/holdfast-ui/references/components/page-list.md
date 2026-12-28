@@ -33,4 +33,4 @@ const projects = useAsyncData((signal) => api.projects({ page, signal }), [page]
 
 PageList: `title` ReactNode; `description` ReactNode; `action` ReactNode; `list` { status, data, error?, attempt?, failedAt?, refreshing?, onRetry? }; `columns` { id, header, cell(row), align?, priority?, sortable?, width? }[]; `rowKey` (row) => string; `rowName` (row) => string; `rowActions` { label, icon?, onSelect(row) }[]; `remove` { label, ask(row), run(row) }; `filter` FilterBarProps; `pager` PagerProps; `views` { value, label, count? }[]; `view` string; `onViewChange` (view) => void; `table` "plain" | "grid" = "plain"; `bulkActions` (rows: Row[] | "all") => DataGridBulkAction[]; `sort` { column, down } | null; `onSortChange` (sort) => void; `detail` (row) => ReactNode; `onRefresh` () => void; `empty` ReactNode; `labels` { refresh, actions, views, … }; `className` string
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/page-list.md
+Every prop explained: https://holdfast.yihuanliu.com/c/page-list.md

@@ -55,4 +55,4 @@ const q = useQuery({
 
 DataView: `status` "loading" | "ready" | "error"; `data` T | undefined; `children` (data: T) => ReactNode; `isEmpty` boolean | (data: T) => boolean; `filtered` boolean = false; `onClearFilters` () => void; `refreshing` boolean = false; `error` unknown; `attempt` number = 0; `failedAt` number; `onRetry` () => void; `skeleton` ReactNode; `empty` ReactNode; `labels` Partial<typeof dataViewLabels.en>; `className` string
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/data-view.md
+Every prop explained: https://holdfast.yihuanliu.com/c/data-view.md

@@ -36,4 +36,4 @@ SectionNav: `label` string; `items` { id, label, note?, tone? }[]; `className` s
 
 PageHeader: `title` ReactNode; `description` ReactNode; `actions` ReactNode
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/page-shell.md
+Every prop explained: https://holdfast.yihuanliu.com/c/page-shell.md

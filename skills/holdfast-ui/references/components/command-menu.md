@@ -20,4 +20,4 @@ CommandMenu: `commands` Command[]; `onSearch` (query, signal) => Promise<Command
 
 CommandPanel: `commands` Command[]; `onSearch` (query, signal) => Promise<Command[]>; `fallback` (query: string) => Command[]; `placeholder` string; `recent` string[]; `onRecentChange` (ids: string[]) => void; `labels` Partial<typeof commandMenuLabels.en>; `className` string; `onDone` () => void
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/command-menu.md
+Every prop explained: https://holdfast.yihuanliu.com/c/command-menu.md

@@ -13,4 +13,4 @@ import { AsyncButton } from "@/components/holdfast-ui/async-button"
 
 AsyncButton: `action` () => unknown; `status` "idle" | "pending" | "success" | "error"; `onStatusChange` (status) => void; `onError` (error) => void; `successDuration` number = 1600; `...props` Button props; `labels` { pending, success, error, failed }; `size` "default" | "sm" | "lg" | "touch" = "default"; `disabled` boolean = false
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/async-button.md
+Every prop explained: https://holdfast.yihuanliu.com/c/async-button.md

@@ -24,4 +24,4 @@ toast.success({ id, title: "Uploaded" })
 
 ToastStack: `toast` ToastFunction = toast; `limit` number = 5; `timeout` number = 5000; `align` "start" | "center" | "end" = "end"; `container` RefObject<HTMLElement | null>; `labels` { region, close }; `className` string
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/toast-stack.md
+Every prop explained: https://holdfast.yihuanliu.com/c/toast-stack.md

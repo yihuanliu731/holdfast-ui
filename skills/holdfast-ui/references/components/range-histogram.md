@@ -13,4 +13,4 @@ import { RangeHistogram } from "@/components/holdfast-ui/range-histogram"
 
 RangeHistogram: `label` string; `values` number[]; `value` [from, to]; `defaultValue` [from, to] = everything; `onValueChange` (value: [from, to]) => void; `onValueCommitted` (value: [from, to]) => void; `min` number = the smallest value; `max` number = the largest value; `step` number = 1; `bars` number = 40; `format` (value: number) => string = in the language of the page; `name` string; `disabled` boolean = false; `labels` { from, to, items, all, empty }
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/range-histogram.md
+Every prop explained: https://holdfast.yihuanliu.com/c/range-histogram.md

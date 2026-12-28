@@ -25,4 +25,4 @@ import { SessionTide } from "@/components/holdfast-ui/session-tide"
 
 SessionTide: `endsAt` Date | number; `onExtend` () => Promise<Date | number | void>; `warnAt` number = 120000; `onEnd` () => void; `title` ReactNode = labels.title; `detail` ReactNode; `leaveLabel` string = labels.leave; `onLeave` () => unknown; `labels` { title, extend, ended, endedDetail, … }
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/session-tide.md
+Every prop explained: https://holdfast.yihuanliu.com/c/session-tide.md

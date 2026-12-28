@@ -18,4 +18,4 @@ import { Pager } from "@/components/holdfast-ui/pager"
 
 Pager: `page` number; `pageCount` number; `total` number; `pageSize` number; `onPageChange` (page: number) => void; `pageSizeOptions` number[]; `onPageSizeChange` (pageSize: number) => void; `hasMore` boolean; `onLoadMore` () => void; `loaded` number; `auto` boolean = false; `busy` boolean = false; `error` unknown; `onRetry` () => void; `labels` Partial<typeof pagerLabels.en>; `className` string
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/pager.md
+Every prop explained: https://holdfast.yihuanliu.com/c/pager.md

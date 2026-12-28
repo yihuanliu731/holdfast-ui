@@ -19,4 +19,4 @@ import { FormRow } from "@/components/holdfast-ui/form-row"
 
 FineSlider: `label` string; `value` number; `defaultValue` number = home, else min; `onValueChange` (value: number) => void; `onValueCommitted` (value: number) => void; `min` number = 0; `max` number = 100; `step` number = 1; `from` number = min; `home` number; `unit` string; `ticks` number = 41; `name` string; `disabled` boolean = false; `labels` { type }
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/fine-slider.md
+Every prop explained: https://holdfast.yihuanliu.com/c/fine-slider.md

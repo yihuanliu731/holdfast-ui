@@ -8,7 +8,10 @@ import ts from "typescript"
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const read = (p) => fs.readFileSync(path.join(root, p), "utf8")
 const write = (p, text) => { fs.mkdirSync(path.dirname(path.join(root, p)), { recursive: true }); fs.writeFileSync(path.join(root, p), text) }
+/** Components are fetched from here, and it stays: it is written into the projects of other people. */
 export const SITE = "https://yihuanliu731.github.io/holdfast-ui"
+/** The website, for whoever reads. */
+const HOME = "https://holdfast.yihuanliu.com"
 // The files are the same for every Base UI style; only the shadcn/ui parts next to them differ.
 export const STYLES = ["nova", "vega", "maia", "lyra", "mira", "luma", "rhea", "sera"].map((s) => `base-${s}`)
 const { version } = JSON.parse(read("package.json"))
@@ -51,7 +54,7 @@ for (const style of STYLES) {
     put({ name, type: "registry:component", title: m.title.en, description: m.summary.en, dependencies: packages(code), registryDependencies: deps(code), ...statusVars(code), files: [{ path: `registry/base-nova/components/holdfast-ui/${name}.tsx`, type: "registry:component", content: published(code) }], meta: { version } })
   }
   put({ name: "theme", type: "registry:theme", title: tokens.name, description: "The colours of the holdfast-ui design standard, light and dark.", cssVars: { theme: Object.fromEntries(states.flatMap((s) => [s, `${s}-foreground`, `${s}-vivid`]).map((n) => [`color-${n}`, `var(--${n})`])), light: { radius: tokens.radius, ...tokens.light }, dark: tokens.dark }, meta: { version } })
-  write(`site/public/r/${style}/registry.json`, JSON.stringify({ $schema: "https://ui.shadcn.com/schema/registry.json", name: "holdfast-ui", homepage: SITE, items: items.map(({ files, ...i }) => ({ ...i, files: files?.map(({ content, ...f }) => { void content; return f }) })) }, null, 2) + "\n")
+  write(`site/public/r/${style}/registry.json`, JSON.stringify({ $schema: "https://ui.shadcn.com/schema/registry.json", name: "holdfast-ui", homepage: HOME, items: items.map(({ files, ...i }) => ({ ...i, files: files?.map(({ content, ...f }) => { void content; return f }) })) }, null, 2) + "\n")
 }
 
 // ---- Words -----------------------------------------------------------------
@@ -154,7 +157,7 @@ write("DESIGN.md", design)
 write("skills/holdfast-ui/references/standard.md", `# The standard\n\nVersion ${version}. Rules marked "checked" are counted by \`audit\`. The others need eyes.\n\n${ruleText}\n`)
 write("skills/holdfast-ui/references/what-to-use.md", `# What to use for what\n\nVersion ${version}. Look the need up here before writing any interface code.\n\n${needsTable}\n`)
 // One small file per component: whoever builds a page reads the two or three it needs, not all of them.
-const inShort = (n) => { const m = metas[n]; return `# ${n}\n\n${m.summary.en}\n\nUse it for: ${m.whenToUse.map((x) => x.en).join(" ")}\nUse something else for: ${m.whenNotToUse.map((x) => x.en).join(" ")}\n\n\`\`\`tsx\n${m.usage.trim()}\n\`\`\`\n\n${m.props.map((p) => `${p.of}: ${p.items.map((i) => `\`${i.name}\` ${i.type.replaceAll("\n", " ")}${i.default ? ` = ${i.default}` : ""}`).join("; ")}`).join("\n\n")}\n\nEvery prop explained: ${SITE}/c/${n}.md\n` }
+const inShort = (n) => { const m = metas[n]; return `# ${n}\n\n${m.summary.en}\n\nUse it for: ${m.whenToUse.map((x) => x.en).join(" ")}\nUse something else for: ${m.whenNotToUse.map((x) => x.en).join(" ")}\n\n\`\`\`tsx\n${m.usage.trim()}\n\`\`\`\n\n${m.props.map((p) => `${p.of}: ${p.items.map((i) => `\`${i.name}\` ${i.type.replaceAll("\n", " ")}${i.default ? ` = ${i.default}` : ""}`).join("; ")}`).join("\n\n")}\n\nEvery prop explained: ${HOME}/c/${n}.md\n` }
 fs.rmSync(path.join(root, "skills/holdfast-ui/references/components"), { recursive: true, force: true })
 for (const n of names) write(`skills/holdfast-ui/references/components/${n}.md`, inShort(n))
 write("skills/holdfast-ui/references/components.md", `# The components\n\nVersion ${version}. Find the one you need here, then read its own file before using it: it has an example and every prop. Do not guess a prop. Import from \`@/components/holdfast-ui/<name>\`.\n\n${names.map((n) => `- [${n}](components/${n}.md): ${metas[n].summary.en}`).join("\n")}\n\nThe built-in texts ("Loading…", "Try again", "Required") are in English and Chinese. They follow the page once the app is wrapped:\n\n\`\`\`tsx\nimport { HoldfastLocale } from "@/lib/holdfast-ui/labels"\n\n<HoldfastLocale locale="zh"><App /></HoldfastLocale>\n\`\`\`\n\nFor any other language, or to change one text, pass \`labels\` to the component.\n`)
@@ -166,13 +169,13 @@ ${REQUIRES}
 
 ## Components
 
-${names.map((n) => `- [${n}](${SITE}/c/${n}.md): ${metas[n].summary.en}`).join("\n")}
+${names.map((n) => `- [${n}](${HOME}/c/${n}.md): ${metas[n].summary.en}`).join("\n")}
 
 The built-in texts are in English and Chinese: \`<HoldfastLocale locale="zh">\` around the app, from \`@/lib/holdfast-ui/labels\`. Any other language through \`labels\`.
 
 ## The standard
 
-- [Design standard](${SITE}/DESIGN.md): colours, type, space, states, words, and what to use for what
+- [Design standard](${HOME}/DESIGN.md): colours, type, space, states, words, and what to use for what
 `)
 write("site/public/DESIGN.md", design)
 

@@ -29,4 +29,4 @@ const [text, setText] = useState("")
 
 GhostText: `suggest` (text: string, { signal }) => Promise<string | null>; `value` string; `defaultValue` string = ""; `onValueChange` (value: string) => void; `delay` number = 350; `label` string; `rows` number = 3; `maxRows` number = 8; `labels` { offer, accept, tap }
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/ghost-text.md
+Every prop explained: https://holdfast.yihuanliu.com/c/ghost-text.md

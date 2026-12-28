@@ -25,4 +25,4 @@ ContextMeter: `total` number; `parts` { id; label; tokens; items?; fixed?; compa
 
 ContextPanel: `total` number; `parts` ContextPart[]; `compactAt` number; `onRemove` (id: string) => unknown; `onCompact` () => unknown; `labels` { title, of, state, … }
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/context-meter.md
+Every prop explained: https://holdfast.yihuanliu.com/c/context-meter.md

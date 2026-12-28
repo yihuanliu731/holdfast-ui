@@ -31,4 +31,4 @@ TimeWheel: `value` string; `defaultValue` string = "09:00"; `onValueChange` (val
 
 WheelPicker: `columns` WheelColumn[]; `value` Record<string, string>; `defaultValue` Record<string, string> = the first options; `onValueChange` (value: Record<string, string>) => void; `onValueCommitted` (value: Record<string, string>) => void; `name` string; `rows` 3 | 5 | 7 = 5; `scroll` boolean = true; `label` string; `disabled` boolean = false
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/wheel-picker.md
+Every prop explained: https://holdfast.yihuanliu.com/c/wheel-picker.md

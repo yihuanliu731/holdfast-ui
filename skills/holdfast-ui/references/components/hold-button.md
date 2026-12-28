@@ -15,4 +15,4 @@ import { HoldButton } from "@/components/holdfast-ui/hold-button"
 
 HoldButton: `children` ReactNode; `action` () => unknown; `onStatusChange` (status) => void; `onError` (error: unknown) => void; `icon` ReactNode; `duration` number = 1200; `successDuration` number; `tone` "danger" | "default" = "danger"; `fallback` boolean = true; `size` "sm" | "default" = "default"; `disabled` boolean = false; `labels` { seconds, how, again, pending, success, error, failed }
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/hold-button.md
+Every prop explained: https://holdfast.yihuanliu.com/c/hold-button.md

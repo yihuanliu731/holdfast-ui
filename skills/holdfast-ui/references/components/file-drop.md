@@ -19,4 +19,4 @@ import { FileDrop } from "@/components/holdfast-ui/file-drop"
 
 FileDrop: `label` string; `upload` (file: File, { onProgress, signal }) => Promise<unknown>; `accept` string; `maxSize` number; `maxFiles` number; `concurrency` number = 3; `defaultFiles` { name, size, type?, url?, result? }[]; `onFilesChange` (files: DroppedFile[]) => void; `name` string; `disabled` boolean = false; `labels` { drop, choose, limits, … }
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/file-drop.md
+Every prop explained: https://holdfast.yihuanliu.com/c/file-drop.md

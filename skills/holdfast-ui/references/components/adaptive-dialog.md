@@ -27,4 +27,4 @@ import { confirm, ConfirmHost } from "@/components/holdfast-ui/confirm"
 
 AdaptiveDialog: `open` boolean; `onOpenChange` (open: boolean) => void; `trigger` ReactElement; `title` ReactNode; `description` ReactNode; `footer` ReactNode; `placement` "center" | "side" = "center"; `size` "sm" | "md" | "lg" | "xl" = "md"; `className` string; `bodyClassName` string; `initialFocus` boolean | RefObject | function; `beforeClose` () => boolean | Promise<boolean>; `labels` { close }
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/adaptive-dialog.md
+Every prop explained: https://holdfast.yihuanliu.com/c/adaptive-dialog.md

@@ -13,4 +13,4 @@ import { CompareSlider } from "@/components/holdfast-ui/compare-slider"
 
 CompareSlider: `label` string; `before` ReactNode; `after` ReactNode; `value` number; `defaultValue` number = 50; `onValueChange` (value: number) => void; `onValueCommitted` (value: number) => void; `orientation` "horizontal" | "vertical" = "horizontal"; `disabled` boolean = false; `labels` { before, after, shares }
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/compare-slider.md
+Every prop explained: https://holdfast.yihuanliu.com/c/compare-slider.md

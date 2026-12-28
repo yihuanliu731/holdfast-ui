@@ -1,12 +1,12 @@
 # Holdfast UI
 
-<a href="https://yihuanliu731.github.io/holdfast-ui/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/images/home-dark.webp"><img src=".github/images/home-light.webp" alt="The home page: a purple creature holds on to a button marked Yours and takes a box marked New with its other hand"></picture></a>
+<a href="https://holdfast.yihuanliu.com/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/images/home-dark.webp"><img src=".github/images/home-light.webp" alt="The home page: a purple creature holds on to a button marked Yours and takes a box marked New with its other hand"></picture></a>
 
 React components that finish the job, a design standard your AI can follow, and updates that keep your edits.
 
 A holdfast is what keeps seaweed on its rock while the water keeps moving. Components you copy into your project have the same problem: upstream moves on, and your changes should stay.
 
-**[Website](https://yihuanliu731.github.io/holdfast-ui/)** · [中文](README.zh.md) · [Design standard](DESIGN.md) · [Changes](CHANGELOG.md)
+**[Website](https://holdfast.yihuanliu.com/)** · [中文](README.zh.md) · [Design standard](DESIGN.md) · [Changes](CHANGELOG.md)
 
 ## What is in it
 

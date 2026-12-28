@@ -20,4 +20,4 @@ function Ledger({ retry }: { retry: (id: string) => Promise<void> }) {
 
 ToolCalls: `calls` ToolCall[]; `onRetry` (id: string) => unknown; `open` boolean; `defaultOpen` boolean; `onOpenChange` (open: boolean) => void; `maxHeight` number = 480; `labels` object
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/tool-call.md
+Every prop explained: https://holdfast.yihuanliu.com/c/tool-call.md

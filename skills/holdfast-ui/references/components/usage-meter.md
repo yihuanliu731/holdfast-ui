@@ -21,4 +21,4 @@ import { UsageMeter } from "@/components/holdfast-ui/usage-meter"
 
 UsageMeter: `label` string; `limit` number; `parts` { key; label; value }[]; `unit` string; `format` (value: number) => string = one decimal at most; `look` "bar" | "cells" = "bar"; `warnAt` number = 0.85; `note` ReactNode; `action` ReactNode; `onPartPress` (key: string) => void; `labels` { of, left, low, full, over, share, empty }
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/usage-meter.md
+Every prop explained: https://holdfast.yihuanliu.com/c/usage-meter.md

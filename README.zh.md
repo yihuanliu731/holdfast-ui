@@ -1,12 +1,12 @@
 # Holdfast UI
 
-<a href="https://yihuanliu731.github.io/holdfast-ui/zh/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/images/home-dark.webp"><img src=".github/images/home-light.webp" alt="首页：紫色的抓抓一手抱着写着「你改的」的按钮，一手接过「新版」箱子"></picture></a>
+<a href="https://holdfast.yihuanliu.com/zh/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/images/home-dark.webp"><img src=".github/images/home-light.webp" alt="首页：紫色的抓抓一手抱着写着「你改的」的按钮，一手接过「新版」箱子"></picture></a>
 
 把一件事办完的 React 组件，一套 AI 能照着做的设计标准，和不会冲掉你改动的更新。
 
 holdfast 是海藻抓住礁石的那个部位：水一直在流，它抓得住。抄进项目里的组件也是这个处境，上游一直在往前走，你改过的地方要留得住。
 
-**[网站](https://yihuanliu731.github.io/holdfast-ui/zh/)** · [English](README.md) · [设计标准](DESIGN.md) · [更新记录](CHANGELOG.md)
+**[网站](https://holdfast.yihuanliu.com/zh/)** · [English](README.md) · [设计标准](DESIGN.md) · [更新记录](CHANGELOG.md)
 
 ## 里面有什么
 

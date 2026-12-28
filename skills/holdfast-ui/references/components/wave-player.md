@@ -16,4 +16,4 @@ const peaks = await peaksOf(file)
 
 WavePlayer: `label` string; `src` string; `peaks` number[]; `duration` number; `position` number; `playing` boolean; `onPlayingChange` (playing: boolean) => void; `onPositionChange` (seconds: number) => void; `rates` number[] = [1, 1.5, 2]; `labels` { play, pause, position, at, speed, failed, retry }
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/wave-player.md
+Every prop explained: https://holdfast.yihuanliu.com/c/wave-player.md

@@ -20,4 +20,4 @@ import { AnswerStream } from "@/components/holdfast-ui/answer-stream"
 
 AnswerStream: `text` string; `status` "thinking" | "writing" | "done" | "stopped" | "failed"; `sources` AnswerSource[]; `thinking` string; `thoughtFor` number = measured; `error` string; `onStop` () => void; `onResume` () => void; `onRewrite` () => void; `onRate` (rating: "good" | "bad" | null) => void; `maxHeight` number | string; `labels` Partial<typeof answerStreamLabels.en>
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/answer-stream.md
+Every prop explained: https://holdfast.yihuanliu.com/c/answer-stream.md

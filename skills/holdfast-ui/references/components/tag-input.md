@@ -19,4 +19,4 @@ import { TagInput } from "@/components/holdfast-ui/tag-input"
 
 TagInput: `label` string; `value` string[]; `defaultValue` string[] = []; `onValueChange` (tags: string[], invalid: string[]) => void; `validate` (tag: string) => string | undefined; `suggestions` (string | { value: string; detail?: string })[]; `collapse` number = 12; `placeholder` string; `disabled` boolean = false; `name` string; `id` string; `aria-label` string; `aria-labelledby` string; `aria-describedby` string; `aria-invalid` boolean; `aria-required` boolean; `labels` Partial<typeof tagInputLabels.en>; `className` string
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/tag-input.md
+Every prop explained: https://holdfast.yihuanliu.com/c/tag-input.md

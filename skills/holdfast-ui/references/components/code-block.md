@@ -22,4 +22,4 @@ CodeBlock: `code` string; `language` string; `filename` string; `highlight` (num
 
 Terminal: `command` string; `output` string; `exitCode` number; `startedAt` number; `endedAt` number; `onStop` () => unknown; `maxHeight` number = 320; `labels` object
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/code-block.md
+Every prop explained: https://holdfast.yihuanliu.com/c/code-block.md

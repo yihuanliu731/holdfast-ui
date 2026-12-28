@@ -21,4 +21,4 @@ import { StepTrack } from "@/components/holdfast-ui/step-track"
 
 StepTrack: `steps` Step[]; `current` string | null; `onStepSelect` (id: string) => void; `canSelect` (step: Step, index: number) => boolean = steps behind; `orientation` "horizontal" | "vertical" = "horizontal"; `labels` { steps, place, now, finished, ahead, done, current, todo, error, skipped }
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/step-track.md
+Every prop explained: https://holdfast.yihuanliu.com/c/step-track.md

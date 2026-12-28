@@ -17,4 +17,4 @@ import { PourMenu } from "@/components/holdfast-ui/pour-menu"
 
 PourMenu: `label` string; `items` { id, label, icon?, hint?, danger?, disabled? }[]; `onSelect` (id: string) => void; `icon` ReactNode; `options` { value, label, detail?, disabled? }[]; `value` string | null; `defaultValue` string | null = null; `onValueChange` (value: string) => void; `name` string; `required` boolean = false; `side` "bottom" | "top" = "bottom"; `align` "start" | "end" = "start"; `container` HTMLElement | RefObject<HTMLElement | null> = document.body; `modal` boolean = true; `labels` { choose, empty }
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/pour-menu.md
+Every prop explained: https://holdfast.yihuanliu.com/c/pour-menu.md

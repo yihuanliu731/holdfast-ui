@@ -18,4 +18,4 @@ import { DiffReview } from "@/components/holdfast-ui/diff-review"
 
 DiffReview: `before` string; `after` string; `pieces` DiffPiece[]; `title` ReactNode = Changes; `onDecide` (change: DiffChange, decision?: "accepted" | "rejected") => void; `onFinish` (result: DiffResult) => void; `view` "unified" | "split"; `defaultView` "unified" | "split" = unified; `onViewChange` (view) => void; `context` number = 3; `wrap` boolean = true; `renderLine` (part: string, line: DiffLine) => ReactNode; `shortcuts` boolean = true; `maxHeight` number | string = 420; `labels` Partial<typeof diffReviewLabels.en>
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/diff-review.md
+Every prop explained: https://holdfast.yihuanliu.com/c/diff-review.md

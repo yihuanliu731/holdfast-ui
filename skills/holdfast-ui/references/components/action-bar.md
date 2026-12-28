@@ -25,4 +25,4 @@ import { ActionBar } from "@/components/holdfast-ui/action-bar"
 
 ActionBar: `label` string; `groups` ActionBarGroup[]; `primary` { label, icon?, onSelect }; `labels` { more, doing, done, failed, why, retry, close }
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/action-bar.md
+Every prop explained: https://holdfast.yihuanliu.com/c/action-bar.md

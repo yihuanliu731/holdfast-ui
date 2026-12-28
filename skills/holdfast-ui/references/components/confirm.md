@@ -25,4 +25,4 @@ ConfirmDialog: `title` ReactNode; `description` ReactNode; `consequences` ReactN
 
 Confirm: `title` ReactNode; `description` ReactNode; `consequences` ReactNode[]; `confirmText` string = "Confirm"; `cancelText` string = "Cancel"; `tone` "default" | "danger" = "default"; `returnFocus` HTMLElement | RefObject | () => HTMLElement; `labels` { confirm, cancel, pending, retry, failed }; `onConfirm` () => unknown
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/confirm.md
+Every prop explained: https://holdfast.yihuanliu.com/c/confirm.md

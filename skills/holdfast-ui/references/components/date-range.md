@@ -15,4 +15,4 @@ DateRange: `label` string; `mode` "range" | "single" = "range"; `value` { from: 
 
 DateRangeCalendar: `label` string; `mode` "range" | "single" = "range"; `value` { from: string; to: string } | null; `defaultValue` { from: string; to: string } | null = null; `onValueChange` (value) => void; `onValueCommitted` (value) => void; `today` string = the visitor's own day; `min` string; `max` string; `isDisabled` (day: string) => boolean; `weekStartsOn` 0 | 1 = 1; `presets` { label: string; range: (today) => value }[]; `months` 1 | 2; `name` string; `labels` Partial<typeof dateRangeLabels.en>; `className` string
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/date-range.md
+Every prop explained: https://holdfast.yihuanliu.com/c/date-range.md

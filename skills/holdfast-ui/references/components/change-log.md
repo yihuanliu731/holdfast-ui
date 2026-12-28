@@ -20,4 +20,4 @@ import { ChangeLog } from "@/components/holdfast-ui/change-log"
 
 ChangeLog: `changes` { id; at; what; by?; where?; from?; to?; undo?; why?; needs? }[]; `onUndo` (ids: string[]) => unknown; `title` ReactNode = "Changes"; `maxHeight` number | string = 420; `timeZone` string = the reader's; `labels` { title, undo, plan, … }
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/change-log.md
+Every prop explained: https://holdfast.yihuanliu.com/c/change-log.md

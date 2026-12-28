@@ -18,4 +18,4 @@ ApprovalCard: `request` { id, title, command, reason?, risks?, scope? }; `onDeci
 
 ApprovalList: `requests` ApprovalRequest[]; `onDecide` (id, decision, note) => unknown; `labels` Partial<labels>; `className` string
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/approval-card.md
+Every prop explained: https://holdfast.yihuanliu.com/c/approval-card.md

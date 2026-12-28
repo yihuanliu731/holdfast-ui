@@ -19,4 +19,4 @@ import { AvatarStack } from "@/components/holdfast-ui/avatar-stack"
 
 AvatarStack: `people` Person[]; `max` number = 5; `size` "sm" | "default" | "lg" = "default"; `label` string; `onPersonSelect` (person: Person) => void; `labels` { people, all, joined, left, online, busy, away, offline }
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/avatar-stack.md
+Every prop explained: https://holdfast.yihuanliu.com/c/avatar-stack.md

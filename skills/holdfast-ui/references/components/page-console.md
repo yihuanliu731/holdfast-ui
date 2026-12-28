@@ -27,4 +27,4 @@ import { ToolCalls } from "@/components/holdfast-ui/tool-call"
 
 PageConsole: `title` ReactNode; `description` ReactNode; `actions` ReactNode; `layout` "page" | "bench" = "page"; `tasks` { status, data, error?, attempt?, failedAt?, refreshing?, onRetry? }; `selected` string; `onSelect` (id) => void; `approvals` ApprovalListProps; `plan` PlanReviewProps; `questions` ReactNode; `timeline` RunTimelineProps; `children` ReactNode; `prompt` ReactNode; `aside` ReactNode; `empty` ReactNode; `labels` { tasks }; `className` string
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/page-console.md
+Every prop explained: https://holdfast.yihuanliu.com/c/page-console.md

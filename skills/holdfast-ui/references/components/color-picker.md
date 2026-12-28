@@ -30,4 +30,4 @@ ColorPicker: `label` string; `value` string; `defaultValue` string = "#2b7fff"; 
 
 ColorField: `label` string; `value` string; `defaultValue` string = "#2b7fff"; `onValueChange` (value: string) => void; `onValueCommitted` (value: string) => void; `alpha` boolean = false; `presets` { value: string; label: string }[] = []; `contrast` boolean = true; `name` string; `disabled` boolean = false; `labels` { saturation, brightness, hue, opacity, hex, pick, white, black, clearer, low, large, unclear, choose }; `id` string
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/color-picker.md
+Every prop explained: https://holdfast.yihuanliu.com/c/color-picker.md

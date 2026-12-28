@@ -85,7 +85,7 @@ const shared = (id: string) => {
 
 export default defineConfig(({ isSsrBuild }) => ({
   root: here,
-  base: process.env.SITE_BASE ?? "/holdfast-ui/",
+  base: process.env.SITE_BASE ?? "/",
   plugins: [showcase(), upstreamDates(), react(), tailwind(), prerendering()],
   resolve: { alias, dedupe: ["react", "react-dom"] },
   build: { target: "es2022", outDir, emptyOutDir: true, ...(!isSsrBuild && { rollupOptions: { output: { manualChunks: shared } } }) },

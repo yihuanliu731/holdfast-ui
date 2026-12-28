@@ -19,4 +19,4 @@ import { TrendChart } from "@/components/holdfast-ui/trend-chart"
 
 TrendChart: `label` string; `dates` string[]; `lines` { key; label; values; before? }[]; `beforeLabel` string = "before"; `format` (value: number) => string = in the language of the page; `formatTick` (value: number) => string = short, 12K; `steps` boolean = false; `height` number = 220; `flush` boolean = false; `actions` ReactNode; `onStretch` (stretch: { from; to } | null) => void; `loading` boolean = false; `labels` { points, before, date, none, empty, between }
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/trend-chart.md
+Every prop explained: https://holdfast.yihuanliu.com/c/trend-chart.md

@@ -1,5 +1,5 @@
 // The website as it will be published: built once per worker, then served as
-// static files under its sub-path.
+// static files.
 import { execFileSync } from "node:child_process"
 import fs from "node:fs"
 import { createServer, type Server } from "node:http"
@@ -7,7 +7,7 @@ import path from "node:path"
 import { expect, expectAxeClean, expectNoOverflow, test } from "../helpers"
 
 const root = path.resolve(import.meta.dirname, "../..")
-const base = "/holdfast-ui/"
+const base = "/"
 const components = fs.readdirSync(path.join(root, "registry")).filter((n) => n !== "lib" && fs.existsSync(path.join(root, "registry", n, "meta.ts")))
 const paths = ["", "components/", ...components.flatMap((n) => [`components/${n}/`, `components/${n}/preview/`]), "standard/", "skill/", "updates/", "theme/", "layouts/"]
 const pages = [...paths, ...paths.map((p) => `zh/${p}`)]

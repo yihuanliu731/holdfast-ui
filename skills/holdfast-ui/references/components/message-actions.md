@@ -26,4 +26,4 @@ VersionText: `versions` string[]; `version` number; `render` (text: string) => R
 
 MessageAction: `label` string
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/message-actions.md
+Every prop explained: https://holdfast.yihuanliu.com/c/message-actions.md

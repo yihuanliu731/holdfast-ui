@@ -20,4 +20,4 @@ import { QuestionCard } from "@/components/holdfast-ui/question-card"
 
 QuestionCard: `questions` { id, ask, why?, options: { value, label, detail?, recommended? }[], many?, other? }[]; `onAnswer` (answers: Record<id, { values, other? }>) => unknown; `onLater` () => void; `labels` Partial<labels>
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/question-card.md
+Every prop explained: https://holdfast.yihuanliu.com/c/question-card.md

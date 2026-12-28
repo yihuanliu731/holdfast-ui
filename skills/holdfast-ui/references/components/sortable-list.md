@@ -23,4 +23,4 @@ SortableList: `label` string; `items` Item[]; `itemKey` (item: Item) => string; 
 
 SortableGroup: `lists` Record<string, Item[]>; `onReorder` (lists, move) => void | Promise; `labels` { grip, help, moveUp, moveDown, moveTo, locked, place, taken, down, back, failed, empty }
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/sortable-list.md
+Every prop explained: https://holdfast.yihuanliu.com/c/sortable-list.md

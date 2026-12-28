@@ -29,4 +29,4 @@ import { SelectionBar } from "@/components/holdfast-ui/selection-bar"
 
 SelectionBar: `count` number; `actions` SelectionAction[]; `onClear` () => void; `placement` "window" | "list" | "tray" = "window"; `everything` { page, total, on, onChange }; `labels` { bar, selected, reach, more, clear, ask, cancel, doing, done, failed, retry, which, page, all }
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/selection-bar.md
+Every prop explained: https://holdfast.yihuanliu.com/c/selection-bar.md

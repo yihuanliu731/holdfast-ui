@@ -31,4 +31,4 @@ import { SearchField } from "@/components/holdfast-ui/search-field"
 
 SearchField: `label` string; `placeholder` string; `value` string; `defaultValue` string = ""; `onValueChange` (text: string) => void; `onSearch` ({ text, tokens, scope }, signal) => unknown; `scopes` { value, label, count? }[] = []; `scope` string; `onScopeChange` (scope: string) => void; `tokens` { id, label, field? }[]; `onTokensChange` (tokens: SearchToken[]) => void; `suggest` (text, signal) => SearchToken[] | Promise<SearchToken[]>; `recent` string[] = []; `onRecentChange` (recent: string[]) => void; `collapse` "auto" | false = "auto"; `dock` "bottom" | "none" = "none"; `shortcut` string | null = "/"; `labels` { clear, scopes, recent, forgetAll, offers, remove, token, held, found, failed, retry }
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/search-field.md
+Every prop explained: https://holdfast.yihuanliu.com/c/search-field.md

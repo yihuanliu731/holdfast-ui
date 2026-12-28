@@ -32,4 +32,4 @@ const columns: DataGridColumn<Order>[] = [
 
 DataGrid: `label` string; `rows` Row[]; `columns` DataGridColumn<Row>[]; `rowKey` (row: Row) => string; `sort` { column, down } | null; `defaultSort` { column, down } | null = null; `onSortChange` (sort) => void; `presorted` boolean = false; `selectable` boolean = false; `selected` string[]; `defaultSelected` string[] = []; `onSelectedChange` (selected: string[]) => void; `rowActions` (row: Row) => DataGridRowAction[]; `bulkActions` (rows: Row[] | "all") => DataGridBulkAction[]; `total` number; `onSelectAll` (all: boolean) => void; `expand` (row: Row) => ReactNode; `freeze` boolean = true; `layout` { order?, widths?, hidden?, density? }; `defaultLayout` { order?, widths?, hidden?, density? } = {}; `onLayoutChange` (layout) => void; `maxHeight` number = 480; `flush` boolean = false; `empty` ReactNode; `labels` { selectAll, select, details, rows, selected, view, … }
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/data-grid.md
+Every prop explained: https://holdfast.yihuanliu.com/c/data-grid.md

@@ -28,4 +28,4 @@ import { Segmented } from "@/components/holdfast-ui/segmented"
 
 Segmented: `label` string; `options` { value, label, icon?, count?, disabled? }[]; `value` string; `defaultValue` string = the first option; `onValueChange` (value) => void; `equal` boolean = false; `iconOnly` boolean = false; `size` "sm" | "default" = "default"; `name` string; `disabled` boolean = false
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/segmented.md
+Every prop explained: https://holdfast.yihuanliu.com/c/segmented.md

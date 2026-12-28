@@ -31,4 +31,4 @@ DangerZone: `children` ReactNode; `labels` { danger }; `className` string
 
 DangerAction: `title` ReactNode; `description` ReactNode; `actionLabel` string; `ask` { title, description?, consequences?, confirmText? }; `run` () => unknown
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/page-settings.md
+Every prop explained: https://holdfast.yihuanliu.com/c/page-settings.md

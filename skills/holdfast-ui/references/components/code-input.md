@@ -24,4 +24,4 @@ import { FormRow } from "@/components/holdfast-ui/form-row"
 
 CodeInput: `label` string; `length` number = 6; `group` number = 0; `accept` "digits" | "alphanumeric" = "digits"; `value` string; `defaultValue` string; `onValueChange` (value: string) => void; `onComplete` (code: string) => unknown; `onResend` () => unknown; `resendAfter` number = 30; `name` string; `autoFocus` boolean; `disabled` boolean = false; `labels` { name, checking, right, wrong, resend, wait, sent, unsent }
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/code-input.md
+Every prop explained: https://holdfast.yihuanliu.com/c/code-input.md

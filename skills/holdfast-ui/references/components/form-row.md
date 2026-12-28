@@ -22,4 +22,4 @@ FormRow: `label` ReactNode; `children` (control) => ReactNode; `hint` ReactNode;
 
 FormSummary: `errors` { id, label, message }[]; `attempt` number; `labels` { required, summary }
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/form-row.md
+Every prop explained: https://holdfast.yihuanliu.com/c/form-row.md

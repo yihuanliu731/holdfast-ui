@@ -18,4 +18,4 @@ import { SlideConfirm } from "@/components/holdfast-ui/slide-confirm"
 
 SlideConfirm: `children` ReactNode; `action` () => unknown; `onStatusChange` (status) => void; `onError` (error: unknown) => void; `icon` ReactNode; `successDuration` number; `tone` "default" | "danger" = "default"; `disabled` boolean = false; `labels` { release, how, again, pending, success, failed }
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/slide-confirm.md
+Every prop explained: https://holdfast.yihuanliu.com/c/slide-confirm.md

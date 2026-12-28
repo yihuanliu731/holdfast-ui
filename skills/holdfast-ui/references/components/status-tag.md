@@ -14,4 +14,4 @@ import { StatusTag } from "@/components/holdfast-ui/status-tag"
 
 StatusTag: `tone` "success" | "warning" | "danger" | "info" | "progress" | "neutral" = "neutral"; `trend` "up" | "down"; `labels` { up, down }
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/status-tag.md
+Every prop explained: https://holdfast.yihuanliu.com/c/status-tag.md

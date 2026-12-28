@@ -13,4 +13,4 @@ import { ActivityGrid } from "@/components/holdfast-ui/activity-grid"
 
 ActivityGrid: `label` string; `data` { date: string; count: number }[]; `today` string; `weeks` number = 53; `weekStart` 0 | 1 = by language; `levels` [number, number, number, number] = by rank; `value` [from, to] | null; `defaultValue` [from, to] | null = null; `onValueChange` (value: [from, to] | null) => void; `onValueCommitted` (value: [from, to] | null) => void; `disabled` boolean = false; `labels` { count, none, total, days, less, more, hint }
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/activity-grid.md
+Every prop explained: https://holdfast.yihuanliu.com/c/activity-grid.md

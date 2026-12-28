@@ -39,4 +39,4 @@ const orders = useAsyncData<Order[]>((signal) => api.orders(range, signal), [ran
 
 PageDashboard: `title` ReactNode; `description` ReactNode; `actions` ReactNode; `range` { from, to }; `onRangeChange` (range) => void; `rangeOptions` { today?, min?, max?, presets? }; `beforeLabel` string; `compare` boolean = true; `onCompareChange` (compare) => void; `metrics` { key, label, goodWhen?, format?, total? }[]; `figures` DashboardPart<{ dates, values, before? }>; `onStretch` (stretch | null) => void; `tasks` DashboardPart<DashboardTask[]>; `shares` DashboardPart<DashboardShare[]>; `sharesTitle` string; `sharesFormat` (value) => string; `picked` string | null; `onPick` (picked) => void; `table` { title, note?, toolbar?, rows, columns, rowKey, … }; `empty` ReactNode; `labels` { tasks, clear, hint, … }; `className` string
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/page-dashboard.md
+Every prop explained: https://holdfast.yihuanliu.com/c/page-dashboard.md

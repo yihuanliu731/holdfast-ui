@@ -18,4 +18,4 @@ StatTile: `label` string; `points` { date: string; value: number | null }[]; `st
 
 StatRow: `linked` boolean = true; `children` ReactNode
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/stat-tile.md
+Every prop explained: https://holdfast.yihuanliu.com/c/stat-tile.md

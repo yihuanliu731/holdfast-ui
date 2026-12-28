@@ -22,4 +22,4 @@ const [price, setPrice] = useState<number | null>(1280)
 
 NumberScrub: `label` string; `icon` ReactNode; `value` number | null; `defaultValue` number | null = null; `onValueChange` (value: number | null) => void; `onValueCommitted` (value: number | null) => void; `min` number = none; `max` number = none; `step` number = 1; `unit` string; `format` Intl.NumberFormatOptions; `locale` string = from the built-in texts; `travel` number = 6; `placeholder` string; `size` "default" | "lg" = "default"; `name` string; `disabled` boolean = false; `labels` { less, more, unclear }
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/number-scrub.md
+Every prop explained: https://holdfast.yihuanliu.com/c/number-scrub.md

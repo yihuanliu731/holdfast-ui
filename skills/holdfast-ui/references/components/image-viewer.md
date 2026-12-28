@@ -16,4 +16,4 @@ import { ImageViewer } from "@/components/holdfast-ui/image-viewer"
 
 ImageViewer: `images` { src, alt, width, height, thumb?, caption? }[]; `value` number | null; `defaultValue` number | null = null; `onValueChange` (value: number | null) => void; `limit` number; `container` RefObject<HTMLElement>; `labels` { open, more, title, close, previous, next, fit, strip, failed, retry }
 
-Every prop explained: https://yihuanliu731.github.io/holdfast-ui/c/image-viewer.md
+Every prop explained: https://holdfast.yihuanliu.com/c/image-viewer.md
