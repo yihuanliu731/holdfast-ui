@@ -3,7 +3,7 @@ name: holdfast-ui
 description: Read before writing or changing any interface code in this project - pages, components, dashboards, landing pages, forms, tables, lists, dialogs, menus, navigation, search and filters, buttons, charts, loading, empty and error states, the words on the screen, colours, spacing, icons, animation, dark mode, mobile layout, or bringing an existing site to one look. It applies even when nobody mentions design, and to requests in any language. Also when somebody says a page looks ugly, plain, cheap, inconsistent, or made by AI. Made for React with Tailwind and shadcn/ui; in other stacks its rules on words, states and layout still hold.
 license: MIT
 metadata:
-  version: 0.3.2
+  version: 0.3.3
 ---
 
 # Holdfast UI

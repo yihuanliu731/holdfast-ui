@@ -1,6 +1,6 @@
 # The components
 
-Version 0.3.2. Find the one you need here, then read its own file before using it: it has an example and every prop. Do not guess a prop. Import from `@/components/holdfast-ui/<name>`.
+Version 0.3.3. Find the one you need here, then read its own file before using it: it has an example and every prop. Do not guess a prop. Import from `@/components/holdfast-ui/<name>`.
 
 - [action-bar](components/action-bar.md): A row of buttons for what is open. When room runs out, the words go first, then the buttons slide one by one into a menu, and come back out when there is room again. The main button always stays.
 - [activity-grid](components/activity-grid.md): A year in small squares, one per day, in five shades. The day under the mouse gets up and says what it is; two clicks or one drag choose a stretch and add it up.

@@ -1,5 +1,10 @@
 # Changes
 
+## 0.3.3 – 2026-12-28
+
+- When one of the two addresses says that a component is not there, the other one is asked before `update` believes it. In 0.3.2 a copy that was behind for some minutes was enough to stop everything with “was not found”.
+- A file is asked for up to eight times, not six.
+
 ## 0.3.2 – 2026-12-28
 
 - **A shaky connection no longer stops an update.** One component is a dozen small files, and one that did not arrive stopped all of it. Every file is now asked for again, up to six times, and ours also from a second address.
