@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M15 7C11 2 16-1 20 2' stroke='%235b45ff' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3Cpath d='M0 30C-1 13 5 5 16 5s17 8 16 25q0 2-2 2H2q-2 0-2-2z' fill='%235b45ff'/%3E%3Ccircle cx='9.500' cy='17' r='6.500' fill='%23fff'/%3E%3Ccircle cx='22.500' cy='17' r='6.500' fill='%23fff'/%3E%3Ccircle cx='11.500' cy='18.500' r='3.600' fill='%2317151c'/%3E%3Ccircle cx='24.500' cy='18.500' r='3.600' fill='%2317151c'/%3E%3C/svg%3E" />
+    <script>
+      // The copy at GitHub is for fetching components from. Whoever reads is at home here.
+      if (location.hostname.endsWith(".github.io")) location.replace("https://holdfast.yihuanliu.com" + location.pathname.replace(/^\/holdfast-ui/, "") + location.search + location.hash)
+    </script>
+    <script>
+      // Before the first paint, so a dark page never flashes light.
+      (() => {
+        const asked = new URLSearchParams(location.search).get("dark")
+        let saved = null
+        try { saved = localStorage.getItem("hf-theme") } catch {}
+        const dark = asked !== null ? asked === "1" : saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches
+        document.documentElement.classList.toggle("dark", dark)
+        try {
+          const own = JSON.parse(localStorage.getItem("hf-accent"))?.[dark ? "dark" : "light"] ?? {}
+          for (const name in own) document.documentElement.style.setProperty(`--${name}`, own[name])
+        } catch {}
+      })()
+    </script>
+    <script>
+      // One file that does not arrive leaves a page that looks finished and answers to nothing. So ask again, a little later each time.
+      (() => {
+        const key = `hf-again ${location.pathname}`, missing = /import|module script|dynamically/i
+        let waiting = false
+        const again = () => {
+          if (waiting || window.hfUp) return
+          let n = 0
+          try { n = Number(sessionStorage.getItem(key)) || 0; if (n >= 5) return; sessionStorage.setItem(key, String(n + 1)) } catch { return }
+          waiting = true
+          setTimeout(() => location.reload(), 900 * 1.7 ** n + Math.random() * 900)
+        }
+        addEventListener("error", (event) => { if (event.target instanceof HTMLScriptElement || (event.target instanceof HTMLLinkElement && event.target.rel !== "icon") || missing.test(event.message ?? "")) again() }, true)
+        addEventListener("unhandledrejection", (event) => { if (missing.test(String(event.reason?.message ?? event.reason))) again() })
+      })()
+    </script>
+    <title>滑动确认 · holdfast-ui</title>
+    <meta name="description" content="把滑块推到头才算确认，用来付款、发布。越往后越轻，最后一段会被吸过去，身后露出下一步要做什么；没推到头就弹回去。" />
+    <meta name="robots" content="noindex" />
+    <script type="module" crossorigin src="/assets/index-BZJLHjPi.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/vendor-QwCBTvFQ.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-tip-group-BMeutxkT.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-selection-bar-DmTORykP.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-data-grid-DF5oiebm.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-date-range-CoYWSL3r.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-segmented-CJMt3iBD.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-stat-tile-BLscFveb.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-trend-chart-BnGa_us8.js">
+    <link rel="modulepreload" crossorigin href="/assets/kit-Dfit5hqb.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-action-bar-DelKHCFO.js">
+    <link rel="modulepreload" crossorigin href="/assets/site-BAEQB1VV.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-CUCQswDk.css">
+  </head>
+  <body>
+    <div id="root"><main class="flex min-h-dvh flex-wrap items-center justify-center gap-3 p-4"><h1 class="sr-only">slide-confirm<!-- -->: <!-- -->预览</h1><!--$--><div class="w-full max-w-sm rounded-2xl bg-secondary p-1 ring-1 ring-foreground/6 dark:bg-card"><div class="flex flex-col gap-3 rounded-xl bg-card p-4 shadow-sm ring-1 ring-foreground/6 dark:bg-foreground/6"><div class="flex justify-between gap-3 text-sm text-muted-foreground"><span>两晚，5 月 14 日至 16 日</span><span class="tabular-nums">€228.00</span></div><div class="flex justify-between gap-3 text-sm text-muted-foreground"><span>双人早餐</span><span class="tabular-nums">€36.00</span></div><div class="flex justify-between gap-3 text-sm text-muted-foreground"><span>城市税</span><span class="tabular-nums">€4.50</span></div><div class="flex items-baseline justify-between gap-3 border-t border-dashed border-foreground/12 pt-3"><span class="text-sm font-medium">合计</span><span class="text-xl font-semibold tabular-nums">€268.50</span></div><div data-slot="slide-confirm" data-status="idle" class="group/slide w-full min-w-0 text-sm font-medium"><div class="grid [--knob:3rem] pointer-coarse:[--knob:3.5rem]"><span aria-hidden="true" class="invisible col-start-1 row-start-1 grid min-h-(--knob) min-w-0 px-(--knob) py-2 text-center text-balance wrap-anywhere"><span class="col-start-1 row-start-1">滑动付款 €268.50</span><span class="col-start-1 row-start-1">再按一次 Enter 确认</span><span class="col-start-1 row-start-1">松手付款</span><span class="col-start-1 row-start-1">正在付款…</span><span class="col-start-1 row-start-1">已付 €268.50</span></span><div class="@container relative isolate col-start-1 row-start-1 w-full justify-self-center overflow-hidden rounded-xl bg-secondary transition-[width] duration-480 ease-hf-spring [--way:1] motion-reduce:transition-none has-focus-visible:ring-3 has-focus-visible:ring-ring/50 [&amp;:dir(rtl)]:[--way:-1]"><span id="_R_e_" class="absolute inset-0 grid items-center px-(--knob) text-center text-balance text-muted-foreground wrap-anywhere select-none"><span class="col-start-1 row-start-1 transition-[opacity,translate,filter,visibility] ease-hf-glide motion-reduce:transition-none duration-400">滑动付款 €268.50</span><span class="col-start-1 row-start-1 transition-[opacity,translate,filter,visibility] ease-hf-glide motion-reduce:transition-none invisible translate-y-[0.6em] opacity-0 blur-xs duration-150">再按一次 Enter 确认</span></span><span aria-hidden="true" class="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-foreground/8 ring-inset"></span><span aria-hidden="true" class="absolute inset-y-1 end-1 w-[calc(var(--knob)-8px)] rounded-lg ring-1 ring-foreground/8 ring-inset"></span><span aria-hidden="true" style="width:0px" class="absolute inset-y-0 start-0 overflow-hidden transition-colors duration-300 motion-reduce:transition-none bg-primary text-primary-foreground"><span class="absolute inset-y-0 start-0 grid w-[100cqw] items-center pe-(--knob) wrap-anywhere text-balance transition-[padding] duration-480 ease-hf-spring select-none motion-reduce:transition-none ps-(--knob) text-center"><span class="col-start-1 row-start-1 transition-[opacity,translate,filter,visibility] ease-hf-glide motion-reduce:transition-none duration-400">松手付款</span><span class="col-start-1 row-start-1 transition-[opacity,translate,filter,visibility] ease-hf-glide motion-reduce:transition-none invisible translate-y-[0.6em] opacity-0 blur-xs duration-150">正在付款…</span><span class="col-start-1 row-start-1 transition-[opacity,translate,filter,visibility] ease-hf-glide motion-reduce:transition-none invisible translate-y-[0.6em] opacity-0 blur-xs duration-150 w-max max-w-full">已付 €268.50</span></span></span><button type="button" tabindex="0" data-slot="button" data-knob="" aria-labelledby="_R_e_" aria-describedby="_R_eH1_" class="group/button inline-flex shrink-0 items-center justify-center border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap outline-none select-none active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground gap-1.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 absolute inset-y-1 start-1 h-auto w-[calc(var(--knob)-8px)] cursor-grab touch-pan-y rounded-lg bg-card p-0 text-foreground shadow-sm ring-1 ring-foreground/8 transition-[border-radius,scale,box-shadow] duration-300 ease-hf-spring after:absolute after:-inset-1 hover:bg-card focus-visible:border-transparent focus-visible:ring-1 focus-visible:ring-foreground/8 motion-reduce:transition-none dark:bg-[color-mix(in_oklab,var(--card),var(--foreground)_22%)] dark:hover:bg-[color-mix(in_oklab,var(--card),var(--foreground)_22%)]" style="translate:calc(var(--way) * 0.0000 * (100cqw - var(--knob))) 0"><span class="grid place-items-center"><span class="col-start-1 row-start-1 transition-[opacity,translate,scale] duration-200 ease-hf-glide motion-reduce:transition-none [&amp;:dir(rtl)]:-scale-x-100 [&amp;:dir(rtl)]:group-hover/slide:-translate-x-0.5"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></span></span></button></div></div><span id="_R_eH1_" class="sr-only">拖到头，或者按两次 Enter。</span><span data-slot="live-region" role="status" aria-live="polite" aria-atomic="true" class="sr-only"></span></div></div></div><!--/$--></main></div>
+  </body>
+</html>

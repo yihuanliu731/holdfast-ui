@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M15 7C11 2 16-1 20 2' stroke='%235b45ff' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3Cpath d='M0 30C-1 13 5 5 16 5s17 8 16 25q0 2-2 2H2q-2 0-2-2z' fill='%235b45ff'/%3E%3Ccircle cx='9.500' cy='17' r='6.500' fill='%23fff'/%3E%3Ccircle cx='22.500' cy='17' r='6.500' fill='%23fff'/%3E%3Ccircle cx='11.500' cy='18.500' r='3.600' fill='%2317151c'/%3E%3Ccircle cx='24.500' cy='18.500' r='3.600' fill='%2317151c'/%3E%3C/svg%3E" />
+    <script>
+      // The copy at GitHub is for fetching components from. Whoever reads is at home here.
+      if (location.hostname.endsWith(".github.io")) location.replace("https://holdfast.yihuanliu.com" + location.pathname.replace(/^\/holdfast-ui/, "") + location.search + location.hash)
+    </script>
+    <script>
+      // Before the first paint, so a dark page never flashes light.
+      (() => {
+        const asked = new URLSearchParams(location.search).get("dark")
+        let saved = null
+        try { saved = localStorage.getItem("hf-theme") } catch {}
+        const dark = asked !== null ? asked === "1" : saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches
+        document.documentElement.classList.toggle("dark", dark)
+        try {
+          const own = JSON.parse(localStorage.getItem("hf-accent"))?.[dark ? "dark" : "light"] ?? {}
+          for (const name in own) document.documentElement.style.setProperty(`--${name}`, own[name])
+        } catch {}
+      })()
+    </script>
+    <script>
+      // One file that does not arrive leaves a page that looks finished and answers to nothing. So ask again, a little later each time.
+      (() => {
+        const key = `hf-again ${location.pathname}`, missing = /import|module script|dynamically/i
+        let waiting = false
+        const again = () => {
+          if (waiting || window.hfUp) return
+          let n = 0
+          try { n = Number(sessionStorage.getItem(key)) || 0; if (n >= 5) return; sessionStorage.setItem(key, String(n + 1)) } catch { return }
+          waiting = true
+          setTimeout(() => location.reload(), 900 * 1.7 ** n + Math.random() * 900)
+        }
+        addEventListener("error", (event) => { if (event.target instanceof HTMLScriptElement || (event.target instanceof HTMLLinkElement && event.target.rel !== "icon") || missing.test(event.message ?? "")) again() }, true)
+        addEventListener("unhandledrejection", (event) => { if (missing.test(String(event.reason?.message ?? event.reason))) again() })
+      })()
+    </script>
+    <title>灰字续写 · holdfast-ui</title>
+    <meta name="description" content="写着写着停下来，后面出现灰色的续句。按 Tab 收下，灰字从左到右变实。" />
+    <meta name="robots" content="noindex" />
+    <script type="module" crossorigin src="/assets/index-BZJLHjPi.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/vendor-QwCBTvFQ.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-tip-group-BMeutxkT.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-selection-bar-DmTORykP.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-data-grid-DF5oiebm.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-date-range-CoYWSL3r.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-segmented-CJMt3iBD.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-stat-tile-BLscFveb.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-trend-chart-BnGa_us8.js">
+    <link rel="modulepreload" crossorigin href="/assets/kit-Dfit5hqb.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-action-bar-DelKHCFO.js">
+    <link rel="modulepreload" crossorigin href="/assets/site-BAEQB1VV.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-CUCQswDk.css">
+  </head>
+  <body>
+    <div id="root"><main class="flex min-h-dvh flex-wrap items-center justify-center gap-3 p-4"><h1 class="sr-only">ghost-text<!-- -->: <!-- -->预览</h1><!--$--><div class="w-full max-w-md"><div data-slot="form-row" data-label="top" class="w-full grid grid-cols-[minmax(0,1fr)] gap-1.5"><div data-slot="form-row-heading" class="flex min-w-0 flex-col gap-1"><label data-slot="label" class="flex gap-2 text-sm font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 flex-wrap items-baseline gap-x-1.5 gap-y-0 leading-5 wrap-anywhere" for="_R_2_-control">回复顾客</label><div id="_R_2_-hint" class="text-sm text-muted-foreground wrap-anywhere">打「感谢」「我查了」或「能拍」，然后停一下。</div></div><div class="flex min-w-0 flex-col gap-1.5"><div class="flex min-w-0 flex-col items-start *:max-w-full"><div data-slot="ghost-text" class="w-full min-w-0 cursor-text overflow-hidden rounded-lg bg-card text-foreground shadow-sm ring-1 ring-foreground/12 transition-shadow duration-150 has-[textarea:focus-visible]:ring-2 has-[textarea:focus-visible]:ring-ring motion-reduce:transition-none dark:bg-input/30"><div class="overflow-y-auto" style="max-height:calc(8.5 * 1.5rem + 0.5rem)"><div class="relative"><textarea data-slot="textarea" class="flex border-input outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 disabled:cursor-not-allowed aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 px-3 text-start text-base leading-6 break-words whitespace-pre-wrap md:text-sm md:leading-6 pointer-coarse:text-base pointer-coarse:leading-6 py-2 absolute inset-0 field-sizing-fixed size-full min-h-0 resize-none overflow-hidden rounded-none border-0 bg-transparent bg-none shadow-none transition-none focus-visible:ring-0 disabled:bg-transparent disabled:opacity-100 aria-invalid:ring-0 dark:bg-transparent dark:disabled:bg-transparent" id="_R_2_-control" aria-describedby="_R_2_-hint" rows="3"></textarea><div class="px-3 text-start text-base leading-6 break-words whitespace-pre-wrap md:text-sm md:leading-6 pointer-coarse:text-base pointer-coarse:leading-6 py-2 pointer-events-none relative text-transparent select-none" style="min-height:calc(3 * 1.5rem + 1rem)"><span aria-hidden="true" class="invisible"></span>​</div></div></div><span data-slot="live-region" role="status" aria-live="polite" aria-atomic="true" class="sr-only"></span></div></div><div id="_R_2_-error" data-slot="form-row-error" aria-live="polite" class="min-h-5 text-sm/5 text-destructive wrap-anywhere"></div></div></div></div><!--/$--></main></div>
+  </body>
+</html>

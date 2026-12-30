@@ -1,0 +1,61 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "status-tag",
+  "type": "registry:component",
+  "title": "Status tag",
+  "description": "A small tag that says how something is going with a colour and a shape together, and keeps “went up or down” apart from “good or bad”.",
+  "dependencies": [
+    "cn",
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "badge",
+    "https://holdfast.yihuanliu.com/r/base-vega/lib-animate.json",
+    "https://holdfast.yihuanliu.com/r/base-vega/lib-labels.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-success": "var(--success)",
+      "color-success-foreground": "var(--success-foreground)",
+      "color-success-vivid": "var(--success-vivid)",
+      "color-warning": "var(--warning)",
+      "color-warning-foreground": "var(--warning-foreground)",
+      "color-warning-vivid": "var(--warning-vivid)",
+      "color-info": "var(--info)",
+      "color-info-foreground": "var(--info-foreground)",
+      "color-info-vivid": "var(--info-vivid)"
+    },
+    "light": {
+      "success": "#087440",
+      "success-foreground": "#ffffff",
+      "success-vivid": "#0e9f6e",
+      "warning": "#985400",
+      "warning-foreground": "#ffffff",
+      "warning-vivid": "#f59e0b",
+      "info": "#1560cf",
+      "info-foreground": "#ffffff",
+      "info-vivid": "#2b7fff"
+    },
+    "dark": {
+      "success": "#5fd39c",
+      "success-foreground": "#04220f",
+      "success-vivid": "#34d399",
+      "warning": "#f3b750",
+      "warning-foreground": "#261700",
+      "warning-vivid": "#fbbf24",
+      "info": "#7fb4ff",
+      "info-foreground": "#04182f",
+      "info-vivid": "#5b9dff"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/base-nova/components/holdfast-ui/status-tag.tsx",
+      "type": "registry:component",
+      "content": "\"use client\";\n\nimport * as React from \"react\"\nimport { ArrowDownIcon, ArrowUpIcon, InfoIcon, MinusIcon, OctagonAlertIcon, TriangleAlertIcon } from \"lucide-react\"\nimport { cn } from \"cn\"\n\nimport { Badge } from \"@/registry/base-nova/ui/badge\"\nimport { Arc, Roll, Tick, useChanged } from \"@/registry/base-nova/lib/holdfast-ui/animate\"\nimport { useLabels } from \"@/registry/base-nova/lib/holdfast-ui/labels\"\n\nexport const statusTagLabels = {\n  en: { up: \"up\", down: \"down\" },\n  zh: { up: \"上升\", down: \"下降\" },\n}\n\nexport type StatusTone = \"success\" | \"warning\" | \"danger\" | \"info\" | \"progress\" | \"neutral\"\n\n// Tick, triangle, square, circle, arc, dash: the outlines still differ at 12 px and without colour.\nconst tones = {\n  success: { icon: Tick, look: \"border-success-vivid/25 bg-success-vivid/12 text-success\" },\n  warning: { icon: TriangleAlertIcon, look: \"border-warning-vivid/35 bg-warning-vivid/14 text-warning\" },\n  danger: { icon: OctagonAlertIcon, look: \"border-destructive/20 bg-destructive/8 text-destructive\" },\n  info: { icon: InfoIcon, look: \"border-info-vivid/25 bg-info-vivid/10 text-info\" },\n  // Solid theme pairs: text in the accent colour on its own tint is not sure to be readable.\n  progress: { icon: Arc, look: \"border-border bg-card text-card-foreground\" },\n  neutral: { icon: MinusIcon, look: \"border-transparent bg-muted text-muted-foreground\" },\n}\n\nexport interface StatusTagProps extends Omit<React.ComponentProps<typeof Badge>, \"variant\" | \"render\"> {\n  /** Whether it is good or bad. */\n  tone?: StatusTone\n  /** Which way a number went. Says nothing about whether that is good. */\n  trend?: \"up\" | \"down\"\n  labels?: Partial<(typeof statusTagLabels)[\"en\"]>\n}\n\nexport function StatusTag({ tone = \"neutral\", trend, labels, className, children, ...props }: StatusTagProps) {\n  const t = useLabels(statusTagLabels, labels)\n  const { icon: Icon, look } = tones[tone]\n  const changed = useChanged(tone)\n  const Arrow = trend === \"down\" ? ArrowDownIcon : ArrowUpIcon\n  return (\n    <Badge\n      data-tone={tone}\n      variant=\"outline\"\n      className={cn(\"relative h-auto transition-colors duration-300 motion-reduce:transition-none min-h-5.5 max-w-full shrink text-left whitespace-normal tabular-nums wrap-anywhere [&>svg]:shrink-0 [&>svg]:stroke-[2.5]\", look, className)}\n      {...props}\n    >\n      {/* A neutral tag with a trend shows the arrow alone: the dash would add nothing. */}\n      {!(trend && tone === \"neutral\") && (\n        // Keyed, so that a new state brings its icon in and a tick is drawn.\n        <Icon key={tone} aria-hidden data-icon=\"inline-start\" {...(tone === \"success\" && { draw: changed })} className={cn(changed && tone !== \"progress\" && \"animate-hf-pop motion-reduce:animate-none\")} />\n      )}\n      {trend && (\n        <>\n          <Arrow aria-hidden data-trend={trend} />\n          <span className=\"sr-only\">{`${t[trend]} `}</span>\n        </>\n      )}\n      <span className=\"min-w-0\">{typeof children === \"string\" ? <Roll text={children} /> : children}</span>\n    </Badge>\n  )\n}\n"
+    }
+  ],
+  "meta": {
+    "version": "0.3.4"
+  }
+}

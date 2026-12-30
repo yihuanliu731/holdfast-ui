@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M15 7C11 2 16-1 20 2' stroke='%235b45ff' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3Cpath d='M0 30C-1 13 5 5 16 5s17 8 16 25q0 2-2 2H2q-2 0-2-2z' fill='%235b45ff'/%3E%3Ccircle cx='9.500' cy='17' r='6.500' fill='%23fff'/%3E%3Ccircle cx='22.500' cy='17' r='6.500' fill='%23fff'/%3E%3Ccircle cx='11.500' cy='18.500' r='3.600' fill='%2317151c'/%3E%3Ccircle cx='24.500' cy='18.500' r='3.600' fill='%2317151c'/%3E%3C/svg%3E" />
+    <script>
+      // The copy at GitHub is for fetching components from. Whoever reads is at home here.
+      if (location.hostname.endsWith(".github.io")) location.replace("https://holdfast.yihuanliu.com" + location.pathname.replace(/^\/holdfast-ui/, "") + location.search + location.hash)
+    </script>
+    <script>
+      // Before the first paint, so a dark page never flashes light.
+      (() => {
+        const asked = new URLSearchParams(location.search).get("dark")
+        let saved = null
+        try { saved = localStorage.getItem("hf-theme") } catch {}
+        const dark = asked !== null ? asked === "1" : saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches
+        document.documentElement.classList.toggle("dark", dark)
+        try {
+          const own = JSON.parse(localStorage.getItem("hf-accent"))?.[dark ? "dark" : "light"] ?? {}
+          for (const name in own) document.documentElement.style.setProperty(`--${name}`, own[name])
+        } catch {}
+      })()
+    </script>
+    <script>
+      // One file that does not arrive leaves a page that looks finished and answers to nothing. So ask again, a little later each time.
+      (() => {
+        const key = `hf-again ${location.pathname}`, missing = /import|module script|dynamically/i
+        let waiting = false
+        const again = () => {
+          if (waiting || window.hfUp) return
+          let n = 0
+          try { n = Number(sessionStorage.getItem(key)) || 0; if (n >= 5) return; sessionStorage.setItem(key, String(n + 1)) } catch { return }
+          waiting = true
+          setTimeout(() => location.reload(), 900 * 1.7 ** n + Math.random() * 900)
+        }
+        addEventListener("error", (event) => { if (event.target instanceof HTMLScriptElement || (event.target instanceof HTMLLinkElement && event.target.rel !== "icon") || missing.test(event.message ?? "")) again() }, true)
+        addEventListener("unhandledrejection", (event) => { if (missing.test(String(event.reason?.message ?? event.reason))) again() })
+      })()
+    </script>
+    <title>提交按钮 · holdfast-ui</title>
+    <meta name="description" content="点一下就去执行的按钮，从处理中、完成到失败重试，都在按钮自己身上说清楚。宽度不跳，连点两下也只执行一次。" />
+    <meta name="robots" content="noindex" />
+    <script type="module" crossorigin src="/assets/index-BZJLHjPi.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/vendor-QwCBTvFQ.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-tip-group-BMeutxkT.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-selection-bar-DmTORykP.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-data-grid-DF5oiebm.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-date-range-CoYWSL3r.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-segmented-CJMt3iBD.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-stat-tile-BLscFveb.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-trend-chart-BnGa_us8.js">
+    <link rel="modulepreload" crossorigin href="/assets/kit-Dfit5hqb.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-action-bar-DelKHCFO.js">
+    <link rel="modulepreload" crossorigin href="/assets/site-BAEQB1VV.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-CUCQswDk.css">
+  </head>
+  <body>
+    <div id="root"><main class="flex min-h-dvh flex-wrap items-center justify-center gap-3 p-4"><h1 class="sr-only">async-button<!-- -->: <!-- -->预览</h1><!--$--><button type="button" tabindex="0" data-slot="async-button" data-status="idle" class="group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/80 h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 pointer-coarse:min-h-11 pointer-coarse:min-w-11 relative overflow-hidden aria-disabled:cursor-progress"><span class="grid"><span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 transition-[opacity,translate,filter,visibility] ease-hf-glide motion-reduce:transition-none duration-400">保存修改</span><span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 transition-[opacity,translate,filter,visibility] ease-hf-glide motion-reduce:transition-none invisible opacity-0 blur-xs duration-150 translate-y-[0.8em]"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="animate-spin motion-reduce:animate-none"><circle cx="12" cy="12" r="9" stroke-opacity="0.2"></circle><path d="M21 12a9 9 0 0 0-9-9"></path></svg>正在处理…</span><span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 transition-[opacity,translate,filter,visibility] ease-hf-glide motion-reduce:transition-none invisible opacity-0 blur-xs duration-150 translate-y-[0.8em]"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.8 9.8 17.5 19 7.5" pathLength="1" class=""></path></svg>完成</span><span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 transition-[opacity,translate,filter,visibility] ease-hf-glide motion-reduce:transition-none invisible opacity-0 blur-xs duration-150 translate-y-[0.8em]"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rotate-ccw" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>重试</span></span></button><span data-slot="live-region" role="status" aria-live="polite" aria-atomic="true" class="sr-only"></span><!--/$--></main></div>
+  </body>
+</html>

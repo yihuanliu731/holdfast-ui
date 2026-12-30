@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M15 7C11 2 16-1 20 2' stroke='%235b45ff' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3Cpath d='M0 30C-1 13 5 5 16 5s17 8 16 25q0 2-2 2H2q-2 0-2-2z' fill='%235b45ff'/%3E%3Ccircle cx='9.500' cy='17' r='6.500' fill='%23fff'/%3E%3Ccircle cx='22.500' cy='17' r='6.500' fill='%23fff'/%3E%3Ccircle cx='11.500' cy='18.500' r='3.600' fill='%2317151c'/%3E%3Ccircle cx='24.500' cy='18.500' r='3.600' fill='%2317151c'/%3E%3C/svg%3E" />
+    <script>
+      // The copy at GitHub is for fetching components from. Whoever reads is at home here.
+      if (location.hostname.endsWith(".github.io")) location.replace("https://holdfast.yihuanliu.com" + location.pathname.replace(/^\/holdfast-ui/, "") + location.search + location.hash)
+    </script>
+    <script>
+      // Before the first paint, so a dark page never flashes light.
+      (() => {
+        const asked = new URLSearchParams(location.search).get("dark")
+        let saved = null
+        try { saved = localStorage.getItem("hf-theme") } catch {}
+        const dark = asked !== null ? asked === "1" : saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches
+        document.documentElement.classList.toggle("dark", dark)
+        try {
+          const own = JSON.parse(localStorage.getItem("hf-accent"))?.[dark ? "dark" : "light"] ?? {}
+          for (const name in own) document.documentElement.style.setProperty(`--${name}`, own[name])
+        } catch {}
+      })()
+    </script>
+    <script>
+      // One file that does not arrive leaves a page that looks finished and answers to nothing. So ask again, a little later each time.
+      (() => {
+        const key = `hf-again ${location.pathname}`, missing = /import|module script|dynamically/i
+        let waiting = false
+        const again = () => {
+          if (waiting || window.hfUp) return
+          let n = 0
+          try { n = Number(sessionStorage.getItem(key)) || 0; if (n >= 5) return; sessionStorage.setItem(key, String(n + 1)) } catch { return }
+          waiting = true
+          setTimeout(() => location.reload(), 900 * 1.7 ** n + Math.random() * 900)
+        }
+        addEventListener("error", (event) => { if (event.target instanceof HTMLScriptElement || (event.target instanceof HTMLLinkElement && event.target.rel !== "icon") || missing.test(event.message ?? "")) again() }, true)
+        addEventListener("unhandledrejection", (event) => { if (missing.test(String(event.reason?.message ?? event.reason))) again() })
+      })()
+    </script>
+    <title>水滴菜单 · holdfast-ui</title>
+    <meta name="description" content="菜单和下拉选择合成一件。用鼠标或手指打开时，白板从按钮里倒出来，中间的水颈越拉越细然后断开；用键盘打开则直接到位。" />
+    <meta name="robots" content="noindex" />
+    <script type="module" crossorigin src="/assets/index-BZJLHjPi.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/vendor-QwCBTvFQ.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-tip-group-BMeutxkT.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-selection-bar-DmTORykP.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-data-grid-DF5oiebm.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-date-range-CoYWSL3r.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-segmented-CJMt3iBD.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-stat-tile-BLscFveb.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-trend-chart-BnGa_us8.js">
+    <link rel="modulepreload" crossorigin href="/assets/kit-Dfit5hqb.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-action-bar-DelKHCFO.js">
+    <link rel="modulepreload" crossorigin href="/assets/site-BAEQB1VV.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-CUCQswDk.css">
+  </head>
+  <body>
+    <div id="root"><main class="flex min-h-dvh flex-wrap items-center justify-center gap-3 p-4"><h1 class="sr-only">pour-menu<!-- -->: <!-- -->预览</h1><!--$--><div class="flex w-full max-w-md flex-col items-start gap-4"><div class="flex w-full flex-wrap items-center gap-3"><button type="button" tabindex="0" id="base-ui-_R_m_" role="combobox" aria-expanded="false" aria-haspopup="listbox" data-slot="pour-menu" aria-label="配送方式" class="group/pour relative inline-flex h-9 max-w-full min-w-0 items-center gap-2 rounded-lg bg-(--plate) text-sm font-medium shadow-xs ring-1 ring-foreground/10 outline-none select-none [--plate:var(--card)] dark:[--plate:color-mix(in_oklab,var(--foreground)_8%,var(--card))] focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 aria-invalid:ring-3 aria-invalid:ring-destructive/40 pointer-coarse:h-11 data-pouring:shadow-none data-pouring:ring-transparent justify-between pr-2.5 pl-3 pointer-coarse:min-h-11 pointer-coarse:min-w-11 w-56"><span class="min-w-0 truncate text-start">特快</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down size-4 shrink-0 text-muted-foreground transition-transform duration-200 ease-hf-glide group-data-popup-open/pour:rotate-180 motion-reduce:transition-none" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><input id="base-ui-_R_m_-hidden-input" type="hidden" style="clip-path:inset(50%);overflow:hidden;white-space:nowrap;border:0;padding:0;width:0;height:0;margin:0;position:fixed;top:0;left:0" tabindex="-1" aria-hidden="true" value="express"/><button type="button" tabindex="0" aria-haspopup="menu" aria-expanded="false" id="base-ui-_R_v6_" data-slot="pour-menu" class="group/pour relative inline-flex h-9 max-w-full min-w-0 items-center gap-2 rounded-lg bg-(--plate) text-sm font-medium shadow-xs ring-1 ring-foreground/10 outline-none select-none [--plate:var(--card)] dark:[--plate:color-mix(in_oklab,var(--foreground)_8%,var(--card))] focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 aria-invalid:ring-3 aria-invalid:ring-destructive/40 pointer-coarse:h-11 data-pouring:shadow-none data-pouring:ring-transparent justify-between pr-2.5 pl-3 pointer-coarse:min-h-11 pointer-coarse:min-w-11"><span class="min-w-0 truncate text-start">更多</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down size-4 shrink-0 text-muted-foreground transition-transform duration-200 ease-hf-glide group-data-popup-open/pour:rotate-180 motion-reduce:transition-none" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><button type="button" tabindex="0" aria-haspopup="menu" aria-expanded="false" id="base-ui-_R_vm_" data-slot="pour-menu" aria-label="文件操作" title="文件操作" class="group/pour relative inline-flex h-9 max-w-full min-w-0 items-center gap-2 rounded-lg bg-(--plate) text-sm font-medium shadow-xs ring-1 ring-foreground/10 outline-none select-none [--plate:var(--card)] dark:[--plate:color-mix(in_oklab,var(--foreground)_8%,var(--card))] focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 aria-invalid:ring-3 aria-invalid:ring-destructive/40 pointer-coarse:h-11 data-pouring:shadow-none data-pouring:ring-transparent w-9 shrink-0 justify-center pointer-coarse:w-11 [&amp;_svg]:size-4 pointer-coarse:min-h-11 pointer-coarse:min-w-11"><span aria-hidden="true" class="contents"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-ellipsis lucide-more-horizontal" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></span></button></div><p class="min-h-5 text-sm text-muted-foreground" aria-live="polite"></p></div><!--/$--></main></div>
+  </body>
+</html>

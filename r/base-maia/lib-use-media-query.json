@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "lib-use-media-query",
+  "type": "registry:lib",
+  "title": "lib-use-media-query",
+  "description": "Shared by the holdfast-ui components.",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/base-nova/lib/holdfast-ui/use-media-query.ts",
+      "type": "registry:lib",
+      "content": "\"use client\";\n\nimport * as React from \"react\"\n\nexport function useMediaQuery(query: string) {\n  const subscribe = React.useCallback(\n    (notify: () => void) => {\n      const list = window.matchMedia(query)\n      list.addEventListener(\"change\", notify)\n      return () => list.removeEventListener(\"change\", notify)\n    },\n    [query]\n  )\n  return React.useSyncExternalStore(subscribe, () => window.matchMedia(query).matches, () => false)\n}\n"
+    }
+  ],
+  "meta": {
+    "version": "0.3.4"
+  }
+}

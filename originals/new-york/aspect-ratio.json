@@ -1,0 +1,13 @@
+{
+ "component": "aspect-ratio",
+ "style": "new-york",
+ "license": "shadcn/ui, MIT License, Copyright (c) 2023 shadcn. The full text is in originals/LICENSE.",
+ "versions": [
+  {
+   "date": "2023-06-22",
+   "commit": "eeb17545a1",
+   "kind": "source",
+   "text": "\"use client\"\n\nimport * as AspectRatioPrimitive from \"@radix-ui/react-aspect-ratio\"\n\nconst AspectRatio = AspectRatioPrimitive.Root\n\nexport { AspectRatio }\n"
+  }
+ ]
+}

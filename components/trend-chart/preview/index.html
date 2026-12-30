@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M15 7C11 2 16-1 20 2' stroke='%235b45ff' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3Cpath d='M0 30C-1 13 5 5 16 5s17 8 16 25q0 2-2 2H2q-2 0-2-2z' fill='%235b45ff'/%3E%3Ccircle cx='9.500' cy='17' r='6.500' fill='%23fff'/%3E%3Ccircle cx='22.500' cy='17' r='6.500' fill='%23fff'/%3E%3Ccircle cx='11.500' cy='18.500' r='3.600' fill='%2317151c'/%3E%3Ccircle cx='24.500' cy='18.500' r='3.600' fill='%2317151c'/%3E%3C/svg%3E" />
+    <script>
+      // The copy at GitHub is for fetching components from. Whoever reads is at home here.
+      if (location.hostname.endsWith(".github.io")) location.replace("https://holdfast.yihuanliu.com" + location.pathname.replace(/^\/holdfast-ui/, "") + location.search + location.hash)
+    </script>
+    <script>
+      // Before the first paint, so a dark page never flashes light.
+      (() => {
+        const asked = new URLSearchParams(location.search).get("dark")
+        let saved = null
+        try { saved = localStorage.getItem("hf-theme") } catch {}
+        const dark = asked !== null ? asked === "1" : saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches
+        document.documentElement.classList.toggle("dark", dark)
+        try {
+          const own = JSON.parse(localStorage.getItem("hf-accent"))?.[dark ? "dark" : "light"] ?? {}
+          for (const name in own) document.documentElement.style.setProperty(`--${name}`, own[name])
+        } catch {}
+      })()
+    </script>
+    <script>
+      // One file that does not arrive leaves a page that looks finished and answers to nothing. So ask again, a little later each time.
+      (() => {
+        const key = `hf-again ${location.pathname}`, missing = /import|module script|dynamically/i
+        let waiting = false
+        const again = () => {
+          if (waiting || window.hfUp) return
+          let n = 0
+          try { n = Number(sessionStorage.getItem(key)) || 0; if (n >= 5) return; sessionStorage.setItem(key, String(n + 1)) } catch { return }
+          waiting = true
+          setTimeout(() => location.reload(), 900 * 1.7 ** n + Math.random() * 900)
+        }
+        addEventListener("error", (event) => { if (event.target instanceof HTMLScriptElement || (event.target instanceof HTMLLinkElement && event.target.rel !== "icon") || missing.test(event.message ?? "")) again() }, true)
+        addEventListener("unhandledrejection", (event) => { if (missing.test(String(event.reason?.message ?? event.reason))) again() })
+      })()
+    </script>
+    <title>Trend chart · holdfast-ui</title>
+    <meta name="description" content="One to three lines over time, and the same days one period earlier. The crosshair holds on to the nearest point, a drag marks a stretch and says how much it changed, and another range is a zoom, not a new picture." />
+    <meta name="robots" content="noindex" />
+    <script type="module" crossorigin src="/assets/index-BZJLHjPi.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/vendor-QwCBTvFQ.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-tip-group-BMeutxkT.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-selection-bar-DmTORykP.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-data-grid-DF5oiebm.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-date-range-CoYWSL3r.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-segmented-CJMt3iBD.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-stat-tile-BLscFveb.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-trend-chart-BnGa_us8.js">
+    <link rel="modulepreload" crossorigin href="/assets/kit-Dfit5hqb.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-action-bar-DelKHCFO.js">
+    <link rel="modulepreload" crossorigin href="/assets/site-BAEQB1VV.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-CUCQswDk.css">
+  </head>
+  <body>
+    <div id="root"><main class="flex min-h-dvh flex-wrap items-center justify-center gap-3 p-4"><h1 class="sr-only">trend-chart<!-- -->: <!-- -->preview</h1><!--$--><figure data-slot="trend-chart" aria-label="Visits to the shop" class="@container m-0 w-full min-w-0 rounded-2xl bg-secondary p-1 ring-1 ring-foreground/6 dark:bg-background dark:ring-foreground/10 max-w-3xl"><figcaption class="flex min-h-10 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-1 ps-3 pe-1"><span class="min-w-0 text-sm font-medium wrap-anywhere">Visits to the shop</span><div role="group" aria-label="Time range" class="relative isolate flex"><span aria-hidden="true" data-slot="glide" style="opacity:0" class="pointer-events-none absolute -z-10 rounded-md bg-card shadow-sm ring-1 ring-foreground/8 dark:bg-foreground/12"></span><button type="button" tabindex="0" data-slot="button" data-range="7" aria-pressed="false" class="group/button inline-flex shrink-0 items-center justify-center border border-transparent bg-clip-padding font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-3.5 pointer-coarse:min-h-11 pointer-coarse:min-w-11 text-muted-foreground hover:bg-transparent aria-pressed:text-foreground dark:hover:bg-transparent">7 days</button><button type="button" tabindex="0" data-slot="button" data-range="30" aria-pressed="true" class="group/button inline-flex shrink-0 items-center justify-center border border-transparent bg-clip-padding font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-3.5 pointer-coarse:min-h-11 pointer-coarse:min-w-11 text-muted-foreground hover:bg-transparent aria-pressed:text-foreground dark:hover:bg-transparent">30 days</button><button type="button" tabindex="0" data-slot="button" data-range="90" aria-pressed="false" class="group/button inline-flex shrink-0 items-center justify-center border border-transparent bg-clip-padding font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-3.5 pointer-coarse:min-h-11 pointer-coarse:min-w-11 text-muted-foreground hover:bg-transparent aria-pressed:text-foreground dark:hover:bg-transparent">90 days</button></div></figcaption><div dir="ltr" style="--lo:3500;--hi:6000;--x0:0;--x1:1" class="grid grid-cols-[auto_minmax(0,1fr)_auto] rounded-xl bg-card px-4 pt-5 pb-3 shadow-sm ring-1 ring-foreground/6 dark:ring-foreground/10"><div aria-hidden="true" class="invisible flex h-0 flex-col pr-3 text-xs whitespace-pre tabular-nums"><span>3,500</span><span>4,000</span><span>4,500</span><span>5,000</span><span>5,500</span><span>6,000</span></div><div data-slot="trend-plot" style="height:220px" class="relative col-start-2 min-w-0 touch-pan-y rounded-sm outline-offset-6 select-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring/60"><input type="range" tabindex="0" class="sr-only" aria-label="Visits to the shop, point by point" aria-valuetext="Dec 24: These days 4,276" min="0" max="29" value="29"/><div aria-hidden="true" class="absolute inset-0"><div class="absolute inset-0 [clip-path:inset(-0.5rem_0_-0.5rem_-8rem)]"><div style="--v:3500;top:calc((var(--hi) - var(--v)) / (var(--hi) - var(--lo)) * 100%)" class="absolute right-0 -left-3 h-px transition-opacity duration-200 motion-reduce:transition-none"><span class="absolute inset-y-0 right-0 left-3 bg-foreground/15"></span><span class="absolute right-full -translate-y-1/2 text-xs whitespace-pre text-muted-foreground tabular-nums">3,500</span></div><div style="--v:4000;top:calc((var(--hi) - var(--v)) / (var(--hi) - var(--lo)) * 100%)" class="absolute right-0 -left-3 h-px transition-opacity duration-200 motion-reduce:transition-none"><span class="absolute inset-y-0 right-0 left-3 bg-foreground/6"></span><span class="absolute right-full -translate-y-1/2 text-xs whitespace-pre text-muted-foreground tabular-nums">4,000</span></div><div style="--v:4500;top:calc((var(--hi) - var(--v)) / (var(--hi) - var(--lo)) * 100%)" class="absolute right-0 -left-3 h-px transition-opacity duration-200 motion-reduce:transition-none"><span class="absolute inset-y-0 right-0 left-3 bg-foreground/6"></span><span class="absolute right-full -translate-y-1/2 text-xs whitespace-pre text-muted-foreground tabular-nums">4,500</span></div><div style="--v:5000;top:calc((var(--hi) - var(--v)) / (var(--hi) - var(--lo)) * 100%)" class="absolute right-0 -left-3 h-px transition-opacity duration-200 motion-reduce:transition-none"><span class="absolute inset-y-0 right-0 left-3 bg-foreground/6"></span><span class="absolute right-full -translate-y-1/2 text-xs whitespace-pre text-muted-foreground tabular-nums">5,000</span></div><div style="--v:5500;top:calc((var(--hi) - var(--v)) / (var(--hi) - var(--lo)) * 100%)" class="absolute right-0 -left-3 h-px transition-opacity duration-200 motion-reduce:transition-none"><span class="absolute inset-y-0 right-0 left-3 bg-foreground/6"></span><span class="absolute right-full -translate-y-1/2 text-xs whitespace-pre text-muted-foreground tabular-nums">5,500</span></div><div style="--v:6000;top:calc((var(--hi) - var(--v)) / (var(--hi) - var(--lo)) * 100%)" class="absolute right-0 -left-3 h-px transition-opacity duration-200 motion-reduce:transition-none"><span class="absolute inset-y-0 right-0 left-3 bg-foreground/6"></span><span class="absolute right-full -translate-y-1/2 text-xs whitespace-pre text-muted-foreground tabular-nums">6,000</span></div></div><svg viewBox="0 0 1000 1000" preserveAspectRatio="none" class="absolute inset-0 size-full overflow-visible [clip-path:inset(-6px)]" fill="none" stroke-linejoin="round" stroke-linecap="round"><g class="transition-opacity duration-300 motion-reduce:transition-none text-chart-1"><linearGradient id="_R_2_" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity="0.12"></stop><stop offset="1" stop-color="currentColor" stop-opacity="0"></stop></linearGradient><path data-path="ground" d="M0 766.4C11.49 785.07 22.99 803.87 34.48 822.4C45.98 840.93 57.47 877.6 68.97 877.6C80.46 877.6 91.95 839.39 103.45 808C114.94 776.61 126.44 673.71 137.93 662.4C149.43 651.09 160.92 643.2 172.41 643.2C183.91 643.2 195.4 722.08 206.9 740C218.39 757.92 229.89 777.2 241.38 777.2C252.87 777.2 264.37 756.04 275.86 750C287.36 743.96 298.85 744.03 310.34 736.4C321.84 728.77 333.33 697.41 344.83 664C356.32 630.59 367.82 535.12 379.31 501.2C390.8 467.28 402.3 427.2 413.79 427.2C425.29 427.2 436.78 492.07 448.28 524C459.77 555.93 471.26 618.8 482.76 618.8C494.25 618.8 505.75 615.3 517.24 612.8C528.74 610.3 540.23 604.7 551.72 602.8C563.22 600.9 574.71 601.34 586.21 598.8C597.7 596.26 609.2 541.27 620.69 520C632.18 498.73 643.68 466.4 655.17 466.4C666.67 466.4 678.16 535.09 689.66 579.2C701.15 623.31 712.64 723.9 724.14 739.2C735.63 754.5 747.13 766 758.62 766C770.11 766 781.61 729.13 793.1 718C804.6 706.87 816.09 704.74 827.59 692.4C839.08 680.06 850.57 652.04 862.07 625.6C873.56 599.16 885.06 528 896.55 528C908.05 528 919.54 539.04 931.03 552.8C942.53 566.56 954.02 667.22 965.52 675.6C977.01 683.98 988.51 684.93 1000 689.6L1000 1000L0 1000Z" fill="url(#_R_2_)"></path><path data-path="direct before" d="M0 717.6C11.49 708.93 22.99 691.6 34.48 691.6C45.98 691.6 57.47 765.55 68.97 797.6C80.46 829.65 91.95 885.6 103.45 885.6C114.94 885.6 126.44 841.66 137.93 812.4C149.43 783.14 160.92 710.23 172.41 702.8C183.91 695.37 195.4 690.4 206.9 690.4C218.39 690.4 229.89 700.81 241.38 705.6C252.87 710.39 264.37 711.19 275.86 719.2C287.36 727.21 298.85 785.47 310.34 822.4C321.84 859.33 333.33 942 344.83 942C356.32 942 367.82 912.99 379.31 882C390.8 851.01 402.3 737.34 413.79 675.6C425.29 613.86 436.78 555.77 448.28 507.6C459.77 459.43 471.26 427.64 482.76 380.8C494.25 333.96 505.75 262.24 517.24 223.2C528.74 184.16 540.23 130 551.72 130C563.22 130 574.71 156.48 586.21 165.2C597.7 173.92 609.2 186 620.69 186C632.18 186 643.68 133.2 655.17 133.2C666.67 133.2 678.16 148.16 689.66 166.8C701.15 185.44 712.64 280.83 724.14 333.2C735.63 385.57 747.13 444 758.62 482C770.11 520 781.61 540.27 793.1 574.4C804.6 608.53 816.09 663.16 827.59 689.2C839.08 715.24 850.57 748.4 862.07 748.4C873.56 748.4 885.06 685.63 896.55 651.6C908.05 617.57 919.54 543.6 931.03 543.6C942.53 543.6 954.02 570.36 965.52 593.6C977.01 616.84 988.51 670.4 1000 708.8" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.5" stroke-dasharray="1 5" vector-effect="non-scaling-stroke"></path><path data-path="direct" d="M0 766.4C11.49 785.07 22.99 803.87 34.48 822.4C45.98 840.93 57.47 877.6 68.97 877.6C80.46 877.6 91.95 839.39 103.45 808C114.94 776.61 126.44 673.71 137.93 662.4C149.43 651.09 160.92 643.2 172.41 643.2C183.91 643.2 195.4 722.08 206.9 740C218.39 757.92 229.89 777.2 241.38 777.2C252.87 777.2 264.37 756.04 275.86 750C287.36 743.96 298.85 744.03 310.34 736.4C321.84 728.77 333.33 697.41 344.83 664C356.32 630.59 367.82 535.12 379.31 501.2C390.8 467.28 402.3 427.2 413.79 427.2C425.29 427.2 436.78 492.07 448.28 524C459.77 555.93 471.26 618.8 482.76 618.8C494.25 618.8 505.75 615.3 517.24 612.8C528.74 610.3 540.23 604.7 551.72 602.8C563.22 600.9 574.71 601.34 586.21 598.8C597.7 596.26 609.2 541.27 620.69 520C632.18 498.73 643.68 466.4 655.17 466.4C666.67 466.4 678.16 535.09 689.66 579.2C701.15 623.31 712.64 723.9 724.14 739.2C735.63 754.5 747.13 766 758.62 766C770.11 766 781.61 729.13 793.1 718C804.6 706.87 816.09 704.74 827.59 692.4C839.08 680.06 850.57 652.04 862.07 625.6C873.56 599.16 885.06 528 896.55 528C908.05 528 919.54 539.04 931.03 552.8C942.53 566.56 954.02 667.22 965.52 675.6C977.01 683.98 988.51 684.93 1000 689.6" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"></path></g></svg><span data-end="4276" data-of="direct" style="--v:4276;--u:1;top:calc((var(--hi) - var(--v)) / (var(--hi) - var(--lo)) * 100%);left:calc((var(--u) - var(--x0)) / (var(--x1) - var(--x0)) * 100%)" class="absolute size-2 -translate-1/2 rounded-full bg-current ring-2 ring-card text-chart-1"></span><span class="absolute -top-2 bottom-0 left-(--at) w-px -translate-x-1/2 bg-foreground/25 transition-opacity duration-150 motion-reduce:transition-none opacity-0"></span><span data-ride="direct" style="top:calc((var(--hi) - var(--v)) / (var(--hi) - var(--lo)) * 100%)" class="absolute left-(--at) size-2.5 -translate-1/2 rounded-full bg-current ring-2 ring-card transition-opacity duration-150 motion-reduce:transition-none opacity-0 text-chart-1"></span></div><div aria-hidden="true" data-slot="trend-tip" class="pointer-events-none absolute top-0 left-0 z-10 max-w-[calc(100cqw-1rem)] rounded-lg bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md ring-1 ring-foreground/10 transition-opacity duration-150 motion-reduce:transition-none opacity-0"><div class="grid grid-cols-[minmax(0,auto)_auto] items-center gap-x-3 gap-y-1 @md:grid-cols-[minmax(0,auto)_auto_auto]"><span class="min-w-16 font-medium"><span dir="ltr" class="inline-flex leading-tight whitespace-pre tabular-nums"><span class="sr-only">Dec 24</span><span aria-hidden="true" data-char="​" class="before:content-[attr(data-char)]"></span><span aria-hidden="true" data-char="D" class="before:content-[attr(data-char)]"></span><span aria-hidden="true" data-char="e" class="before:content-[attr(data-char)]"></span><span aria-hidden="true" data-char="c" class="before:content-[attr(data-char)]"></span><span aria-hidden="true" data-char=" " class="before:content-[attr(data-char)]"></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -20%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -40%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span></span></span><span></span><span class="hidden max-w-24 justify-self-end truncate text-muted-foreground @md:block">the 30 days before</span><span class="flex min-w-0 items-center gap-2 text-muted-foreground"><span class="h-0.5 w-3 shrink-0 rounded-full bg-current text-chart-1"></span><span class="max-w-28 truncate">These days</span></span><span style="min-width:5ch" class="flex justify-end font-medium"><span dir="ltr" class="inline-flex leading-tight whitespace-pre tabular-nums"><span class="sr-only">4,276</span><span aria-hidden="true" data-char="​" class="before:content-[attr(data-char)]"></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -40%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span><span aria-hidden="true" data-char="," class="before:content-[attr(data-char)]"></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -20%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -70%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -60%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span></span></span><span style="min-width:5ch" class="justify-end text-muted-foreground hidden @md:flex"><span dir="ltr" class="inline-flex leading-tight whitespace-pre tabular-nums"><span class="sr-only">4,228</span><span aria-hidden="true" data-char="​" class="before:content-[attr(data-char)]"></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -40%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span><span aria-hidden="true" data-char="," class="before:content-[attr(data-char)]"></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -20%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -20%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -80%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span></span></span></div></div></div><div aria-hidden="true" class="relative w-6" style="height:220px"></div><div aria-hidden="true" class="relative col-start-2 mt-2 h-4 text-xs text-muted-foreground tabular-nums [clip-path:inset(0_-2rem)]"><span style="--u:0.13793103448275862;left:calc((var(--u) - var(--x0)) / (var(--x1) - var(--x0)) * 100%)" class="absolute top-0 -translate-x-1/2 whitespace-nowrap transition-opacity duration-300 motion-reduce:transition-none">Nov 29</span><span style="--u:0.3103448275862069;left:calc((var(--u) - var(--x0)) / (var(--x1) - var(--x0)) * 100%)" class="absolute top-0 -translate-x-1/2 whitespace-nowrap transition-opacity duration-300 motion-reduce:transition-none">Dec 4</span><span style="--u:0.4827586206896552;left:calc((var(--u) - var(--x0)) / (var(--x1) - var(--x0)) * 100%)" class="absolute top-0 -translate-x-1/2 whitespace-nowrap transition-opacity duration-300 motion-reduce:transition-none">Dec 9</span><span style="--u:0.6551724137931034;left:calc((var(--u) - var(--x0)) / (var(--x1) - var(--x0)) * 100%)" class="absolute top-0 -translate-x-1/2 whitespace-nowrap transition-opacity duration-300 motion-reduce:transition-none">Dec 14</span><span style="--u:0.8275862068965517;left:calc((var(--u) - var(--x0)) / (var(--x1) - var(--x0)) * 100%)" class="absolute top-0 -translate-x-1/2 whitespace-nowrap transition-opacity duration-300 motion-reduce:transition-none">Dec 19</span><span style="--u:1;left:calc((var(--u) - var(--x0)) / (var(--x1) - var(--x0)) * 100%)" class="absolute top-0 -translate-x-1/2 whitespace-nowrap transition-opacity duration-300 motion-reduce:transition-none">Dec 24</span></div></div><div class="flex flex-wrap items-center gap-x-1 gap-y-1 px-1 pt-1"><span class="flex min-h-7 min-w-0 items-center gap-2 px-2.5 text-xs"><span aria-hidden="true" class="h-0.5 shrink-0 rounded-full bg-current transition-[width] duration-200 ease-hf-glide motion-reduce:transition-none w-3.5 text-chart-1"></span><span class="truncate">These days</span></span><span class="flex min-h-7 min-w-0 items-center gap-2 px-2.5 text-xs text-muted-foreground"><span aria-hidden="true" class="w-4 shrink-0 border-t-2 border-dotted border-current"></span><span class="truncate">the 30 days before</span></span></div><span data-slot="live-region" role="status" aria-live="polite" aria-atomic="true" class="sr-only"></span><div class="sr-only"><table><caption>Visits to the shop</caption><thead><tr><th scope="col">Date</th><th scope="col">These days</th><th scope="col">These days, the 30 days before</th></tr></thead><tbody><tr><th scope="row">Nov 25</th><td>4,084</td><td>4,206</td></tr><tr><th scope="row">Nov 26</th><td>3,944</td><td>4,271</td></tr><tr><th scope="row">Nov 27</th><td>3,806</td><td>4,006</td></tr><tr><th scope="row">Nov 28</th><td>3,980</td><td>3,786</td></tr><tr><th scope="row">Nov 29</th><td>4,344</td><td>3,969</td></tr><tr><th scope="row">Nov 30</th><td>4,392</td><td>4,243</td></tr><tr><th scope="row">Dec 1</th><td>4,150</td><td>4,274</td></tr><tr><th scope="row">Dec 2</th><td>4,057</td><td>4,236</td></tr><tr><th scope="row">Dec 3</th><td>4,125</td><td>4,202</td></tr><tr><th scope="row">Dec 4</th><td>4,159</td><td>3,944</td></tr><tr><th scope="row">Dec 5</th><td>4,340</td><td>3,645</td></tr><tr><th scope="row">Dec 6</th><td>4,747</td><td>3,795</td></tr><tr><th scope="row">Dec 7</th><td>4,932</td><td>4,311</td></tr><tr><th scope="row">Dec 8</th><td>4,690</td><td>4,731</td></tr><tr><th scope="row">Dec 9</th><td>4,453</td><td>5,048</td></tr><tr><th scope="row">Dec 10</th><td>4,468</td><td>5,442</td></tr><tr><th scope="row">Dec 11</th><td>4,493</td><td>5,675</td></tr><tr><th scope="row">Dec 12</th><td>4,503</td><td>5,587</td></tr><tr><th scope="row">Dec 13</th><td>4,700</td><td>5,535</td></tr><tr><th scope="row">Dec 14</th><td>4,834</td><td>5,667</td></tr><tr><th scope="row">Dec 15</th><td>4,552</td><td>5,583</td></tr><tr><th scope="row">Dec 16</th><td>4,152</td><td>5,167</td></tr><tr><th scope="row">Dec 17</th><td>4,085</td><td>4,795</td></tr><tr><th scope="row">Dec 18</th><td>4,205</td><td>4,564</td></tr><tr><th scope="row">Dec 19</th><td>4,269</td><td>4,277</td></tr><tr><th scope="row">Dec 20</th><td>4,436</td><td>4,129</td></tr><tr><th scope="row">Dec 21</th><td>4,680</td><td>4,371</td></tr><tr><th scope="row">Dec 22</th><td>4,618</td><td>4,641</td></tr><tr><th scope="row">Dec 23</th><td>4,311</td><td>4,516</td></tr><tr><th scope="row">Dec 24</th><td>4,276</td><td>4,228</td></tr></tbody></table></div></figure><!--/$--></main></div>
+  </body>
+</html>

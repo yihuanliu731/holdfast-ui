@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "lib-use-latest-request",
+  "type": "registry:lib",
+  "title": "lib-use-latest-request",
+  "description": "Shared by the holdfast-ui components.",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/base-nova/lib/holdfast-ui/use-latest-request.ts",
+      "type": "registry:lib",
+      "content": "\"use client\";\n\nimport * as React from \"react\"\n\n/**\n * Runs async work where only the newest call counts. Starting a new one aborts\n * the previous signal, and a late answer from an old call returns `undefined`\n * instead of overwriting the new one.\n */\nexport function useLatestRequest() {\n  const current = React.useRef<AbortController | null>(null)\n  React.useEffect(() => () => current.current?.abort(), [])\n\n  const run = React.useCallback(async <T,>(work: (signal: AbortSignal) => Promise<T>): Promise<{ value: T } | undefined> => {\n    current.current?.abort()\n    const controller = new AbortController()\n    current.current = controller\n    try {\n      const value = await work(controller.signal)\n      return controller.signal.aborted ? undefined : { value }\n    } catch (error) {\n      if (controller.signal.aborted) return undefined\n      throw error\n    }\n  }, [])\n\n  const cancel = React.useCallback(() => current.current?.abort(), [])\n  return { run, cancel }\n}\n"
+    }
+  ],
+  "meta": {
+    "version": "0.3.4"
+  }
+}

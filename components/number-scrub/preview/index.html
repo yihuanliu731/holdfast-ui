@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M15 7C11 2 16-1 20 2' stroke='%235b45ff' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3Cpath d='M0 30C-1 13 5 5 16 5s17 8 16 25q0 2-2 2H2q-2 0-2-2z' fill='%235b45ff'/%3E%3Ccircle cx='9.500' cy='17' r='6.500' fill='%23fff'/%3E%3Ccircle cx='22.500' cy='17' r='6.500' fill='%23fff'/%3E%3Ccircle cx='11.500' cy='18.500' r='3.600' fill='%2317151c'/%3E%3Ccircle cx='24.500' cy='18.500' r='3.600' fill='%2317151c'/%3E%3C/svg%3E" />
+    <script>
+      // The copy at GitHub is for fetching components from. Whoever reads is at home here.
+      if (location.hostname.endsWith(".github.io")) location.replace("https://holdfast.yihuanliu.com" + location.pathname.replace(/^\/holdfast-ui/, "") + location.search + location.hash)
+    </script>
+    <script>
+      // Before the first paint, so a dark page never flashes light.
+      (() => {
+        const asked = new URLSearchParams(location.search).get("dark")
+        let saved = null
+        try { saved = localStorage.getItem("hf-theme") } catch {}
+        const dark = asked !== null ? asked === "1" : saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches
+        document.documentElement.classList.toggle("dark", dark)
+        try {
+          const own = JSON.parse(localStorage.getItem("hf-accent"))?.[dark ? "dark" : "light"] ?? {}
+          for (const name in own) document.documentElement.style.setProperty(`--${name}`, own[name])
+        } catch {}
+      })()
+    </script>
+    <script>
+      // One file that does not arrive leaves a page that looks finished and answers to nothing. So ask again, a little later each time.
+      (() => {
+        const key = `hf-again ${location.pathname}`, missing = /import|module script|dynamically/i
+        let waiting = false
+        const again = () => {
+          if (waiting || window.hfUp) return
+          let n = 0
+          try { n = Number(sessionStorage.getItem(key)) || 0; if (n >= 5) return; sessionStorage.setItem(key, String(n + 1)) } catch { return }
+          waiting = true
+          setTimeout(() => location.reload(), 900 * 1.7 ** n + Math.random() * 900)
+        }
+        addEventListener("error", (event) => { if (event.target instanceof HTMLScriptElement || (event.target instanceof HTMLLinkElement && event.target.rel !== "icon") || missing.test(event.message ?? "")) again() }, true)
+        addEventListener("unhandledrejection", (event) => { if (missing.test(String(event.reason?.message ?? event.reason))) again() })
+      })()
+    </script>
+    <title>Number scrub · holdfast-ui</title>
+    <meta name="description" content="A number field you change by dragging its name sideways. The digits turn like an odometer, a tape below shows how far you have gone, and it works out sums such as 12*3 or +10%." />
+    <meta name="robots" content="noindex" />
+    <script type="module" crossorigin src="/assets/index-BZJLHjPi.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/vendor-QwCBTvFQ.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-tip-group-BMeutxkT.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-selection-bar-DmTORykP.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-data-grid-DF5oiebm.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-date-range-CoYWSL3r.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-segmented-CJMt3iBD.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-stat-tile-BLscFveb.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-trend-chart-BnGa_us8.js">
+    <link rel="modulepreload" crossorigin href="/assets/kit-Dfit5hqb.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-action-bar-DelKHCFO.js">
+    <link rel="modulepreload" crossorigin href="/assets/site-BAEQB1VV.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-CUCQswDk.css">
+  </head>
+  <body>
+    <div id="root"><main class="flex min-h-dvh flex-wrap items-center justify-center gap-3 p-4"><h1 class="sr-only">number-scrub<!-- -->: <!-- -->preview</h1><!--$--><div class="grid w-full max-w-xl items-center gap-6 sm:grid-cols-[1.2fr_1fr]"><div class="relative grid aspect-video w-full place-items-center overflow-clip rounded-lg bg-secondary/60 ring-1 ring-foreground/6"><div class="rounded-sm bg-linear-to-br from-foreground/60 to-foreground shadow-lg" style="width:66.66666666666667%;height:66.66666666666666%;scale:0.92"></div></div><div class="flex flex-col gap-2"><div data-slot="number-scrub" dir="ltr" class="group/scrub relative isolate flex w-full max-w-64 min-w-0 items-center rounded-lg text-base select-none has-[[role=spinbutton]:focus-visible]:ring-3 has-[[role=spinbutton]:focus-visible]:ring-ring/50 data-held:z-10 md:text-sm pointer-coarse:text-base h-8 pointer-coarse:h-11"><span aria-hidden="true" class="absolute inset-x-0 top-0 bottom-0 -z-20 overflow-clip rounded-lg bg-secondary ring-1 ring-foreground/6 ring-inset transition-[bottom,box-shadow] duration-400 ease-hf-spring group-data-held/scrub:-bottom-10 group-data-held/scrub:shadow-md group-data-held/scrub:duration-300 motion-reduce:transition-none"><span class="absolute inset-x-1 bottom-0 h-10 overflow-clip opacity-0 transition-opacity duration-200 mask-x-from-70% group-data-held/scrub:opacity-100 motion-reduce:transition-none"><span class="absolute top-2 left-1/2 transition-[translate] duration-200 ease-hf-glide motion-reduce:transition-none"><span class="absolute top-0 w-px -translate-x-1/2 h-2 bg-foreground/35" style="left:7050px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7056px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7062px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7068px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7074px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2.5 bg-foreground/55" style="left:7080px"><span class="absolute top-3 left-1/2 -translate-x-1/2 text-xs leading-none whitespace-nowrap text-muted-foreground tabular-nums">1,260</span></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7086px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7092px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7098px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7104px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2 bg-foreground/35" style="left:7110px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7116px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7122px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7128px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7134px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2.5 bg-foreground/55" style="left:7140px"><span class="absolute top-3 left-1/2 -translate-x-1/2 text-xs leading-none whitespace-nowrap text-muted-foreground tabular-nums">1,270</span></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7146px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7152px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7158px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7164px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2 bg-foreground/35" style="left:7170px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7176px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7182px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7188px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7194px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2.5 bg-foreground/55" style="left:7200px"><span class="absolute top-3 left-1/2 -translate-x-1/2 text-xs leading-none whitespace-nowrap text-muted-foreground tabular-nums">1,280</span></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7206px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7212px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7218px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7224px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2 bg-foreground/35" style="left:7230px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7236px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7242px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7248px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7254px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2.5 bg-foreground/55" style="left:7260px"><span class="absolute top-3 left-1/2 -translate-x-1/2 text-xs leading-none whitespace-nowrap text-muted-foreground tabular-nums">1,290</span></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7266px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7272px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7278px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7284px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2 bg-foreground/35" style="left:7290px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7296px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7302px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7308px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7314px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2.5 bg-foreground/55" style="left:7320px"><span class="absolute top-3 left-1/2 -translate-x-1/2 text-xs leading-none whitespace-nowrap text-muted-foreground tabular-nums">1,300</span></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7326px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7332px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7338px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:7344px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2 bg-foreground/35" style="left:7350px"></span></span></span><span class="absolute bottom-5 left-1/2 h-3 w-0.5 -translate-x-1/2 rounded-full bg-foreground opacity-0 transition-opacity duration-200 group-data-held/scrub:opacity-100 motion-reduce:transition-none"></span></span><label for="_R_q_" data-scrub="" class="group/handle relative flex h-full shrink-100 touch-pan-y items-center gap-1.5 px-4 text-muted-foreground transition-colors duration-150 group-data-held/scrub:text-foreground hover:text-foreground pointer-coarse:min-w-11 [&amp;_svg]:size-4 [&amp;_svg]:shrink-0 cursor-ew-resize max-w-[45%] min-w-14"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left absolute left-0.5 size-3! opacity-40 transition-[opacity,translate] duration-200 ease-hf-glide group-hover/handle:-translate-x-px group-hover/handle:opacity-100 group-data-held/scrub:-translate-x-0.5 group-data-held/scrub:opacity-100 motion-reduce:transition-none" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg><span dir="auto" class="truncate">Width</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right absolute right-0.5 size-3! opacity-40 transition-[opacity,translate] duration-200 ease-hf-glide group-hover/handle:translate-x-px group-hover/handle:opacity-100 group-data-held/scrub:translate-x-0.5 group-data-held/scrub:opacity-100 motion-reduce:transition-none" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></label><span class="flex h-full min-w-min flex-1 flex-wrap content-start overflow-clip pr-0.5"><span class="relative flex h-full flex-1 items-center gap-1 px-2.5 tabular-nums leading-6" style="min-width:calc(8ch + 1.25rem)"><span class="relative flex h-full flex-1 items-center justify-end [font-kerning:none]" style="min-width:5ch"><span aria-hidden="true" class="pointer-events-none flex shrink-0"><span class="flex h-[1lh] overflow-clip mask-y-from-76%"><span style="grid-template-columns:0fr" class="inline-grid transition-[grid-template-columns,opacity] ease-hf-glide motion-reduce:transition-none opacity-0 duration-120"><span class="h-[1lh] min-w-0 overflow-x-clip whitespace-pre">−</span></span><span style="grid-template-columns:0fr" class="inline-grid transition-[grid-template-columns,opacity] ease-hf-glide motion-reduce:transition-none opacity-0 duration-120"><span class="h-[1lh] min-w-0 overflow-x-clip whitespace-pre"><span data-wheel="d4" class="block" style="translate:0 -47.61904761904761%">0
+9
+8
+7
+6
+5
+4
+3
+2
+1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0</span></span></span><span style="grid-template-columns:1fr" class="inline-grid transition-[grid-template-columns,opacity] ease-hf-glide motion-reduce:transition-none duration-200"><span class="h-[1lh] min-w-0 overflow-x-clip whitespace-pre"><span data-wheel="d3" class="block" style="translate:0 -52.38095238095239%">0
+9
+8
+7
+6
+5
+4
+3
+2
+1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0</span></span></span><span style="grid-template-columns:1fr" class="inline-grid transition-[grid-template-columns,opacity] ease-hf-glide motion-reduce:transition-none duration-200"><span class="h-[1lh] min-w-0 overflow-x-clip whitespace-pre">,</span></span><span style="grid-template-columns:1fr" class="inline-grid transition-[grid-template-columns,opacity] ease-hf-glide motion-reduce:transition-none duration-200"><span class="h-[1lh] min-w-0 overflow-x-clip whitespace-pre"><span data-wheel="d2" class="block" style="translate:0 -57.14285714285714%">0
+9
+8
+7
+6
+5
+4
+3
+2
+1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0</span></span></span><span style="grid-template-columns:1fr" class="inline-grid transition-[grid-template-columns,opacity] ease-hf-glide motion-reduce:transition-none duration-200"><span class="h-[1lh] min-w-0 overflow-x-clip whitespace-pre"><span data-wheel="d1" class="block" style="translate:0 -85.71428571428571%">0
+9
+8
+7
+6
+5
+4
+3
+2
+1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0</span></span></span><span style="grid-template-columns:1fr" class="inline-grid transition-[grid-template-columns,opacity] ease-hf-glide motion-reduce:transition-none duration-200"><span class="h-[1lh] min-w-0 overflow-x-clip whitespace-pre"><span data-wheel="d0" class="block" style="translate:0 -47.61904761904761%">0
+9
+8
+7
+6
+5
+4
+3
+2
+1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0</span></span></span></span></span><input id="_R_q_" data-slot="input" role="spinbutton" autoComplete="off" inputMode="decimal" aria-valuenow="1280" aria-valuemin="80" aria-valuemax="1920" aria-valuetext="1,280 px" class="w-full min-w-0 border-input text-base transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:border-destructive aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 absolute inset-0 h-full min-h-0! rounded-none border-0 bg-transparent bg-none p-0 text-right text-[length:inherit]! leading-[inherit] font-[inherit] shadow-none selection:bg-info-vivid/25 focus-visible:ring-0 aria-invalid:ring-0 disabled:bg-transparent disabled:opacity-100 dark:bg-transparent dark:disabled:bg-transparent text-transparent caret-foreground selection:text-transparent" value="1,280"/></span><span aria-hidden="true" class="min-w-0 truncate text-muted-foreground dark:text-foreground/75">px</span><span aria-hidden="true" class="absolute inset-x-px inset-y-0.75 -z-10 rounded-md bg-card shadow-sm ring-1 ring-foreground/8 dark:bg-foreground/12"></span></span><span class="flex h-full shrink-0 items-center pl-1"><button type="button" tabindex="-1" data-slot="button" aria-label="Decrease Width" aria-disabled="false" class="group/button inline-flex shrink-0 items-center justify-center border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50 size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-3 text-muted-foreground transition-[color,background-color,scale] hover:bg-foreground/8 hover:text-foreground aria-disabled:opacity-35 aria-disabled:hover:bg-transparent"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-minus" aria-hidden="true"><path d="M5 12h14"></path></svg></button><button type="button" tabindex="-1" data-slot="button" aria-label="Increase Width" aria-disabled="false" class="group/button inline-flex shrink-0 items-center justify-center border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50 size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-3 text-muted-foreground transition-[color,background-color,scale] hover:bg-foreground/8 hover:text-foreground aria-disabled:opacity-35 aria-disabled:hover:bg-transparent"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></button></span></span><span data-slot="live-region" role="status" aria-live="polite" aria-atomic="true" class="sr-only"></span></div><div data-slot="number-scrub" dir="ltr" class="group/scrub relative isolate flex w-full max-w-64 min-w-0 items-center rounded-lg text-base select-none has-[[role=spinbutton]:focus-visible]:ring-3 has-[[role=spinbutton]:focus-visible]:ring-ring/50 data-held:z-10 md:text-sm pointer-coarse:text-base h-8 pointer-coarse:h-11"><span aria-hidden="true" class="absolute inset-x-0 top-0 bottom-0 -z-20 overflow-clip rounded-lg bg-secondary ring-1 ring-foreground/6 ring-inset transition-[bottom,box-shadow] duration-400 ease-hf-spring group-data-held/scrub:-bottom-10 group-data-held/scrub:shadow-md group-data-held/scrub:duration-300 motion-reduce:transition-none"><span class="absolute inset-x-1 bottom-0 h-10 overflow-clip opacity-0 transition-opacity duration-200 mask-x-from-70% group-data-held/scrub:opacity-100 motion-reduce:transition-none"><span class="absolute top-2 left-1/2 transition-[translate] duration-200 ease-hf-glide motion-reduce:transition-none"><span class="absolute top-0 w-px -translate-x-1/2 h-2 bg-foreground/35" style="left:3690px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3696px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3702px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3708px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3714px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2.5 bg-foreground/55" style="left:3720px"><span class="absolute top-3 left-1/2 -translate-x-1/2 text-xs leading-none whitespace-nowrap text-muted-foreground tabular-nums">700</span></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3726px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3732px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3738px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3744px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2 bg-foreground/35" style="left:3750px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3756px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3762px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3768px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3774px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2.5 bg-foreground/55" style="left:3780px"><span class="absolute top-3 left-1/2 -translate-x-1/2 text-xs leading-none whitespace-nowrap text-muted-foreground tabular-nums">710</span></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3786px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3792px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3798px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3804px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2 bg-foreground/35" style="left:3810px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3816px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3822px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3828px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3834px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2.5 bg-foreground/55" style="left:3840px"><span class="absolute top-3 left-1/2 -translate-x-1/2 text-xs leading-none whitespace-nowrap text-muted-foreground tabular-nums">720</span></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3846px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3852px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3858px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3864px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2 bg-foreground/35" style="left:3870px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3876px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3882px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3888px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3894px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2.5 bg-foreground/55" style="left:3900px"><span class="absolute top-3 left-1/2 -translate-x-1/2 text-xs leading-none whitespace-nowrap text-muted-foreground tabular-nums">730</span></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3906px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3912px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3918px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3924px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2 bg-foreground/35" style="left:3930px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3936px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3942px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3948px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3954px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2.5 bg-foreground/55" style="left:3960px"><span class="absolute top-3 left-1/2 -translate-x-1/2 text-xs leading-none whitespace-nowrap text-muted-foreground tabular-nums">740</span></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3966px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3972px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3978px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:3984px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2 bg-foreground/35" style="left:3990px"></span></span></span><span class="absolute bottom-5 left-1/2 h-3 w-0.5 -translate-x-1/2 rounded-full bg-foreground opacity-0 transition-opacity duration-200 group-data-held/scrub:opacity-100 motion-reduce:transition-none"></span></span><label for="_R_1a_" data-scrub="" class="group/handle relative flex h-full shrink-100 touch-pan-y items-center gap-1.5 px-4 text-muted-foreground transition-colors duration-150 group-data-held/scrub:text-foreground hover:text-foreground pointer-coarse:min-w-11 [&amp;_svg]:size-4 [&amp;_svg]:shrink-0 cursor-ew-resize max-w-[45%] min-w-14"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left absolute left-0.5 size-3! opacity-40 transition-[opacity,translate] duration-200 ease-hf-glide group-hover/handle:-translate-x-px group-hover/handle:opacity-100 group-data-held/scrub:-translate-x-0.5 group-data-held/scrub:opacity-100 motion-reduce:transition-none" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg><span dir="auto" class="truncate">Height</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right absolute right-0.5 size-3! opacity-40 transition-[opacity,translate] duration-200 ease-hf-glide group-hover/handle:translate-x-px group-hover/handle:opacity-100 group-data-held/scrub:translate-x-0.5 group-data-held/scrub:opacity-100 motion-reduce:transition-none" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></label><span class="flex h-full min-w-min flex-1 flex-wrap content-start overflow-clip pr-0.5"><span class="relative flex h-full flex-1 items-center gap-1 px-2.5 tabular-nums leading-6" style="min-width:calc(8ch + 1.25rem)"><span class="relative flex h-full flex-1 items-center justify-end [font-kerning:none]" style="min-width:5ch"><span aria-hidden="true" class="pointer-events-none flex shrink-0"><span class="flex h-[1lh] overflow-clip mask-y-from-76%"><span style="grid-template-columns:0fr" class="inline-grid transition-[grid-template-columns,opacity] ease-hf-glide motion-reduce:transition-none opacity-0 duration-120"><span class="h-[1lh] min-w-0 overflow-x-clip whitespace-pre">−</span></span><span style="grid-template-columns:0fr" class="inline-grid transition-[grid-template-columns,opacity] ease-hf-glide motion-reduce:transition-none opacity-0 duration-120"><span class="h-[1lh] min-w-0 overflow-x-clip whitespace-pre"><span data-wheel="d4" class="block" style="translate:0 -47.61904761904761%">0
+9
+8
+7
+6
+5
+4
+3
+2
+1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0</span></span></span><span style="grid-template-columns:0fr" class="inline-grid transition-[grid-template-columns,opacity] ease-hf-glide motion-reduce:transition-none opacity-0 duration-120"><span class="h-[1lh] min-w-0 overflow-x-clip whitespace-pre"><span data-wheel="d3" class="block" style="translate:0 -47.61904761904761%">0
+9
+8
+7
+6
+5
+4
+3
+2
+1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0</span></span></span><span style="grid-template-columns:0fr" class="inline-grid transition-[grid-template-columns,opacity] ease-hf-glide motion-reduce:transition-none opacity-0 duration-120"><span class="h-[1lh] min-w-0 overflow-x-clip whitespace-pre">,</span></span><span style="grid-template-columns:1fr" class="inline-grid transition-[grid-template-columns,opacity] ease-hf-glide motion-reduce:transition-none duration-200"><span class="h-[1lh] min-w-0 overflow-x-clip whitespace-pre"><span data-wheel="d2" class="block" style="translate:0 -80.95238095238095%">0
+9
+8
+7
+6
+5
+4
+3
+2
+1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0</span></span></span><span style="grid-template-columns:1fr" class="inline-grid transition-[grid-template-columns,opacity] ease-hf-glide motion-reduce:transition-none duration-200"><span class="h-[1lh] min-w-0 overflow-x-clip whitespace-pre"><span data-wheel="d1" class="block" style="translate:0 -57.14285714285714%">0
+9
+8
+7
+6
+5
+4
+3
+2
+1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0</span></span></span><span style="grid-template-columns:1fr" class="inline-grid transition-[grid-template-columns,opacity] ease-hf-glide motion-reduce:transition-none duration-200"><span class="h-[1lh] min-w-0 overflow-x-clip whitespace-pre"><span data-wheel="d0" class="block" style="translate:0 -47.61904761904761%">0
+9
+8
+7
+6
+5
+4
+3
+2
+1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0</span></span></span></span></span><input id="_R_1a_" data-slot="input" role="spinbutton" autoComplete="off" inputMode="decimal" aria-valuenow="720" aria-valuemin="80" aria-valuemax="1080" aria-valuetext="720 px" class="w-full min-w-0 border-input text-base transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:border-destructive aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 absolute inset-0 h-full min-h-0! rounded-none border-0 bg-transparent bg-none p-0 text-right text-[length:inherit]! leading-[inherit] font-[inherit] shadow-none selection:bg-info-vivid/25 focus-visible:ring-0 aria-invalid:ring-0 disabled:bg-transparent disabled:opacity-100 dark:bg-transparent dark:disabled:bg-transparent text-transparent caret-foreground selection:text-transparent" value="720"/></span><span aria-hidden="true" class="min-w-0 truncate text-muted-foreground dark:text-foreground/75">px</span><span aria-hidden="true" class="absolute inset-x-px inset-y-0.75 -z-10 rounded-md bg-card shadow-sm ring-1 ring-foreground/8 dark:bg-foreground/12"></span></span><span class="flex h-full shrink-0 items-center pl-1"><button type="button" tabindex="-1" data-slot="button" aria-label="Decrease Height" aria-disabled="false" class="group/button inline-flex shrink-0 items-center justify-center border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50 size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-3 text-muted-foreground transition-[color,background-color,scale] hover:bg-foreground/8 hover:text-foreground aria-disabled:opacity-35 aria-disabled:hover:bg-transparent"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-minus" aria-hidden="true"><path d="M5 12h14"></path></svg></button><button type="button" tabindex="-1" data-slot="button" aria-label="Increase Height" aria-disabled="false" class="group/button inline-flex shrink-0 items-center justify-center border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50 size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-3 text-muted-foreground transition-[color,background-color,scale] hover:bg-foreground/8 hover:text-foreground aria-disabled:opacity-35 aria-disabled:hover:bg-transparent"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></button></span></span><span data-slot="live-region" role="status" aria-live="polite" aria-atomic="true" class="sr-only"></span></div><div data-slot="number-scrub" dir="ltr" class="group/scrub relative isolate flex w-full max-w-64 min-w-0 items-center rounded-lg text-base select-none has-[[role=spinbutton]:focus-visible]:ring-3 has-[[role=spinbutton]:focus-visible]:ring-ring/50 data-held:z-10 md:text-sm pointer-coarse:text-base h-8 pointer-coarse:h-11"><span aria-hidden="true" class="absolute inset-x-0 top-0 bottom-0 -z-20 overflow-clip rounded-lg bg-secondary ring-1 ring-foreground/6 ring-inset transition-[bottom,box-shadow] duration-400 ease-hf-spring group-data-held/scrub:-bottom-10 group-data-held/scrub:shadow-md group-data-held/scrub:duration-300 motion-reduce:transition-none"><span class="absolute inset-x-1 bottom-0 h-10 overflow-clip opacity-0 transition-opacity duration-200 mask-x-from-70% group-data-held/scrub:opacity-100 motion-reduce:transition-none"><span class="absolute top-2 left-1/2 transition-[translate] duration-200 ease-hf-glide motion-reduce:transition-none"><span class="absolute top-0 w-px -translate-x-1/2 h-2 bg-foreground/35" style="left:390px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:396px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:402px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:408px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:414px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2.5 bg-foreground/55" style="left:420px"><span class="absolute top-3 left-1/2 -translate-x-1/2 text-xs leading-none whitespace-nowrap text-muted-foreground tabular-nums">80%</span></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:426px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:432px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:438px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:444px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2 bg-foreground/35" style="left:450px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:456px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:462px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:468px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:474px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2.5 bg-foreground/55" style="left:480px"><span class="absolute top-3 left-1/2 -translate-x-1/2 text-xs leading-none whitespace-nowrap text-muted-foreground tabular-nums">90%</span></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:486px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:492px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:498px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:504px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2 bg-foreground/35" style="left:510px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:516px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:522px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:528px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:534px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2.5 bg-foreground/55" style="left:540px"><span class="absolute top-3 left-1/2 -translate-x-1/2 text-xs leading-none whitespace-nowrap text-muted-foreground tabular-nums">100%</span></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:546px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:552px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:558px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:564px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2 bg-foreground/35" style="left:570px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:576px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:582px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:588px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:594px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2.5 bg-foreground/55" style="left:600px"><span class="absolute top-3 left-1/2 -translate-x-1/2 text-xs leading-none whitespace-nowrap text-muted-foreground tabular-nums">110%</span></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:606px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:612px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:618px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:624px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2 bg-foreground/35" style="left:630px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:636px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:642px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:648px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:654px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2.5 bg-foreground/55" style="left:660px"><span class="absolute top-3 left-1/2 -translate-x-1/2 text-xs leading-none whitespace-nowrap text-muted-foreground tabular-nums">120%</span></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:666px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:672px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:678px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:684px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2 bg-foreground/35" style="left:690px"></span></span></span><span class="absolute bottom-5 left-1/2 h-3 w-0.5 -translate-x-1/2 rounded-full bg-foreground opacity-0 transition-opacity duration-200 group-data-held/scrub:opacity-100 motion-reduce:transition-none"></span></span><label for="_R_1q_" data-scrub="" class="group/handle relative flex h-full shrink-100 touch-pan-y items-center gap-1.5 px-4 text-muted-foreground transition-colors duration-150 group-data-held/scrub:text-foreground hover:text-foreground pointer-coarse:min-w-11 [&amp;_svg]:size-4 [&amp;_svg]:shrink-0 cursor-ew-resize max-w-[45%] min-w-14"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left absolute left-0.5 size-3! opacity-40 transition-[opacity,translate] duration-200 ease-hf-glide group-hover/handle:-translate-x-px group-hover/handle:opacity-100 group-data-held/scrub:-translate-x-0.5 group-data-held/scrub:opacity-100 motion-reduce:transition-none" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg><span dir="auto" class="truncate">Zoom</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right absolute right-0.5 size-3! opacity-40 transition-[opacity,translate] duration-200 ease-hf-glide group-hover/handle:translate-x-px group-hover/handle:opacity-100 group-data-held/scrub:translate-x-0.5 group-data-held/scrub:opacity-100 motion-reduce:transition-none" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></label><span class="flex h-full min-w-min flex-1 flex-wrap content-start overflow-clip pr-0.5"><span class="relative flex h-full flex-1 items-center gap-1 px-2.5 tabular-nums leading-6" style="min-width:calc(4ch + 1.25rem)"><span class="relative flex h-full flex-1 items-center justify-end [font-kerning:none]" style="min-width:4ch"><span aria-hidden="true" class="pointer-events-none flex shrink-0"><span class="flex h-[1lh] overflow-clip mask-y-from-76%"><span style="grid-template-columns:0fr" class="inline-grid transition-[grid-template-columns,opacity] ease-hf-glide motion-reduce:transition-none opacity-0 duration-120"><span class="h-[1lh] min-w-0 overflow-x-clip whitespace-pre">−</span></span><span style="grid-template-columns:0fr" class="inline-grid transition-[grid-template-columns,opacity] ease-hf-glide motion-reduce:transition-none opacity-0 duration-120"><span class="h-[1lh] min-w-0 overflow-x-clip whitespace-pre"><span data-wheel="d3" class="block" style="translate:0 -47.61904761904761%">0
+9
+8
+7
+6
+5
+4
+3
+2
+1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0</span></span></span><span style="grid-template-columns:0fr" class="inline-grid transition-[grid-template-columns,opacity] ease-hf-glide motion-reduce:transition-none opacity-0 duration-120"><span class="h-[1lh] min-w-0 overflow-x-clip whitespace-pre">,</span></span><span style="grid-template-columns:1fr" class="inline-grid transition-[grid-template-columns,opacity] ease-hf-glide motion-reduce:transition-none duration-200"><span class="h-[1lh] min-w-0 overflow-x-clip whitespace-pre"><span data-wheel="d2" class="block" style="translate:0 -52.38095238095239%">0
+9
+8
+7
+6
+5
+4
+3
+2
+1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0</span></span></span><span style="grid-template-columns:1fr" class="inline-grid transition-[grid-template-columns,opacity] ease-hf-glide motion-reduce:transition-none duration-200"><span class="h-[1lh] min-w-0 overflow-x-clip whitespace-pre"><span data-wheel="d1" class="block" style="translate:0 -47.61904761904761%">0
+9
+8
+7
+6
+5
+4
+3
+2
+1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0</span></span></span><span style="grid-template-columns:1fr" class="inline-grid transition-[grid-template-columns,opacity] ease-hf-glide motion-reduce:transition-none duration-200"><span class="h-[1lh] min-w-0 overflow-x-clip whitespace-pre"><span data-wheel="d0" class="block" style="translate:0 -47.61904761904761%">0
+9
+8
+7
+6
+5
+4
+3
+2
+1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0</span></span></span><span style="grid-template-columns:1fr" class="inline-grid transition-[grid-template-columns,opacity] ease-hf-glide motion-reduce:transition-none duration-200"><span class="h-[1lh] min-w-0 overflow-x-clip whitespace-pre">%</span></span></span></span><input id="_R_1q_" data-slot="input" role="spinbutton" autoComplete="off" inputMode="decimal" aria-valuenow="1" aria-valuemin="0.1" aria-valuemax="2" aria-valuetext="100%" class="w-full min-w-0 border-input text-base transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:border-destructive aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 absolute inset-0 h-full min-h-0! rounded-none border-0 bg-transparent bg-none p-0 text-right text-[length:inherit]! leading-[inherit] font-[inherit] shadow-none selection:bg-info-vivid/25 focus-visible:ring-0 aria-invalid:ring-0 disabled:bg-transparent disabled:opacity-100 dark:bg-transparent dark:disabled:bg-transparent text-transparent caret-foreground selection:text-transparent" value="100%"/></span><span aria-hidden="true" class="absolute inset-x-px inset-y-0.75 -z-10 rounded-md bg-card shadow-sm ring-1 ring-foreground/8 dark:bg-foreground/12"></span></span><span class="flex h-full shrink-0 items-center pl-1"><button type="button" tabindex="-1" data-slot="button" aria-label="Decrease Zoom" aria-disabled="false" class="group/button inline-flex shrink-0 items-center justify-center border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50 size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-3 text-muted-foreground transition-[color,background-color,scale] hover:bg-foreground/8 hover:text-foreground aria-disabled:opacity-35 aria-disabled:hover:bg-transparent"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-minus" aria-hidden="true"><path d="M5 12h14"></path></svg></button><button type="button" tabindex="-1" data-slot="button" aria-label="Increase Zoom" aria-disabled="false" class="group/button inline-flex shrink-0 items-center justify-center border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50 size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-3 text-muted-foreground transition-[color,background-color,scale] hover:bg-foreground/8 hover:text-foreground aria-disabled:opacity-35 aria-disabled:hover:bg-transparent"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></button></span></span><span data-slot="live-region" role="status" aria-live="polite" aria-atomic="true" class="sr-only"></span></div><div data-slot="number-scrub" dir="ltr" class="group/scrub relative isolate flex w-full max-w-64 min-w-0 items-center rounded-lg text-base select-none has-[[role=spinbutton]:focus-visible]:ring-3 has-[[role=spinbutton]:focus-visible]:ring-ring/50 data-held:z-10 md:text-sm pointer-coarse:text-base h-8 pointer-coarse:h-11"><span aria-hidden="true" class="absolute inset-x-0 top-0 bottom-0 -z-20 overflow-clip rounded-lg bg-secondary ring-1 ring-foreground/6 ring-inset transition-[bottom,box-shadow] duration-400 ease-hf-spring group-data-held/scrub:-bottom-10 group-data-held/scrub:shadow-md group-data-held/scrub:duration-300 motion-reduce:transition-none"><span class="absolute inset-x-1 bottom-0 h-10 overflow-clip opacity-0 transition-opacity duration-200 mask-x-from-70% group-data-held/scrub:opacity-100 motion-reduce:transition-none"><span class="absolute top-2 left-1/2 transition-[translate] duration-200 ease-hf-glide motion-reduce:transition-none"><span class="absolute top-0 w-px -translate-x-1/2 h-2 bg-foreground/35" style="left:2010px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2016px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2022px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2028px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2034px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2.5 bg-foreground/55" style="left:2040px"><span class="absolute top-3 left-1/2 -translate-x-1/2 text-xs leading-none whitespace-nowrap text-muted-foreground tabular-nums">170</span></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2046px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2052px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2058px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2064px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2 bg-foreground/35" style="left:2070px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2076px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2082px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2088px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2094px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2.5 bg-foreground/55" style="left:2100px"><span class="absolute top-3 left-1/2 -translate-x-1/2 text-xs leading-none whitespace-nowrap text-muted-foreground tabular-nums">175</span></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2106px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2112px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2118px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2124px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2 bg-foreground/35" style="left:2130px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2136px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2142px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2148px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2154px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2.5 bg-foreground/55" style="left:2160px"><span class="absolute top-3 left-1/2 -translate-x-1/2 text-xs leading-none whitespace-nowrap text-muted-foreground tabular-nums">180</span></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2166px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2172px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2178px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2184px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2 bg-foreground/35" style="left:2190px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2196px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2202px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2208px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2214px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2.5 bg-foreground/55" style="left:2220px"><span class="absolute top-3 left-1/2 -translate-x-1/2 text-xs leading-none whitespace-nowrap text-muted-foreground tabular-nums">185</span></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2226px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2232px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2238px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2244px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2 bg-foreground/35" style="left:2250px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2256px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2262px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2268px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2274px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2.5 bg-foreground/55" style="left:2280px"><span class="absolute top-3 left-1/2 -translate-x-1/2 text-xs leading-none whitespace-nowrap text-muted-foreground tabular-nums">190</span></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2286px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2292px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2298px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-1.5 bg-foreground/20" style="left:2304px"></span><span class="absolute top-0 w-px -translate-x-1/2 h-2 bg-foreground/35" style="left:2310px"></span></span></span><span class="absolute bottom-5 left-1/2 h-3 w-0.5 -translate-x-1/2 rounded-full bg-foreground opacity-0 transition-opacity duration-200 group-data-held/scrub:opacity-100 motion-reduce:transition-none"></span></span><label for="_R_2a_" data-scrub="" class="group/handle relative flex h-full shrink-100 touch-pan-y items-center gap-1.5 px-4 text-muted-foreground transition-colors duration-150 group-data-held/scrub:text-foreground hover:text-foreground pointer-coarse:min-w-11 [&amp;_svg]:size-4 [&amp;_svg]:shrink-0 cursor-ew-resize max-w-[45%] min-w-14"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left absolute left-0.5 size-3! opacity-40 transition-[opacity,translate] duration-200 ease-hf-glide group-hover/handle:-translate-x-px group-hover/handle:opacity-100 group-data-held/scrub:-translate-x-0.5 group-data-held/scrub:opacity-100 motion-reduce:transition-none" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg><span dir="auto" class="truncate">Price</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right absolute right-0.5 size-3! opacity-40 transition-[opacity,translate] duration-200 ease-hf-glide group-hover/handle:translate-x-px group-hover/handle:opacity-100 group-data-held/scrub:translate-x-0.5 group-data-held/scrub:opacity-100 motion-reduce:transition-none" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></label><span class="flex h-full min-w-min flex-1 flex-wrap content-start overflow-clip pr-0.5"><span class="relative flex h-full flex-1 items-center gap-1 px-2.5 tabular-nums leading-6" style="min-width:calc(9ch + 1.25rem)"><span class="relative flex h-full flex-1 items-center justify-end [font-kerning:none]" style="min-width:9ch"><span aria-hidden="true" class="pointer-events-none flex shrink-0"><span class="flex h-[1lh] overflow-clip mask-y-from-76%"><span style="grid-template-columns:0fr" class="inline-grid transition-[grid-template-columns,opacity] ease-hf-glide motion-reduce:transition-none opacity-0 duration-120"><span class="h-[1lh] min-w-0 overflow-x-clip whitespace-pre">−</span></span><span style="grid-template-columns:1fr" class="inline-grid transition-[grid-template-columns,opacity] ease-hf-glide motion-reduce:transition-none duration-200"><span class="h-[1lh] min-w-0 overflow-x-clip whitespace-pre">$</span></span><span style="grid-template-columns:0fr" class="inline-grid transition-[grid-template-columns,opacity] ease-hf-glide motion-reduce:transition-none opacity-0 duration-120"><span class="h-[1lh] min-w-0 overflow-x-clip whitespace-pre"><span data-wheel="d4" class="block" style="translate:0 -47.61904761904761%">0
+9
+8
+7
+6
+5
+4
+3
+2
+1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0</span></span></span><span style="grid-template-columns:0fr" class="inline-grid transition-[grid-template-columns,opacity] ease-hf-glide motion-reduce:transition-none opacity-0 duration-120"><span class="h-[1lh] min-w-0 overflow-x-clip whitespace-pre"><span data-wheel="d3" class="block" style="translate:0 -47.61904761904761%">0
+9
+8
+7
+6
+5
+4
+3
+2
+1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0</span></span></span><span style="grid-template-columns:0fr" class="inline-grid transition-[grid-template-columns,opacity] ease-hf-glide motion-reduce:transition-none opacity-0 duration-120"><span class="h-[1lh] min-w-0 overflow-x-clip whitespace-pre">,</span></span><span style="grid-template-columns:1fr" class="inline-grid transition-[grid-template-columns,opacity] ease-hf-glide motion-reduce:transition-none duration-200"><span class="h-[1lh] min-w-0 overflow-x-clip whitespace-pre"><span data-wheel="d2" class="block" style="translate:0 -52.38095238095239%">0
+9
+8
+7
+6
+5
+4
+3
+2
+1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0</span></span></span><span style="grid-template-columns:1fr" class="inline-grid transition-[grid-template-columns,opacity] ease-hf-glide motion-reduce:transition-none duration-200"><span class="h-[1lh] min-w-0 overflow-x-clip whitespace-pre"><span data-wheel="d1" class="block" style="translate:0 -85.71428571428571%">0
+9
+8
+7
+6
+5
+4
+3
+2
+1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0</span></span></span><span style="grid-template-columns:1fr" class="inline-grid transition-[grid-template-columns,opacity] ease-hf-glide motion-reduce:transition-none duration-200"><span class="h-[1lh] min-w-0 overflow-x-clip whitespace-pre"><span data-wheel="d0" class="block" style="translate:0 -47.61904761904761%">0
+9
+8
+7
+6
+5
+4
+3
+2
+1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0</span></span></span><span style="grid-template-columns:1fr" class="inline-grid transition-[grid-template-columns,opacity] ease-hf-glide motion-reduce:transition-none duration-200"><span class="h-[1lh] min-w-0 overflow-x-clip whitespace-pre">.</span></span><span style="grid-template-columns:1fr" class="inline-grid transition-[grid-template-columns,opacity] ease-hf-glide motion-reduce:transition-none duration-200"><span class="h-[1lh] min-w-0 overflow-x-clip whitespace-pre"><span data-wheel="d-1" class="block" style="translate:0 -47.61904761904761%">0
+9
+8
+7
+6
+5
+4
+3
+2
+1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0</span></span></span><span style="grid-template-columns:1fr" class="inline-grid transition-[grid-template-columns,opacity] ease-hf-glide motion-reduce:transition-none duration-200"><span class="h-[1lh] min-w-0 overflow-x-clip whitespace-pre"><span data-wheel="d-2" class="block" style="translate:0 -47.61904761904761%">0
+9
+8
+7
+6
+5
+4
+3
+2
+1
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0</span></span></span></span></span><input id="_R_2a_" data-slot="input" role="spinbutton" autoComplete="off" inputMode="decimal" aria-valuenow="180" aria-valuemin="0" aria-valuemax="9999" aria-valuetext="$180.00" class="w-full min-w-0 border-input text-base transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:border-destructive aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 absolute inset-0 h-full min-h-0! rounded-none border-0 bg-transparent bg-none p-0 text-right text-[length:inherit]! leading-[inherit] font-[inherit] shadow-none selection:bg-info-vivid/25 focus-visible:ring-0 aria-invalid:ring-0 disabled:bg-transparent disabled:opacity-100 dark:bg-transparent dark:disabled:bg-transparent text-transparent caret-foreground selection:text-transparent" value="$180.00"/></span><span aria-hidden="true" class="absolute inset-x-px inset-y-0.75 -z-10 rounded-md bg-card shadow-sm ring-1 ring-foreground/8 dark:bg-foreground/12"></span></span><span class="flex h-full shrink-0 items-center pl-1"><button type="button" tabindex="-1" data-slot="button" aria-label="Decrease Price" aria-disabled="false" class="group/button inline-flex shrink-0 items-center justify-center border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50 size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-3 text-muted-foreground transition-[color,background-color,scale] hover:bg-foreground/8 hover:text-foreground aria-disabled:opacity-35 aria-disabled:hover:bg-transparent"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-minus" aria-hidden="true"><path d="M5 12h14"></path></svg></button><button type="button" tabindex="-1" data-slot="button" aria-label="Increase Price" aria-disabled="false" class="group/button inline-flex shrink-0 items-center justify-center border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50 size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-3 text-muted-foreground transition-[color,background-color,scale] hover:bg-foreground/8 hover:text-foreground aria-disabled:opacity-35 aria-disabled:hover:bg-transparent"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></button></span></span><span data-slot="live-region" role="status" aria-live="polite" aria-atomic="true" class="sr-only"></span></div></div></div><!--/$--></main></div>
+  </body>
+</html>

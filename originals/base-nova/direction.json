@@ -1,0 +1,13 @@
+{
+ "component": "direction",
+ "style": "base-nova",
+ "license": "shadcn/ui, MIT License, Copyright (c) 2023 shadcn. The full text is in originals/LICENSE.",
+ "versions": [
+  {
+   "date": "2026-01-30",
+   "commit": "38de7fddc2",
+   "kind": "published",
+   "text": "\"use client\"\n\nexport {\n  DirectionProvider,\n  useDirection,\n} from \"@base-ui/react/direction-provider\"\n"
+  }
+ ]
+}

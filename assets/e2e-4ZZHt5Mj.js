@@ -1,0 +1,273 @@
+const e=`import type { Page } from "@playwright/test"
+import { expect, expectAxeClean, hammer, open, settled, test } from "../../tests/helpers"
+
+const scene = { c: "date-range", demo: "one", width: 1000, height: 700 }
+const cell = (page: Page, iso: string) => page.locator(\`[data-day="\${Date.parse(\`\${iso}T00:00:00Z\`) / 864e5}"]\`).first()
+async function to(page: Page, iso: string, steps = 6) {
+  const box = (await cell(page, iso).boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps })
+}
+
+test("two clicks make a range, in either order, and Escape after the first takes it back", async ({ page }) => {
+  await open(page, scene)
+  await cell(page, "2026-12-28").click()
+  await expect(cell(page, "2026-12-10")).toHaveAttribute("aria-selected", "false")
+  await page.keyboard.press("Escape")
+  await expect(cell(page, "2026-12-10")).toHaveAttribute("aria-selected", "true")
+  await cell(page, "2027-01-06").click()
+  await expect(page.getByTestId("saved")).toHaveText("")
+  await to(page, "2026-12-29")
+  await expect(cell(page, "2027-01-02")).toHaveAttribute("aria-selected", "true")
+  await cell(page, "2026-12-29").click()
+  await expect(page.getByTestId("value")).toHaveText("2026-12-29/2027-01-06")
+  await expect(page.getByTestId("saved")).toHaveText("2026-12-29/2027-01-06")
+})
+
+test("an end can be picked up and moved, also past the other end", async ({ page }) => {
+  await open(page, scene)
+  await to(page, "2026-12-17", 1)
+  await page.mouse.down()
+  await to(page, "2026-12-21")
+  await expect(page.getByTestId("value")).toHaveText("2026-12-08/2026-12-21")
+  await to(page, "2026-12-02")
+  await expect(page.getByTestId("value")).toHaveText("2026-12-02/2026-12-08")
+  await expect(page.getByTestId("saved")).toHaveText("")
+  await page.mouse.up()
+  await expect(page.getByTestId("saved")).toHaveText("2026-12-02/2026-12-08")
+})
+
+test("Escape in the middle of a drag puts the old range back", async ({ page }) => {
+  await open(page, scene)
+  await to(page, "2026-12-17", 1)
+  await page.mouse.down()
+  await to(page, "2027-01-13")
+  await expect(page.getByTestId("value")).toHaveText("2026-12-08/2027-01-13")
+  await page.keyboard.press("Escape")
+  await page.mouse.up()
+  await expect(page.getByTestId("value")).toHaveText("2026-12-08/2026-12-17")
+  await expect(page.getByTestId("saved")).toHaveText("")
+})
+
+test("works by keyboard alone: days, weeks, months and years", async ({ page }) => {
+  await open(page, scene)
+  await cell(page, "2026-12-08").focus()
+  await page.keyboard.press("ArrowDown")
+  await page.keyboard.press("ArrowRight")
+  await expect(cell(page, "2026-12-16")).toBeFocused()
+  await page.keyboard.press("Home")
+  await expect(cell(page, "2026-12-14")).toBeFocused()
+  await page.keyboard.press("Enter")
+  await page.keyboard.press("End")
+  await expect(cell(page, "2026-12-18")).toHaveAttribute("aria-selected", "true")
+  await page.keyboard.press("Enter")
+  await expect(page.getByTestId("saved")).toHaveText("2026-12-14/2026-12-20")
+  await page.keyboard.press("PageDown")
+  await page.keyboard.press("PageDown")
+  await expect(cell(page, "2027-02-20")).toBeFocused()
+  await expect(page.getByRole("grid", { name: "February 2027" })).toBeVisible()
+  await page.keyboard.press("Shift+PageUp")
+  await expect(cell(page, "2026-02-20")).toBeFocused()
+})
+
+test("a quick flick, over before anything is drawn again, still counts", async ({ page }) => {
+  await open(page, scene)
+  const from = (await cell(page, "2026-12-28").boundingBox())!, end = (await cell(page, "2026-12-30").boundingBox())!
+  await page.locator("[data-slot=date-range-calendar]").evaluate((root, [x, y, to]) => {
+    const send = (type: string, x: number) => (document.elementFromPoint(x, y) ?? root).dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, isPrimary: true, pointerType: "mouse", button: 0, clientX: x, clientY: y }))
+    send("pointerdown", x); send("pointermove", x + 10); send("pointermove", to); send("pointerup", to)
+  }, [from.x + 9, from.y + 15, end.x + 9] as const)
+  await expect(page.getByTestId("saved")).toHaveText("2026-12-28/2026-12-30")
+  await expect(page.locator("[data-held]")).toHaveCount(0)
+})
+
+test("days that are closed cannot be an end, but a range may cross them", async ({ page }) => {
+  await open(page, scene)
+  await cell(page, "2026-12-22").click({ force: true })
+  await expect(page.getByTestId("saved")).toHaveText("")
+  await expect(cell(page, "2026-12-10")).toHaveAttribute("aria-selected", "true")
+  await page.getByRole("button", { name: "This month" }).click()
+  await expect(page.getByTestId("saved")).toHaveText("2026-12-01/2026-12-24")
+})
+
+test("pressing next quickly turns exactly that many months", async ({ page }) => {
+  await open(page, scene)
+  await hammer(page, page.getByRole("button", { name: "Next month" }), 5)
+  await expect(page.getByRole("grid")).toHaveCount(2)
+  await expect(page.getByRole("grid", { name: "May 2027" })).toBeVisible()
+})
+
+test("dates can be typed beside the button, and closing gives the focus back to it", async ({ page }) => {
+  await open(page, { ...scene, demo: "bar" })
+  const start = page.getByRole("textbox", { name: "Stay, Start date" })
+  await start.focus()
+  await start.fill("12/3")
+  await page.keyboard.press("Enter")
+  await expect(page.getByTestId("value")).toHaveText("2026-12-03/2026-12-17")
+  await start.fill("31 Feb")
+  await page.keyboard.press("Enter")
+  await expect(start).toHaveAttribute("aria-invalid", "true")
+  await expect(page.getByTestId("value")).toHaveText("2026-12-03/2026-12-17")
+  const button = page.getByRole("button", { name: /Open the calendar/ })
+  await button.focus()
+  await page.keyboard.press("Enter")
+  await expect(cell(page, "2026-12-03")).toBeFocused()
+  // With one end placed, the first Escape only takes that back.
+  await page.keyboard.press("Enter")
+  await page.keyboard.press("Escape")
+  await expect(page.getByRole("dialog")).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(page.getByRole("dialog")).toHaveCount(0)
+  await expect(button).toBeFocused()
+})
+
+test("an end held at the edge of the calendar turns the month, again and again, and Escape goes all the way back", async ({ page }) => {
+  await open(page, { ...scene, demo: "narrow" })
+  const month = (name: string) => page.locator("[data-month]:not([inert])").and(page.getByRole("grid", { name }))
+  const box = (await month("December 2026").boundingBox())!, row = (await cell(page, "2026-12-17").boundingBox())!, y = row.y + row.height / 2
+  await to(page, "2026-12-17", 1)
+  await page.mouse.down()
+  // Only passing by is not enough.
+  await page.mouse.move(box.x + box.width + 6, y, { steps: 4 })
+  await page.mouse.move(box.x + box.width - 60, y, { steps: 4 })
+  await page.waitForTimeout(800)
+  await expect(month("December 2026")).toBeVisible()
+  await page.mouse.move(box.x + box.width + 6, y, { steps: 4 })
+  await expect(month("January 2027")).toBeVisible()
+  await expect(page.getByTestId("value")).toHaveText("2026-12-08/2027-01-17")
+  await expect(month("February 2027")).toBeVisible()
+  await expect(page.getByTestId("value")).toHaveText("2026-12-08/2027-02-21")
+  await page.keyboard.press("Escape")
+  await page.mouse.up()
+  await expect(month("December 2026")).toBeVisible()
+  await expect(page.getByTestId("value")).toHaveText("2026-12-08/2026-12-17")
+  await expect(page.getByTestId("saved")).toHaveText("")
+  await settled(page)
+  // And the other way, with the first day, let go in the middle of the month it has reached.
+  await to(page, "2026-12-08", 1)
+  await page.mouse.down()
+  await page.mouse.move(box.x - 6, y, { steps: 4 })
+  await expect(month("November 2026")).toBeVisible()
+  await page.mouse.move(box.x + 60, y)
+  await settled(page)
+  await to(page, "2026-11-18")
+  await page.mouse.up()
+  await expect(page.getByTestId("saved")).toHaveText("2026-11-18/2026-12-17")
+  await page.waitForTimeout(800)
+  await expect(month("November 2026")).toBeVisible()
+})
+
+test("a value that is no date counts as none, and a time behind a date is left out", async ({ page }) => {
+  const errors: string[] = []
+  page.on("pageerror", (error) => errors.push(error.message))
+  await open(page, { ...scene, demo: "odd" })
+  await expect(page.getByRole("button", { name: "Empty, Pick dates, Open the calendar" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Impossible, Pick dates, Open the calendar" })).toBeVisible()
+  await expect(page.getByRole("textbox", { name: "With a time, Start date" })).toHaveValue("Dec 8")
+  await expect(page.getByRole("textbox", { name: "With a time, End date" })).toHaveValue("Dec 17")
+  await expect(page.locator("[data-day][aria-selected=true]")).toHaveCount(0)
+  await expect(cell(page, "2026-12-24")).toHaveAttribute("aria-current", "date")
+  expect(errors).toEqual([])
+})
+
+test("in a page that runs from right to left, days are marked, dragged and walked where they stand", async ({ page }) => {
+  await open(page, scene)
+  await page.evaluate(() => { document.documentElement.dir = "rtl" })
+  await to(page, "2026-12-28", 1)
+  await page.mouse.down()
+  await to(page, "2026-12-30")
+  await page.mouse.up()
+  await expect(page.getByTestId("saved")).toHaveText("2026-12-28/2026-12-30")
+  await settled(page)
+  const [first, last, band] = [(await cell(page, "2026-12-28").boundingBox())!, (await cell(page, "2026-12-30").boundingBox())!, (await cell(page, "2026-12-29").locator("..").locator("> span[aria-hidden]").first().boundingBox())!]
+  // The later day is further to the left, and the ribbon reaches from the one to the other.
+  expect(last.x).toBeLessThan(first.x)
+  expect(band.x).toBeCloseTo(last.x, 0)
+  expect(band.x + band.width).toBeCloseTo(first.x + first.width, 0)
+  await cell(page, "2026-12-29").focus()
+  await page.keyboard.press("ArrowLeft")
+  await expect(cell(page, "2026-12-30")).toBeFocused()
+})
+
+test("an arrow key moves a date by a day and pushes the other one along; leaving the field changes nothing more", async ({ page }) => {
+  await open(page, { ...scene, demo: "bar" })
+  const start = page.getByRole("textbox", { name: "Stay, Start date" }), end = page.getByRole("textbox", { name: "Stay, End date" })
+  await start.fill("12/17")
+  await page.keyboard.press("Enter")
+  await expect(page.getByTestId("value")).toHaveText("2026-12-17/2026-12-17")
+  for (const day of ["18", "19", "20"]) {
+    await page.keyboard.press("ArrowUp")
+    await expect(page.getByTestId("value")).toHaveText(\`2026-12-\${day}/2026-12-\${day}\`)
+    await expect(start).toHaveValue(\`Dec \${day}\`)
+  }
+  await page.keyboard.press("Tab")
+  await expect(end).toBeFocused()
+  await page.keyboard.press("ArrowDown")
+  await expect(page.getByTestId("value")).toHaveText("2026-12-19/2026-12-19")
+  await page.getByRole("button", { name: /Open the calendar/ }).focus()
+  await expect(page.getByTestId("saved")).toHaveText("2026-12-17/2026-12-17 2026-12-18/2026-12-18 2026-12-19/2026-12-19 2026-12-20/2026-12-20 2026-12-19/2026-12-19")
+})
+
+test("when the page allows less than was asked for, that is what is shown and handed over", async ({ page }) => {
+  await open(page, { ...scene, demo: "week" })
+  const end = page.getByRole("textbox", { name: "Stay, End date" })
+  await end.fill("12/24")
+  await page.keyboard.press("Enter")
+  await expect(end).toHaveValue("Dec 14")
+  await expect(page.getByTestId("saved")).toHaveText("2026-12-08/2026-12-14")
+  await page.getByRole("button", { name: /Open the calendar/ }).focus()
+  await page.keyboard.press("Enter")
+  await cell(page, "2026-12-15").click()
+  await cell(page, "2026-12-28").click()
+  await expect(page.getByTestId("value")).toHaveText("2026-12-15/2026-12-21")
+  await expect(page.getByTestId("saved")).toHaveText("2026-12-08/2026-12-14 2026-12-15/2026-12-21")
+  await expect(page.locator("[data-slot=date-range-calendar] [data-slot=live-region]")).toContainText("7 days")
+})
+
+test("a page that only listens for the end of it gets the days that were chosen", async ({ page }) => {
+  await open(page, { ...scene, demo: "settled" })
+  await page.getByRole("button", { name: /Open the calendar/ }).focus()
+  await page.keyboard.press("Enter")
+  await cell(page, "2026-12-15").click()
+  await cell(page, "2026-12-18").click()
+  await expect(page.getByTestId("saved")).toHaveText("2026-12-15/2026-12-18")
+})
+
+test("in a form row the label leads to the dates, hint, error and “required” are read with them, and both days are sent", async ({ page }) => {
+  await open(page, { ...scene, demo: "form" })
+  await page.getByRole("button", { name: "Book" }).click()
+  await expect(page.getByTestId("sent")).toHaveText("[]")
+  const start = page.getByRole("textbox", { name: "Travel dates, Start date" })
+  await expect(start).toHaveAccessibleDescription("Both days count. Pick the first and the last day.")
+  await expect(start).toHaveAttribute("aria-invalid", "true")
+  await expect(start).toHaveAttribute("aria-required", "true")
+  await expectAxeClean(page)
+  await page.getByText("Travel dates").click()
+  await expect(start).toBeFocused()
+  await expect(page.getByRole("dialog")).toHaveCount(0)
+  await page.keyboard.type("12/28")
+  await page.keyboard.press("Enter")
+  await expect(start).toBeFocused()
+  await page.getByRole("textbox", { name: "Travel dates, End date" }).fill("12/30")
+  await page.keyboard.press("Enter")
+  await expect(start).not.toHaveAttribute("aria-invalid")
+  await page.getByRole("button", { name: "Book" }).click()
+  // The row below is disabled, and stays at home.
+  await expect(page.getByTestId("sent")).toHaveText('[["travel","2026-12-28"],["travel","2026-12-30"]]')
+})
+
+test("typing may begin the moment a date has the focus: nothing of it is lost", async ({ page }) => {
+  await open(page, { ...scene, demo: "bar" })
+  const start = page.getByRole("textbox", { name: "Stay, Start date" })
+  await start.evaluate(async (input) => {
+    const frame = () => new Promise(requestAnimationFrame)
+    input.focus()
+    document.execCommand("insertText", false, "12/1")
+    await frame()
+    await frame()
+    document.execCommand("insertText", false, "2")
+  })
+  await expect(start).toHaveValue("12/12")
+  await page.keyboard.press("Enter")
+  await expect(page.getByTestId("value")).toHaveText("2026-12-12/2026-12-17")
+})
+`;export{e as default};

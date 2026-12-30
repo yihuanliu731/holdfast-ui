@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "lib-labels",
+  "type": "registry:lib",
+  "title": "lib-labels",
+  "description": "Shared by the holdfast-ui components.",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/base-nova/lib/holdfast-ui/labels.tsx",
+      "type": "registry:lib",
+      "content": "\"use client\";\n\nimport * as React from \"react\"\n\nexport type Locale = \"en\" | \"zh\"\ntype Dictionary<T> = { en: T; zh: T }\n\nconst LocaleContext = React.createContext<Locale>(\"en\")\n\n/** Sets the language of the built-in texts for everything inside it. */\nexport function HoldfastLocale({ locale, children }: { locale: Locale; children: React.ReactNode }) {\n  return <LocaleContext value={locale}>{children}</LocaleContext>\n}\n\nexport function useLocale() {\n  return React.useContext(LocaleContext)\n}\n\n/** The built-in texts for the current language, with the caller's own on top. */\nexport function useLabels<T extends object>(dictionary: Dictionary<T>, own?: Partial<T>): T {\n  const locale = React.useContext(LocaleContext)\n  return { ...dictionary[locale], ...own }\n}\n"
+    }
+  ],
+  "meta": {
+    "version": "0.3.4"
+  }
+}

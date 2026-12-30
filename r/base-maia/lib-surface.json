@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "lib-surface",
+  "type": "registry:lib",
+  "title": "lib-surface",
+  "description": "Shared by the holdfast-ui components.",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/base-nova/lib/holdfast-ui/surface.ts",
+      "type": "registry:lib",
+      "content": "/**\n * What the bigger components are made of: a tray, and on it a raised sheet. What is\n * read lies on the sheet, what is pressed stays on the tray. The corners fit into each\n * other: the sheet's are the tray's, less the 4 px between them.\n */\nexport const surface = {\n  tray: \"gap-0 bg-secondary p-1 ring-foreground/8 dark:bg-background\",\n  sheet: \"relative flex min-w-0 flex-col gap-3 rounded-lg bg-card p-3 shadow-sm ring-1 ring-foreground/6 dark:ring-foreground/10\",\n  /** The row of buttons below the sheet. */\n  controls: \"flex flex-wrap items-center gap-2 px-3 py-2.5\",\n} as const\n"
+    }
+  ],
+  "meta": {
+    "version": "0.3.4"
+  }
+}

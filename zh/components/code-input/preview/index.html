@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M15 7C11 2 16-1 20 2' stroke='%235b45ff' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3Cpath d='M0 30C-1 13 5 5 16 5s17 8 16 25q0 2-2 2H2q-2 0-2-2z' fill='%235b45ff'/%3E%3Ccircle cx='9.500' cy='17' r='6.500' fill='%23fff'/%3E%3Ccircle cx='22.500' cy='17' r='6.500' fill='%23fff'/%3E%3Ccircle cx='11.500' cy='18.500' r='3.600' fill='%2317151c'/%3E%3Ccircle cx='24.500' cy='18.500' r='3.600' fill='%2317151c'/%3E%3C/svg%3E" />
+    <script>
+      // The copy at GitHub is for fetching components from. Whoever reads is at home here.
+      if (location.hostname.endsWith(".github.io")) location.replace("https://holdfast.yihuanliu.com" + location.pathname.replace(/^\/holdfast-ui/, "") + location.search + location.hash)
+    </script>
+    <script>
+      // Before the first paint, so a dark page never flashes light.
+      (() => {
+        const asked = new URLSearchParams(location.search).get("dark")
+        let saved = null
+        try { saved = localStorage.getItem("hf-theme") } catch {}
+        const dark = asked !== null ? asked === "1" : saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches
+        document.documentElement.classList.toggle("dark", dark)
+        try {
+          const own = JSON.parse(localStorage.getItem("hf-accent"))?.[dark ? "dark" : "light"] ?? {}
+          for (const name in own) document.documentElement.style.setProperty(`--${name}`, own[name])
+        } catch {}
+      })()
+    </script>
+    <script>
+      // One file that does not arrive leaves a page that looks finished and answers to nothing. So ask again, a little later each time.
+      (() => {
+        const key = `hf-again ${location.pathname}`, missing = /import|module script|dynamically/i
+        let waiting = false
+        const again = () => {
+          if (waiting || window.hfUp) return
+          let n = 0
+          try { n = Number(sessionStorage.getItem(key)) || 0; if (n >= 5) return; sessionStorage.setItem(key, String(n + 1)) } catch { return }
+          waiting = true
+          setTimeout(() => location.reload(), 900 * 1.7 ** n + Math.random() * 900)
+        }
+        addEventListener("error", (event) => { if (event.target instanceof HTMLScriptElement || (event.target instanceof HTMLLinkElement && event.target.rel !== "icon") || missing.test(event.message ?? "")) again() }, true)
+        addEventListener("unhandledrejection", (event) => { if (missing.test(String(event.reason?.message ?? event.reason))) again() })
+      })()
+    </script>
+    <title>验证码格子 · holdfast-ui</title>
+    <meta name="description" content="4 到 8 位的验证码。填满时几个格子往中间收拢成一条，写着正在验证；对了变绿打勾，错了散开、清空，光标回到第一格。" />
+    <meta name="robots" content="noindex" />
+    <script type="module" crossorigin src="/assets/index-BZJLHjPi.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/vendor-QwCBTvFQ.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-tip-group-BMeutxkT.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-selection-bar-DmTORykP.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-data-grid-DF5oiebm.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-date-range-CoYWSL3r.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-segmented-CJMt3iBD.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-stat-tile-BLscFveb.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-trend-chart-BnGa_us8.js">
+    <link rel="modulepreload" crossorigin href="/assets/kit-Dfit5hqb.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-action-bar-DelKHCFO.js">
+    <link rel="modulepreload" crossorigin href="/assets/site-BAEQB1VV.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-CUCQswDk.css">
+  </head>
+  <body>
+    <div id="root"><main class="flex min-h-dvh flex-wrap items-center justify-center gap-3 p-4"><h1 class="sr-only">code-input<!-- -->: <!-- -->预览</h1><!--$--><div class="flex w-full max-w-md flex-col gap-4 rounded-xl bg-card p-5 shadow-sm ring-1 ring-foreground/8"><div class="flex flex-col gap-1"><span class="text-base font-semibold">看一下手机</span><span class="text-sm text-muted-foreground">验证码已发到尾号 42 的手机。这里的例子用 <span class="font-medium text-foreground tabular-nums">246813</span>。</span></div><div data-slot="code-input" data-state="typing" class="flex w-full min-w-0 flex-col items-start"><div dir="ltr" style="max-width:calc(16.5rem + 20px)" class="relative isolate flex h-14 w-full items-stretch text-xl font-medium tabular-nums"><span aria-hidden="true" style="left:0px;right:0px" class="absolute inset-y-0 -z-20 rounded-xl bg-secondary transition-[left,right] duration-480 ease-hf-spring motion-reduce:transition-none ring-1 ring-foreground/6 ring-inset"></span><span aria-hidden="true" class="absolute inset-1 -z-10 flex gap-1"><span style="translate:0 0" class="min-w-0 flex-1 rounded-lg transition-[translate,opacity,background-color,box-shadow] duration-480 ease-hf-spring motion-reduce:transition-none bg-foreground/5"></span><span style="translate:0 0" class="min-w-0 flex-1 rounded-lg transition-[translate,opacity,background-color,box-shadow] duration-480 ease-hf-spring motion-reduce:transition-none bg-foreground/5"></span><span style="translate:0 0" class="min-w-0 flex-1 rounded-lg transition-[translate,opacity,background-color,box-shadow] duration-480 ease-hf-spring motion-reduce:transition-none bg-foreground/5"></span><span class="grid w-3 shrink-0 place-items-center"><span class="h-0.5 w-2 rounded-full bg-foreground/20 transition-opacity duration-150 motion-reduce:transition-none"></span></span><span style="translate:0 0" class="min-w-0 flex-1 rounded-lg transition-[translate,opacity,background-color,box-shadow] duration-480 ease-hf-spring motion-reduce:transition-none bg-foreground/5"></span><span style="translate:0 0" class="min-w-0 flex-1 rounded-lg transition-[translate,opacity,background-color,box-shadow] duration-480 ease-hf-spring motion-reduce:transition-none bg-foreground/5"></span><span style="translate:0 0" class="min-w-0 flex-1 rounded-lg transition-[translate,opacity,background-color,box-shadow] duration-480 ease-hf-spring motion-reduce:transition-none bg-foreground/5"></span></span><span aria-hidden="true" style="left:calc(0px + 4px);right:calc(0px + 4px)" class="absolute inset-y-1 grid place-items-center overflow-hidden rounded-lg text-sm shadow-sm ring-1 transition-[left,right,opacity,background-color,color] ease-hf-spring [transition-duration:480ms,480ms,140ms,300ms,300ms] motion-reduce:transition-none bg-card ring-foreground/8 dark:bg-[color-mix(in_oklab,var(--card),var(--foreground)_14%)] opacity-0"><span data-face="checking" class="col-start-1 row-start-1 flex w-max items-center gap-2 transition-[opacity,translate,filter] ease-hf-glide motion-reduce:transition-none [&amp;_svg]:size-4 opacity-0 blur-xs duration-150"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="animate-spin motion-reduce:animate-none"><circle cx="12" cy="12" r="9" stroke-opacity="0.2"></circle><path d="M21 12a9 9 0 0 0-9-9"></path></svg>正在验证…</span><span data-face="right" class="col-start-1 row-start-1 flex w-max items-center gap-2 transition-[opacity,translate,filter] ease-hf-glide motion-reduce:transition-none [&amp;_svg]:size-4 opacity-0 blur-xs duration-150 translate-y-[0.8em]"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.8 9.8 17.5 19 7.5" pathLength="1" class=""></path></svg>验证通过</span></span><span aria-hidden="true" class="pointer-events-none absolute inset-1 flex gap-1"><span style="translate:0 0" class="grid min-w-0 flex-1 place-items-center transition-[translate,opacity,filter] ease-hf-spring motion-reduce:transition-none [transition-duration:480ms,200ms,200ms]"></span><span style="translate:0 0" class="grid min-w-0 flex-1 place-items-center transition-[translate,opacity,filter] ease-hf-spring motion-reduce:transition-none [transition-duration:480ms,200ms,200ms]"></span><span style="translate:0 0" class="grid min-w-0 flex-1 place-items-center transition-[translate,opacity,filter] ease-hf-spring motion-reduce:transition-none [transition-duration:480ms,200ms,200ms]"></span><span class="grid w-3 shrink-0 place-items-center"></span><span style="translate:0 0" class="grid min-w-0 flex-1 place-items-center transition-[translate,opacity,filter] ease-hf-spring motion-reduce:transition-none [transition-duration:480ms,200ms,200ms]"></span><span style="translate:0 0" class="grid min-w-0 flex-1 place-items-center transition-[translate,opacity,filter] ease-hf-spring motion-reduce:transition-none [transition-duration:480ms,200ms,200ms]"></span><span style="translate:0 0" class="grid min-w-0 flex-1 place-items-center transition-[translate,opacity,filter] ease-hf-spring motion-reduce:transition-none [transition-duration:480ms,200ms,200ms]"></span></span><input id="base-ui-_R_1hq_" data-slot="input" aria-label="验证码" placeholder="验证码" autoComplete="one-time-code" inputMode="numeric" spellCheck="false" class="w-full min-w-0 border-input transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground focus-visible:border-ring focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:border-destructive aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 absolute inset-0 h-full cursor-text rounded-xl border-0 bg-transparent bg-none p-0 text-base text-transparent placeholder:text-transparent caret-transparent shadow-none selection:bg-transparent focus-visible:ring-0 disabled:bg-transparent disabled:opacity-100 aria-invalid:ring-0 dark:bg-transparent dark:disabled:bg-transparent" value=""/></div><div class="w-full"></div><button type="button" tabindex="0" data-slot="button" aria-disabled="true" class="group/button inline-flex shrink-0 items-center justify-center border border-transparent bg-clip-padding transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-3.5 mt-1 -ml-2.5 h-auto min-h-7 max-w-full text-sm font-normal whitespace-normal tabular-nums aria-disabled:cursor-default aria-disabled:text-muted-foreground aria-disabled:hover:bg-transparent">20 秒后可以重新发送</button><span data-slot="live-region" role="status" aria-live="polite" aria-atomic="true" class="sr-only"></span></div></div><!--/$--></main></div>
+  </body>
+</html>

@@ -1,0 +1,3017 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "holdfast-ui",
+  "homepage": "https://holdfast.yihuanliu.com",
+  "items": [
+    {
+      "name": "lib-animate",
+      "type": "registry:lib",
+      "title": "lib-animate",
+      "description": "Shared by the holdfast-ui components.",
+      "dependencies": [
+        "cn"
+      ],
+      "registryDependencies": [
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json"
+      ],
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/lib/holdfast-ui/animate.tsx",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "lib-chart",
+      "type": "registry:lib",
+      "title": "lib-chart",
+      "description": "Shared by the holdfast-ui components.",
+      "dependencies": [
+        "cn"
+      ],
+      "registryDependencies": [
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-drag.json"
+      ],
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/lib/holdfast-ui/chart.tsx",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "lib-labels",
+      "type": "registry:lib",
+      "title": "lib-labels",
+      "description": "Shared by the holdfast-ui components.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/lib/holdfast-ui/labels.tsx",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "lib-live-region",
+      "type": "registry:lib",
+      "title": "lib-live-region",
+      "description": "Shared by the holdfast-ui components.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/lib/holdfast-ui/live-region.tsx",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "lib-motion",
+      "type": "registry:lib",
+      "title": "lib-motion",
+      "description": "Shared by the holdfast-ui components.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "cssVars": {
+        "theme": {
+          "ease-hf-spring": "linear(0, 0.036, 0.125, 0.242, 0.371, 0.498, 0.616, 0.72, 0.807, 0.878, 0.933, 0.974, 1.003, 1.021, 1.032, 1.037, 1.038, 1.036, 1.033, 1.028, 1.023, 1.018, 1.014, 1.01, 1.007, 1.004, 1.002, 1.001, 1)",
+          "ease-hf-bounce": "linear(0, 0.08, 0.271, 0.507, 0.737, 0.928, 1.065, 1.146, 1.178, 1.172, 1.142, 1.101, 1.059, 1.022, 0.995, 0.977, 0.969, 0.968, 0.973, 0.98, 0.987, 0.994, 1, 1.003, 1.005, 1.006, 1.005, 1.004, 1)",
+          "ease-hf-glide": "cubic-bezier(0.22, 1, 0.36, 1)",
+          "animate-hf-draw": "hf-draw 360ms cubic-bezier(0.22, 1, 0.36, 1) both",
+          "animate-hf-pop": "hf-pop 460ms linear(0, 0.08, 0.271, 0.507, 0.737, 0.928, 1.065, 1.146, 1.178, 1.172, 1.142, 1.101, 1.059, 1.022, 0.995, 0.977, 0.969, 0.968, 0.973, 0.98, 0.987, 0.994, 1, 1.003, 1.005, 1.006, 1.005, 1.004, 1) both",
+          "animate-hf-ring": "hf-ring 480ms ease-out",
+          "animate-hf-rise": "hf-rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both",
+          "animate-hf-sink": "hf-sink 160ms ease-out both",
+          "animate-hf-nudge": "hf-nudge 320ms ease-out both",
+          "animate-hf-sheen": "hf-sheen 2s linear infinite",
+          "animate-hf-sweep": "hf-sweep 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite",
+          "animate-hf-halo": "hf-halo 2.2s ease-in-out infinite",
+          "animate-hf-caret": "hf-caret 1.1s steps(1) infinite",
+          "animate-hf-drain": "hf-drain 5s linear both"
+        }
+      },
+      "css": {
+        "@keyframes hf-drain": {
+          "from": {
+            "scale": "1 1"
+          },
+          "to": {
+            "scale": "0 1"
+          }
+        },
+        "@keyframes hf-draw": {
+          "from": {
+            "stroke-dashoffset": "1"
+          },
+          "to": {
+            "stroke-dashoffset": "0"
+          }
+        },
+        "@keyframes hf-pop": {
+          "from": {
+            "opacity": "0",
+            "scale": "0.6"
+          },
+          "to": {
+            "opacity": "1",
+            "scale": "1"
+          }
+        },
+        "@keyframes hf-ring": {
+          "from": {
+            "opacity": "0.6",
+            "scale": "1"
+          },
+          "to": {
+            "opacity": "0",
+            "scale": "2.2"
+          }
+        },
+        "@keyframes hf-rise": {
+          "from": {
+            "opacity": "0",
+            "translate": "0 var(--hf-from, 0.5em)",
+            "filter": "blur(4px)"
+          },
+          "to": {
+            "opacity": "1",
+            "translate": "0 0",
+            "filter": "blur(0)"
+          }
+        },
+        "@keyframes hf-sink": {
+          "from": {
+            "opacity": "1",
+            "translate": "0 0",
+            "filter": "blur(0)"
+          },
+          "to": {
+            "opacity": "0",
+            "translate": "0 calc(var(--hf-from, 0.5em) * -1)",
+            "filter": "blur(4px)"
+          }
+        },
+        "@keyframes hf-nudge": {
+          "0%, 100%": {
+            "translate": "0 0"
+          },
+          "20%": {
+            "translate": "-5px 0"
+          },
+          "45%": {
+            "translate": "4px 0"
+          },
+          "70%": {
+            "translate": "-2px 0"
+          }
+        },
+        "@keyframes hf-sheen": {
+          "from": {
+            "mask-position": "150% 0"
+          },
+          "to": {
+            "mask-position": "-50% 0"
+          }
+        },
+        "@keyframes hf-sweep": {
+          "from": {
+            "translate": "-100% 0"
+          },
+          "to": {
+            "translate": "100% 0"
+          }
+        },
+        "@keyframes hf-halo": {
+          "0%, 100%": {
+            "opacity": "0.5",
+            "scale": "1"
+          },
+          "50%": {
+            "opacity": "0",
+            "scale": "1.35"
+          }
+        },
+        "@keyframes hf-caret": {
+          "0%": {
+            "opacity": "1"
+          },
+          "50%": {
+            "opacity": "0"
+          }
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/lib/holdfast-ui/motion.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "lib-plate",
+      "type": "registry:lib",
+      "title": "lib-plate",
+      "description": "Shared by the holdfast-ui components.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/lib/holdfast-ui/plate.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "lib-row-actions",
+      "type": "registry:lib",
+      "title": "lib-row-actions",
+      "description": "Shared by the holdfast-ui components.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "dropdown-menu",
+        "https://holdfast.yihuanliu.com/r/base-lyra/tip-group.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json"
+      ],
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/lib/holdfast-ui/row-actions.tsx",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "lib-surface",
+      "type": "registry:lib",
+      "title": "lib-surface",
+      "description": "Shared by the holdfast-ui components.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/lib/holdfast-ui/surface.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "lib-use-drag",
+      "type": "registry:lib",
+      "title": "lib-use-drag",
+      "description": "Shared by the holdfast-ui components.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/lib/holdfast-ui/use-drag.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "lib-use-latest-request",
+      "type": "registry:lib",
+      "title": "lib-use-latest-request",
+      "description": "Shared by the holdfast-ui components.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/lib/holdfast-ui/use-latest-request.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "lib-use-media-query",
+      "type": "registry:lib",
+      "title": "lib-use-media-query",
+      "description": "Shared by the holdfast-ui components.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/lib/holdfast-ui/use-media-query.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "lib-use-visual-viewport",
+      "type": "registry:lib",
+      "title": "lib-use-visual-viewport",
+      "description": "Shared by the holdfast-ui components.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/lib/holdfast-ui/use-visual-viewport.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "action-bar",
+      "type": "registry:component",
+      "title": "Action bar",
+      "description": "A row of buttons for what is open. When room runs out, the words go first, then the buttons slide one by one into a menu, and come back out when there is room again. The main button always stays.",
+      "dependencies": [
+        "@base-ui/react",
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "dropdown-menu",
+        "popover",
+        "https://holdfast.yihuanliu.com/r/base-lyra/tip-group.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-success-foreground": "var(--success-foreground)",
+          "color-success-vivid": "var(--success-vivid)"
+        },
+        "light": {
+          "success": "#087440",
+          "success-foreground": "#ffffff",
+          "success-vivid": "#0e9f6e"
+        },
+        "dark": {
+          "success": "#5fd39c",
+          "success-foreground": "#04220f",
+          "success-vivid": "#34d399"
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/action-bar.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "activity-grid",
+      "type": "registry:component",
+      "title": "Activity grid",
+      "description": "A year in small squares, one per day, in five shades. The day under the mouse gets up and says what it is; two clicks or one drag choose a stretch and add it up.",
+      "dependencies": [
+        "cn"
+      ],
+      "registryDependencies": [
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-drag.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-chart-2": "var(--chart-2)"
+        },
+        "light": {
+          "chart-2": "#0e9f6e"
+        },
+        "dark": {
+          "chart-2": "#34d399"
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/activity-grid.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "adaptive-dialog",
+      "type": "registry:component",
+      "title": "Adaptive dialog",
+      "description": "One dialog that sits in the middle or at the side of a wide screen and docks to the bottom of a narrow one. Resizing keeps what you typed, and the footer stays above the phone keyboard.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "dialog",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-surface.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-visual-viewport.json"
+      ],
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/adaptive-dialog.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "answer-stream",
+      "type": "registry:component",
+      "title": "Answer stream",
+      "description": "Shows a text that is still being written. It arrives in gusts and is read out of a small reserve, so it flows evenly; half-written Markdown never shows, and numbers in the text open their source.",
+      "dependencies": [
+        "@base-ui/react",
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-success-foreground": "var(--success-foreground)",
+          "color-success-vivid": "var(--success-vivid)",
+          "color-info": "var(--info)",
+          "color-info-foreground": "var(--info-foreground)",
+          "color-info-vivid": "var(--info-vivid)"
+        },
+        "light": {
+          "success": "#087440",
+          "success-foreground": "#ffffff",
+          "success-vivid": "#0e9f6e",
+          "info": "#1560cf",
+          "info-foreground": "#ffffff",
+          "info-vivid": "#2b7fff"
+        },
+        "dark": {
+          "success": "#5fd39c",
+          "success-foreground": "#04220f",
+          "success-vivid": "#34d399",
+          "info": "#7fb4ff",
+          "info-foreground": "#04182f",
+          "info-vivid": "#5b9dff"
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/answer-stream.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "approval-card",
+      "type": "registry:component",
+      "title": "Approval card",
+      "description": "A card for an agent that stops to ask: the exact command, the reason and the risks, then approve once, always allow a stated scope, or deny with a reason. A stray press does not approve anything.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "card",
+        "input",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-surface.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-success-foreground": "var(--success-foreground)",
+          "color-success-vivid": "var(--success-vivid)",
+          "color-warning": "var(--warning)",
+          "color-warning-foreground": "var(--warning-foreground)",
+          "color-warning-vivid": "var(--warning-vivid)",
+          "color-info": "var(--info)",
+          "color-info-foreground": "var(--info-foreground)",
+          "color-info-vivid": "var(--info-vivid)"
+        },
+        "light": {
+          "success": "#087440",
+          "success-foreground": "#ffffff",
+          "success-vivid": "#0e9f6e",
+          "warning": "#985400",
+          "warning-foreground": "#ffffff",
+          "warning-vivid": "#f59e0b",
+          "info": "#1560cf",
+          "info-foreground": "#ffffff",
+          "info-vivid": "#2b7fff"
+        },
+        "dark": {
+          "success": "#5fd39c",
+          "success-foreground": "#04220f",
+          "success-vivid": "#34d399",
+          "warning": "#f3b750",
+          "warning-foreground": "#261700",
+          "warning-vivid": "#fbbf24",
+          "info": "#7fb4ff",
+          "info-foreground": "#04182f",
+          "info-vivid": "#5b9dff"
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/approval-card.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "async-button",
+      "type": "registry:component",
+      "title": "Async button",
+      "description": "A button that runs your async work and tells the whole story itself: working, done, or failed with a retry. It never changes width, and a double click runs it once.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json"
+      ],
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/async-button.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "avatar-stack",
+      "type": "registry:component",
+      "title": "Avatar stack",
+      "description": "Overlapping faces. The one you point at is lifted, its neighbours make way in a wave, and one name tag glides along. The gaps between them are cut out, so they fit any background.",
+      "dependencies": [
+        "@base-ui/react",
+        "cn"
+      ],
+      "registryDependencies": [
+        "avatar",
+        "popover",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-drag.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-success-foreground": "var(--success-foreground)",
+          "color-success-vivid": "var(--success-vivid)",
+          "color-warning": "var(--warning)",
+          "color-warning-foreground": "var(--warning-foreground)",
+          "color-warning-vivid": "var(--warning-vivid)",
+          "color-chart-1": "var(--chart-1)",
+          "color-chart-2": "var(--chart-2)",
+          "color-chart-3": "var(--chart-3)"
+        },
+        "light": {
+          "success": "#087440",
+          "success-foreground": "#ffffff",
+          "success-vivid": "#0e9f6e",
+          "warning": "#985400",
+          "warning-foreground": "#ffffff",
+          "warning-vivid": "#f59e0b",
+          "chart-1": "#2b7fff",
+          "chart-2": "#0e9f6e",
+          "chart-3": "#f59e0b"
+        },
+        "dark": {
+          "success": "#5fd39c",
+          "success-foreground": "#04220f",
+          "success-vivid": "#34d399",
+          "warning": "#f3b750",
+          "warning-foreground": "#261700",
+          "warning-vivid": "#fbbf24",
+          "chart-1": "#5b9dff",
+          "chart-2": "#34d399",
+          "chart-3": "#fbbf24"
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/avatar-stack.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "change-log",
+      "type": "registry:component",
+      "title": "Change log",
+      "description": "Who changed what, and what can be taken back. Point at Undo and the changes that would go with it are struck through first, the ones that cannot go back say why.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-surface.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-drag.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-success-foreground": "var(--success-foreground)",
+          "color-success-vivid": "var(--success-vivid)",
+          "color-warning": "var(--warning)",
+          "color-warning-foreground": "var(--warning-foreground)",
+          "color-warning-vivid": "var(--warning-vivid)"
+        },
+        "light": {
+          "success": "#087440",
+          "success-foreground": "#ffffff",
+          "success-vivid": "#0e9f6e",
+          "warning": "#985400",
+          "warning-foreground": "#ffffff",
+          "warning-vivid": "#f59e0b"
+        },
+        "dark": {
+          "success": "#5fd39c",
+          "success-foreground": "#04220f",
+          "success-vivid": "#34d399",
+          "warning": "#f3b750",
+          "warning-foreground": "#261700",
+          "warning-vivid": "#fbbf24"
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/change-log.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "code-block",
+      "type": "registry:component",
+      "title": "Code block and terminal",
+      "description": "Code with a copy button and marked lines, and a terminal that follows the output, then folds the middle of a long run and marks the error lines.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-surface.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-success-foreground": "var(--success-foreground)",
+          "color-success-vivid": "var(--success-vivid)",
+          "color-warning": "var(--warning)",
+          "color-warning-foreground": "var(--warning-foreground)",
+          "color-warning-vivid": "var(--warning-vivid)",
+          "color-info": "var(--info)",
+          "color-info-foreground": "var(--info-foreground)",
+          "color-info-vivid": "var(--info-vivid)",
+          "color-chart-4": "var(--chart-4)"
+        },
+        "light": {
+          "success": "#087440",
+          "success-foreground": "#ffffff",
+          "success-vivid": "#0e9f6e",
+          "warning": "#985400",
+          "warning-foreground": "#ffffff",
+          "warning-vivid": "#f59e0b",
+          "info": "#1560cf",
+          "info-foreground": "#ffffff",
+          "info-vivid": "#2b7fff",
+          "chart-4": "#8b5cf6"
+        },
+        "dark": {
+          "success": "#5fd39c",
+          "success-foreground": "#04220f",
+          "success-vivid": "#34d399",
+          "warning": "#f3b750",
+          "warning-foreground": "#261700",
+          "warning-vivid": "#fbbf24",
+          "info": "#7fb4ff",
+          "info-foreground": "#04182f",
+          "info-vivid": "#5b9dff",
+          "chart-4": "#a78bfa"
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/code-block.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "code-input",
+      "type": "registry:component",
+      "title": "Code input",
+      "description": "A code of 4 to 8 characters. When the last one is in, the cells gather into one strip while it is checked. Right, and the strip turns green; wrong, and they spring apart, empty, ready for the next try.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "input",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-drag.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-success-foreground": "var(--success-foreground)",
+          "color-success-vivid": "var(--success-vivid)"
+        },
+        "light": {
+          "success": "#087440",
+          "success-foreground": "#ffffff",
+          "success-vivid": "#0e9f6e"
+        },
+        "dark": {
+          "success": "#5fd39c",
+          "success-foreground": "#04220f",
+          "success-vivid": "#34d399"
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/code-input.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "color-picker",
+      "type": "registry:component",
+      "title": "Color picker",
+      "description": "Pick a colour with a drop that holds it. While you drag, the picker says whether white or black text reads better on it, with the contrast ratio.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "input",
+        "popover",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-drag.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-success-foreground": "var(--success-foreground)",
+          "color-success-vivid": "var(--success-vivid)"
+        },
+        "light": {
+          "success": "#087440",
+          "success-foreground": "#ffffff",
+          "success-vivid": "#0e9f6e"
+        },
+        "dark": {
+          "success": "#5fd39c",
+          "success-foreground": "#04220f",
+          "success-vivid": "#34d399"
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/color-picker.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "command-menu",
+      "type": "registry:component",
+      "title": "Command menu",
+      "description": "Press ⌘K, type a few letters, press Enter. The list closes in on what matches, commands can open a page of their own, and one that takes a moment shows its work in its row.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "dialog",
+        "input",
+        "kbd",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-latest-request.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-visual-viewport.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-success-foreground": "var(--success-foreground)",
+          "color-success-vivid": "var(--success-vivid)"
+        },
+        "light": {
+          "success": "#087440",
+          "success-foreground": "#ffffff",
+          "success-vivid": "#0e9f6e"
+        },
+        "dark": {
+          "success": "#5fd39c",
+          "success-foreground": "#04220f",
+          "success-vivid": "#34d399"
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/command-menu.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "compare-slider",
+      "type": "registry:component",
+      "title": "Compare slider",
+      "description": "Two pictures on top of each other, and a seam to drag between them. The seam bends like a string when you pull it fast, and swings straight when you let go.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-drag.json"
+      ],
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/compare-slider.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "confirm",
+      "type": "registry:component",
+      "title": "Confirm",
+      "description": "`await confirm()` asks before something irreversible, runs the work inside the dialog, and if it fails stays open with the reason and a retry.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "alert-dialog",
+        "https://holdfast.yihuanliu.com/r/base-lyra/async-button.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-surface.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-visual-viewport.json"
+      ],
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/confirm.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "context-meter",
+      "type": "registry:component",
+      "title": "Context meter",
+      "description": "How much room a conversation has left, as a small tank beside the input. Open it for the parts. Point at Remove and the water shows where it would fall to before anything is gone.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "popover",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-surface.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-warning": "var(--warning)",
+          "color-warning-foreground": "var(--warning-foreground)",
+          "color-warning-vivid": "var(--warning-vivid)",
+          "color-chart-1": "var(--chart-1)",
+          "color-chart-2": "var(--chart-2)",
+          "color-chart-3": "var(--chart-3)",
+          "color-chart-4": "var(--chart-4)",
+          "color-chart-5": "var(--chart-5)"
+        },
+        "light": {
+          "warning": "#985400",
+          "warning-foreground": "#ffffff",
+          "warning-vivid": "#f59e0b",
+          "chart-1": "#2b7fff",
+          "chart-2": "#0e9f6e",
+          "chart-3": "#f59e0b",
+          "chart-4": "#8b5cf6",
+          "chart-5": "#ec4899"
+        },
+        "dark": {
+          "warning": "#f3b750",
+          "warning-foreground": "#261700",
+          "warning-vivid": "#fbbf24",
+          "chart-1": "#5b9dff",
+          "chart-2": "#34d399",
+          "chart-3": "#fbbf24",
+          "chart-4": "#a78bfa",
+          "chart-5": "#f472b6"
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/context-meter.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-grid",
+      "type": "registry:component",
+      "title": "Data grid",
+      "description": "A table for work: give it columns and rows. Pull a column and a line follows your hand through every row; drag its heading and the whole column lifts off.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "checkbox",
+        "dropdown-menu",
+        "input",
+        "https://holdfast.yihuanliu.com/r/base-lyra/selection-bar.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/tip-group.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-row-actions.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-drag.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-media-query.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-success-foreground": "var(--success-foreground)",
+          "color-success-vivid": "var(--success-vivid)"
+        },
+        "light": {
+          "success": "#087440",
+          "success-foreground": "#ffffff",
+          "success-vivid": "#0e9f6e"
+        },
+        "dark": {
+          "success": "#5fd39c",
+          "success-foreground": "#04220f",
+          "success-vivid": "#34d399"
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/data-grid.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-view",
+      "type": "registry:component",
+      "title": "Data view",
+      "description": "A region that shows fetched data through loading, refreshing, failing and being empty, and never clears what you were reading because a later request failed.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "skeleton",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-latest-request.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-warning": "var(--warning)",
+          "color-warning-foreground": "var(--warning-foreground)",
+          "color-warning-vivid": "var(--warning-vivid)"
+        },
+        "light": {
+          "warning": "#985400",
+          "warning-foreground": "#ffffff",
+          "warning-vivid": "#f59e0b"
+        },
+        "dark": {
+          "warning": "#f3b750",
+          "warning-foreground": "#261700",
+          "warning-vivid": "#fbbf24"
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/data-view.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "date-range",
+      "type": "registry:component",
+      "title": "Date range",
+      "description": "A calendar in which the range is one ribbon running through the weeks. Click twice, drag across the days, take hold of an end, pick a common range, or type the dates.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "input",
+        "popover",
+        "https://holdfast.yihuanliu.com/r/base-lyra/adaptive-dialog.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-drag.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-media-query.json"
+      ],
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/date-range.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "diff-review",
+      "type": "registry:component",
+      "title": "Diff review",
+      "description": "Shows what changed between two texts and lets a person accept or reject it change by change. The bar beside a change becomes a tick or a cross, and the next one slides into view.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "kbd",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-surface.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-drag.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-success-foreground": "var(--success-foreground)",
+          "color-success-vivid": "var(--success-vivid)"
+        },
+        "light": {
+          "success": "#087440",
+          "success-foreground": "#ffffff",
+          "success-vivid": "#0e9f6e"
+        },
+        "dark": {
+          "success": "#5fd39c",
+          "success-foreground": "#04220f",
+          "success-vivid": "#34d399"
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/diff-review.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "file-drop",
+      "type": "registry:component",
+      "title": "File drop",
+      "description": "Drop files, paste them or choose them. The pile of paper opens for what is coming, each file becomes a row whose ground fills up as it is sent, and what is turned away says why.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-drag.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-success-foreground": "var(--success-foreground)",
+          "color-success-vivid": "var(--success-vivid)",
+          "color-warning": "var(--warning)",
+          "color-warning-foreground": "var(--warning-foreground)",
+          "color-warning-vivid": "var(--warning-vivid)"
+        },
+        "light": {
+          "success": "#087440",
+          "success-foreground": "#ffffff",
+          "success-vivid": "#0e9f6e",
+          "warning": "#985400",
+          "warning-foreground": "#ffffff",
+          "warning-vivid": "#f59e0b"
+        },
+        "dark": {
+          "success": "#5fd39c",
+          "success-foreground": "#04220f",
+          "success-vivid": "#34d399",
+          "warning": "#f3b750",
+          "warning-foreground": "#261700",
+          "warning-vivid": "#fbbf24"
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/file-drop.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "filter-bar",
+      "type": "registry:component",
+      "title": "Filter bar",
+      "description": "Search and filters above a list. On wide screens each condition is a dropdown that applies at once; on phones they fold into one button and apply when you say so.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "checkbox",
+        "dropdown-menu",
+        "input-group",
+        "popover",
+        "radio-group",
+        "https://holdfast.yihuanliu.com/r/base-lyra/adaptive-dialog.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json"
+      ],
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/filter-bar.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "fine-slider",
+      "type": "registry:component",
+      "title": "Fine slider",
+      "description": "A slider with its name and value inside the bar. The ruler rises around your hand, it gives a little at the ends, and the number can be typed.",
+      "dependencies": [
+        "cn"
+      ],
+      "registryDependencies": [
+        "input",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-drag.json"
+      ],
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/fine-slider.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "form-row",
+      "type": "registry:component",
+      "title": "Form row",
+      "description": "A label, a hint, a control and its error, wired together for screen readers. The line for the error is reserved, so the page does not jump when one appears.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "label",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json"
+      ],
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/form-row.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "ghost-text",
+      "type": "registry:component",
+      "title": "Ghost text",
+      "description": "A text field that offers the rest of the sentence in grey when the hand rests. Tab takes it, and the grey turns solid from left to right.",
+      "dependencies": [
+        "cn"
+      ],
+      "registryDependencies": [
+        "button",
+        "kbd",
+        "textarea",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json"
+      ],
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/ghost-text.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "hold-button",
+      "type": "registry:component",
+      "title": "Hold button",
+      "description": "A button for what cannot be undone. It fills like a glass while you hold it, runs when it is full, and empties again if you let go too early.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json"
+      ],
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/hold-button.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "image-viewer",
+      "type": "registry:component",
+      "title": "Image viewer",
+      "description": "A picture grows out of its thumbnail and flies back into it. Swipe to the next one, zoom with the wheel, two fingers or a double press, and pull it down to put it away.",
+      "dependencies": [
+        "@base-ui/react",
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "dialog",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-drag.json"
+      ],
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/image-viewer.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "main-action",
+      "type": "registry:component",
+      "title": "Main action",
+      "description": "The one button that makes something new. On a wide screen it stands in the title row, on a phone it floats at the thumb and folds to its icon while the page scrolls. A press, and the button itself grows into the form.",
+      "dependencies": [
+        "@base-ui/react",
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "dialog",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-drag.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-media-query.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-visual-viewport.json"
+      ],
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/main-action.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "message-actions",
+      "type": "registry:component",
+      "title": "Message actions",
+      "description": "The row under an answer: copy, write again, rate with a reason, and switch between versions. Point at a version arrow and the words that differ are tinted; switch, and the tint on the new words drains away from left to right.",
+      "dependencies": [
+        "@base-ui/react",
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "input",
+        "tooltip",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-drag.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-success-foreground": "var(--success-foreground)",
+          "color-success-vivid": "var(--success-vivid)",
+          "color-info": "var(--info)",
+          "color-info-foreground": "var(--info-foreground)",
+          "color-info-vivid": "var(--info-vivid)"
+        },
+        "light": {
+          "success": "#087440",
+          "success-foreground": "#ffffff",
+          "success-vivid": "#0e9f6e",
+          "info": "#1560cf",
+          "info-foreground": "#ffffff",
+          "info-vivid": "#2b7fff"
+        },
+        "dark": {
+          "success": "#5fd39c",
+          "success-foreground": "#04220f",
+          "success-vivid": "#34d399",
+          "info": "#7fb4ff",
+          "info-foreground": "#04182f",
+          "info-vivid": "#5b9dff"
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/message-actions.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "number-scrub",
+      "type": "registry:component",
+      "title": "Number scrub",
+      "description": "A number field you change by dragging its name sideways. The digits turn like an odometer, a tape below shows how far you have gone, and it works out sums such as 12*3 or +10%.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "input",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-drag.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-info": "var(--info)",
+          "color-info-foreground": "var(--info-foreground)",
+          "color-info-vivid": "var(--info-vivid)"
+        },
+        "light": {
+          "info": "#1560cf",
+          "info-foreground": "#ffffff",
+          "info-vivid": "#2b7fff"
+        },
+        "dark": {
+          "info": "#7fb4ff",
+          "info-foreground": "#04182f",
+          "info-vivid": "#5b9dff"
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/number-scrub.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "page-console",
+      "type": "registry:component",
+      "title": "Console page",
+      "description": "A workbench for work that is running: the tasks on the left with those waiting for you first, what is being done in the middle with a box to write into, and what needs your answer on the right. Two columns and one on smaller screens.",
+      "dependencies": [
+        "cn"
+      ],
+      "registryDependencies": [
+        "button",
+        "card",
+        "https://holdfast.yihuanliu.com/r/base-lyra/approval-card.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/data-view.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/page-shell.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/plan-review.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/run-timeline.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/status-tag.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json"
+      ],
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/page-console.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "page-dashboard",
+      "type": "registry:component",
+      "title": "Dashboard page",
+      "description": "How is it going, and what needs me: a row of numbers read together, one large chart to mark a stretch in, a short list of what cannot wait, and the rows behind it all. One date range moves everything.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "label",
+        "skeleton",
+        "switch",
+        "https://holdfast.yihuanliu.com/r/base-lyra/async-button.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/data-grid.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/data-view.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/date-range.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/page-shell.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/segmented.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/stat-tile.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/status-tag.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/trend-chart.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-chart.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-success-foreground": "var(--success-foreground)",
+          "color-success-vivid": "var(--success-vivid)",
+          "color-warning": "var(--warning)",
+          "color-warning-foreground": "var(--warning-foreground)",
+          "color-warning-vivid": "var(--warning-vivid)",
+          "color-info": "var(--info)",
+          "color-info-foreground": "var(--info-foreground)",
+          "color-info-vivid": "var(--info-vivid)",
+          "color-chart-1": "var(--chart-1)"
+        },
+        "light": {
+          "success": "#087440",
+          "success-foreground": "#ffffff",
+          "success-vivid": "#0e9f6e",
+          "warning": "#985400",
+          "warning-foreground": "#ffffff",
+          "warning-vivid": "#f59e0b",
+          "info": "#1560cf",
+          "info-foreground": "#ffffff",
+          "info-vivid": "#2b7fff",
+          "chart-1": "#2b7fff"
+        },
+        "dark": {
+          "success": "#5fd39c",
+          "success-foreground": "#04220f",
+          "success-vivid": "#34d399",
+          "warning": "#f3b750",
+          "warning-foreground": "#261700",
+          "warning-vivid": "#fbbf24",
+          "info": "#7fb4ff",
+          "info-foreground": "#04182f",
+          "info-vivid": "#5b9dff",
+          "chart-1": "#5b9dff"
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/page-dashboard.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "page-form",
+      "type": "registry:component",
+      "title": "Form page",
+      "description": "A page for creating or editing one thing: a longer form has its parts listed on the left and a preview on the right that follows what is typed, with a list of what to fix, a Save button that stays in sight, and a question before unsaved changes are lost.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "card",
+        "https://holdfast.yihuanliu.com/r/base-lyra/async-button.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/confirm.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/form-row.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/page-shell.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-surface.json"
+      ],
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/page-form.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "page-list",
+      "type": "registry:component",
+      "title": "List page",
+      "description": "A page of many things: ready views, search and filters, a table that becomes cards on phones, boxes to do something with several at once, and a row that opens beside the list instead of on a page of its own.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "checkbox",
+        "dropdown-menu",
+        "table",
+        "https://holdfast.yihuanliu.com/r/base-lyra/adaptive-dialog.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/confirm.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/data-grid.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/data-view.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/filter-bar.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/page-shell.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/pager.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/segmented.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/selection-bar.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-media-query.json"
+      ],
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/page-list.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "page-settings",
+      "type": "registry:component",
+      "title": "Settings page",
+      "description": "Settings in groups, listed on the left while the page scrolls. Each group shows its Save button once something in it was changed; the danger zone asks first, and so does leaving with something unsaved.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "card",
+        "https://holdfast.yihuanliu.com/r/base-lyra/async-button.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/confirm.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/page-shell.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-surface.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-warning": "var(--warning)",
+          "color-warning-foreground": "var(--warning-foreground)",
+          "color-warning-vivid": "var(--warning-vivid)"
+        },
+        "light": {
+          "warning": "#985400",
+          "warning-foreground": "#ffffff",
+          "warning-vivid": "#f59e0b"
+        },
+        "dark": {
+          "warning": "#f3b750",
+          "warning-foreground": "#261700",
+          "warning-vivid": "#fbbf24"
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/page-settings.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "page-shell",
+      "type": "registry:component",
+      "title": "Page shell",
+      "description": "The one frame around every page: a sidebar with workspaces, search, pinned things and usage that folds up to icons and becomes a drawer on phones, a top bar with the way up, and a width for every kind of page.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "breadcrumb",
+        "button",
+        "dropdown-menu",
+        "kbd",
+        "sidebar",
+        "https://holdfast.yihuanliu.com/r/base-lyra/confirm.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-success-foreground": "var(--success-foreground)",
+          "color-success-vivid": "var(--success-vivid)",
+          "color-warning": "var(--warning)",
+          "color-warning-foreground": "var(--warning-foreground)",
+          "color-warning-vivid": "var(--warning-vivid)",
+          "color-info": "var(--info)",
+          "color-info-foreground": "var(--info-foreground)",
+          "color-info-vivid": "var(--info-vivid)"
+        },
+        "light": {
+          "success": "#087440",
+          "success-foreground": "#ffffff",
+          "success-vivid": "#0e9f6e",
+          "warning": "#985400",
+          "warning-foreground": "#ffffff",
+          "warning-vivid": "#f59e0b",
+          "info": "#1560cf",
+          "info-foreground": "#ffffff",
+          "info-vivid": "#2b7fff"
+        },
+        "dark": {
+          "success": "#5fd39c",
+          "success-foreground": "#04220f",
+          "success-vivid": "#34d399",
+          "warning": "#f3b750",
+          "warning-foreground": "#261700",
+          "warning-vivid": "#fbbf24",
+          "info": "#7fb4ff",
+          "info-foreground": "#04182f",
+          "info-vivid": "#5b9dff"
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/page-shell.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "pager",
+      "type": "registry:component",
+      "title": "Pager",
+      "description": "Page numbers or “load more”, with busy, failure and retry built in, and keyboard focus that stays put after the page turns.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "select",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-warning": "var(--warning)",
+          "color-warning-foreground": "var(--warning-foreground)",
+          "color-warning-vivid": "var(--warning-vivid)"
+        },
+        "light": {
+          "warning": "#985400",
+          "warning-foreground": "#ffffff",
+          "warning-vivid": "#f59e0b"
+        },
+        "dark": {
+          "warning": "#f3b750",
+          "warning-foreground": "#261700",
+          "warning-vivid": "#fbbf24"
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/pager.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "plan-review",
+      "type": "registry:component",
+      "title": "Plan review",
+      "description": "A plan you approve or skip step by step before it runs. The run button says why it is unavailable, and while it runs the total stays at the number you approved.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "badge",
+        "button",
+        "card",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-surface.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-success-foreground": "var(--success-foreground)",
+          "color-success-vivid": "var(--success-vivid)",
+          "color-info": "var(--info)",
+          "color-info-foreground": "var(--info-foreground)",
+          "color-info-vivid": "var(--info-vivid)"
+        },
+        "light": {
+          "success": "#087440",
+          "success-foreground": "#ffffff",
+          "success-vivid": "#0e9f6e",
+          "info": "#1560cf",
+          "info-foreground": "#ffffff",
+          "info-vivid": "#2b7fff"
+        },
+        "dark": {
+          "success": "#5fd39c",
+          "success-foreground": "#04220f",
+          "success-vivid": "#34d399",
+          "info": "#7fb4ff",
+          "info-foreground": "#04182f",
+          "info-vivid": "#5b9dff"
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/plan-review.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "pour-menu",
+      "type": "registry:component",
+      "title": "Pour menu",
+      "description": "A menu and a select in one. Opened with a mouse or a finger, the sheet pours out of the button on a neck of water that thins and breaks; opened with a key, it is simply there.",
+      "dependencies": [
+        "@base-ui/react",
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-plate.json"
+      ],
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/pour-menu.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "prompt-box",
+      "type": "registry:component",
+      "title": "Prompt box",
+      "description": "A message box for AI products. What you wrote leaves upwards, the arrow turns into a stop button, and a message that fails comes back exactly as it was.",
+      "dependencies": [
+        "@base-ui/react",
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "dropdown-menu",
+        "textarea",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-surface.json"
+      ],
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/prompt-box.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "question-card",
+      "type": "registry:component",
+      "title": "Question card",
+      "description": "A card for an agent that stops to let you choose. Number keys answer, each answered question slides up into a one-line record that can be reopened, and there is room for an answer of your own.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "card",
+        "input",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-surface.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-success-foreground": "var(--success-foreground)",
+          "color-success-vivid": "var(--success-vivid)",
+          "color-warning": "var(--warning)",
+          "color-warning-foreground": "var(--warning-foreground)",
+          "color-warning-vivid": "var(--warning-vivid)",
+          "color-info": "var(--info)",
+          "color-info-foreground": "var(--info-foreground)",
+          "color-info-vivid": "var(--info-vivid)"
+        },
+        "light": {
+          "success": "#087440",
+          "success-foreground": "#ffffff",
+          "success-vivid": "#0e9f6e",
+          "warning": "#985400",
+          "warning-foreground": "#ffffff",
+          "warning-vivid": "#f59e0b",
+          "info": "#1560cf",
+          "info-foreground": "#ffffff",
+          "info-vivid": "#2b7fff"
+        },
+        "dark": {
+          "success": "#5fd39c",
+          "success-foreground": "#04220f",
+          "success-vivid": "#34d399",
+          "warning": "#f3b750",
+          "warning-foreground": "#261700",
+          "warning-vivid": "#fbbf24",
+          "info": "#7fb4ff",
+          "info-foreground": "#04182f",
+          "info-vivid": "#5b9dff"
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/question-card.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "range-histogram",
+      "type": "registry:component",
+      "title": "Range histogram",
+      "description": "A filter for a price or a length that shows what is there. Pull an end and the bars get up or lie down one by one, while the range and the number of items are written above. Both ends can also be typed.",
+      "dependencies": [
+        "cn"
+      ],
+      "registryDependencies": [
+        "button",
+        "input",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-drag.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-chart-1": "var(--chart-1)"
+        },
+        "light": {
+          "chart-1": "#2b7fff"
+        },
+        "dark": {
+          "chart-1": "#5b9dff"
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/range-histogram.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "run-timeline",
+      "type": "registry:component",
+      "title": "Run timeline",
+      "description": "The steps of a long run in a box of fixed height that follows the current one, and stops following as soon as you scroll back.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "badge",
+        "button",
+        "card",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-surface.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-success-foreground": "var(--success-foreground)",
+          "color-success-vivid": "var(--success-vivid)",
+          "color-warning": "var(--warning)",
+          "color-warning-foreground": "var(--warning-foreground)",
+          "color-warning-vivid": "var(--warning-vivid)",
+          "color-info": "var(--info)",
+          "color-info-foreground": "var(--info-foreground)",
+          "color-info-vivid": "var(--info-vivid)"
+        },
+        "light": {
+          "success": "#087440",
+          "success-foreground": "#ffffff",
+          "success-vivid": "#0e9f6e",
+          "warning": "#985400",
+          "warning-foreground": "#ffffff",
+          "warning-vivid": "#f59e0b",
+          "info": "#1560cf",
+          "info-foreground": "#ffffff",
+          "info-vivid": "#2b7fff"
+        },
+        "dark": {
+          "success": "#5fd39c",
+          "success-foreground": "#04220f",
+          "success-vivid": "#34d399",
+          "warning": "#f3b750",
+          "warning-foreground": "#261700",
+          "warning-vivid": "#fbbf24",
+          "info": "#7fb4ff",
+          "info-foreground": "#04182f",
+          "info-vivid": "#5b9dff"
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/run-timeline.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "search-field",
+      "type": "registry:component",
+      "title": "Search field",
+      "description": "One search field that says what it can find. Where there is no room it is an icon, and opens from there over what stands beside it. Results while typing, conditions as blocks, parts to search in, and what was searched for lately.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "combobox",
+        "kbd",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-latest-request.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-media-query.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-visual-viewport.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-info": "var(--info)",
+          "color-info-foreground": "var(--info-foreground)",
+          "color-info-vivid": "var(--info-vivid)"
+        },
+        "light": {
+          "info": "#1560cf",
+          "info-foreground": "#ffffff",
+          "info-vivid": "#2b7fff"
+        },
+        "dark": {
+          "info": "#7fb4ff",
+          "info-foreground": "#04182f",
+          "info-vivid": "#5b9dff"
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/search-field.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "search-select",
+      "type": "registry:component",
+      "title": "Search select",
+      "description": "Pick one item by typing, from a list you pass or from your server. Searching, nothing found and failed each get their own row, and the chosen name stays put while results change.",
+      "dependencies": [
+        "@base-ui/react",
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "combobox",
+        "input-group",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-latest-request.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-info": "var(--info)",
+          "color-info-foreground": "var(--info-foreground)",
+          "color-info-vivid": "var(--info-vivid)"
+        },
+        "light": {
+          "info": "#1560cf",
+          "info-foreground": "#ffffff",
+          "info-vivid": "#2b7fff"
+        },
+        "dark": {
+          "info": "#7fb4ff",
+          "info-foreground": "#04182f",
+          "info-vivid": "#5b9dff"
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/search-select.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "segmented",
+      "type": "registry:component",
+      "title": "Segmented control",
+      "description": "One of a few options, on a sheet you can take hold of. It flattens a little under the hand, darkens the words it passes, and springs into the nearest place when you let go.",
+      "dependencies": [
+        "cn"
+      ],
+      "registryDependencies": [
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-drag.json"
+      ],
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/segmented.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "selection-bar",
+      "type": "registry:component",
+      "title": "Selection bar",
+      "description": "Comes up when something in a list is selected, with the count and what can be done. Delete asks, works and reports in the same bar, which grows and shrinks with what it says.",
+      "dependencies": [
+        "@base-ui/react",
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "dropdown-menu",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-success-foreground": "var(--success-foreground)",
+          "color-success-vivid": "var(--success-vivid)"
+        },
+        "light": {
+          "success": "#087440",
+          "success-foreground": "#ffffff",
+          "success-vivid": "#0e9f6e"
+        },
+        "dark": {
+          "success": "#5fd39c",
+          "success-foreground": "#04220f",
+          "success-vivid": "#34d399"
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/selection-bar.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "session-tide",
+      "type": "registry:component",
+      "title": "Session tide",
+      "description": "A card that comes up shortly before something runs out. Water rises over the time left, and goes out again when it is renewed.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "card",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-surface.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-success-foreground": "var(--success-foreground)",
+          "color-success-vivid": "var(--success-vivid)",
+          "color-info": "var(--info)",
+          "color-info-foreground": "var(--info-foreground)",
+          "color-info-vivid": "var(--info-vivid)"
+        },
+        "light": {
+          "success": "#087440",
+          "success-foreground": "#ffffff",
+          "success-vivid": "#0e9f6e",
+          "info": "#1560cf",
+          "info-foreground": "#ffffff",
+          "info-vivid": "#2b7fff"
+        },
+        "dark": {
+          "success": "#5fd39c",
+          "success-foreground": "#04220f",
+          "success-vivid": "#34d399",
+          "info": "#7fb4ff",
+          "info-foreground": "#04182f",
+          "info-vivid": "#5b9dff"
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/session-tide.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "slide-confirm",
+      "type": "registry:component",
+      "title": "Slide to confirm",
+      "description": "Push the knob to the end to pay or publish. It gets lighter on the way, the end pulls it in, and what happens next comes to light behind it. Let go earlier and it runs back.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-drag.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-success-foreground": "var(--success-foreground)",
+          "color-success-vivid": "var(--success-vivid)"
+        },
+        "light": {
+          "success": "#087440",
+          "success-foreground": "#ffffff",
+          "success-vivid": "#0e9f6e"
+        },
+        "dark": {
+          "success": "#5fd39c",
+          "success-foreground": "#04220f",
+          "success-vivid": "#34d399"
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/slide-confirm.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "sortable-list",
+      "type": "registry:component",
+      "title": "Sortable list",
+      "description": "Take a row by its grip and it lifts off the list. The others make room, and it lands flat where you let go. Or press the grip once, and buttons at the end of the row move it. Rows can also move between two lists.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-drag.json"
+      ],
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/sortable-list.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "stat-tile",
+      "type": "registry:component",
+      "title": "Stat tile",
+      "description": "One number, what it is compared with, and the days behind it. Slide along the line and the number, the date and the comparison turn to that day; in a row, every tile goes there together.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "skeleton",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-chart.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-drag.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-success-foreground": "var(--success-foreground)",
+          "color-success-vivid": "var(--success-vivid)",
+          "color-chart-1": "var(--chart-1)"
+        },
+        "light": {
+          "success": "#087440",
+          "success-foreground": "#ffffff",
+          "success-vivid": "#0e9f6e",
+          "chart-1": "#2b7fff"
+        },
+        "dark": {
+          "success": "#5fd39c",
+          "success-foreground": "#04220f",
+          "success-vivid": "#34d399",
+          "chart-1": "#5b9dff"
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/stat-tile.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "status-tag",
+      "type": "registry:component",
+      "title": "Status tag",
+      "description": "A small tag that says how something is going with a colour and a shape together, and keeps “went up or down” apart from “good or bad”.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "badge",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-success-foreground": "var(--success-foreground)",
+          "color-success-vivid": "var(--success-vivid)",
+          "color-warning": "var(--warning)",
+          "color-warning-foreground": "var(--warning-foreground)",
+          "color-warning-vivid": "var(--warning-vivid)",
+          "color-info": "var(--info)",
+          "color-info-foreground": "var(--info-foreground)",
+          "color-info-vivid": "var(--info-vivid)"
+        },
+        "light": {
+          "success": "#087440",
+          "success-foreground": "#ffffff",
+          "success-vivid": "#0e9f6e",
+          "warning": "#985400",
+          "warning-foreground": "#ffffff",
+          "warning-vivid": "#f59e0b",
+          "info": "#1560cf",
+          "info-foreground": "#ffffff",
+          "info-vivid": "#2b7fff"
+        },
+        "dark": {
+          "success": "#5fd39c",
+          "success-foreground": "#04220f",
+          "success-vivid": "#34d399",
+          "warning": "#f3b750",
+          "warning-foreground": "#261700",
+          "warning-vivid": "#fbbf24",
+          "info": "#7fb4ff",
+          "info-foreground": "#04182f",
+          "info-vivid": "#5b9dff"
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/status-tag.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "step-track",
+      "type": "registry:component",
+      "title": "Step track",
+      "description": "Shows where somebody is in a form of several steps. Going on, the colour runs along the line and opens the next dot. Without room for a row it becomes one line that opens.",
+      "dependencies": [
+        "@base-ui/react",
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-drag.json"
+      ],
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/step-track.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "tag-input",
+      "type": "registry:component",
+      "title": "Tag input",
+      "description": "Type, press Enter, and the words set into a tag where they stand. Paste a whole list at once, change a tag in place, and see at once which ones are not right.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "combobox",
+        "input",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json"
+      ],
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/tag-input.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "tip-group",
+      "type": "registry:component",
+      "title": "Tip group",
+      "description": "One tip for a row of buttons. From one button to the next it glides over, stretches to the new width, and its words change in the direction of the hand.",
+      "dependencies": [
+        "@base-ui/react",
+        "cn"
+      ],
+      "registryDependencies": [
+        "kbd",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-drag.json"
+      ],
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/tip-group.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "toast-stack",
+      "type": "registry:component",
+      "title": "Toast stack",
+      "description": "Short messages in a stack that fans out under the pointer. A toast changes in place from working to done, offers Undo on a ground that runs out with the time, and can be thrown away sideways.",
+      "dependencies": [
+        "@base-ui/react",
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-drag.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-success-foreground": "var(--success-foreground)",
+          "color-success-vivid": "var(--success-vivid)"
+        },
+        "light": {
+          "success": "#087440",
+          "success-foreground": "#ffffff",
+          "success-vivid": "#0e9f6e"
+        },
+        "dark": {
+          "success": "#5fd39c",
+          "success-foreground": "#04220f",
+          "success-vivid": "#34d399"
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/toast-stack.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "tool-call",
+      "type": "registry:component",
+      "title": "Tool calls",
+      "description": "The tools an agent has used, one row each, with their durations drawn on one shared time scale. Failures open with a retry; a finished run folds into one line.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-surface.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-success-foreground": "var(--success-foreground)",
+          "color-success-vivid": "var(--success-vivid)",
+          "color-info": "var(--info)",
+          "color-info-foreground": "var(--info-foreground)",
+          "color-info-vivid": "var(--info-vivid)"
+        },
+        "light": {
+          "success": "#087440",
+          "success-foreground": "#ffffff",
+          "success-vivid": "#0e9f6e",
+          "info": "#1560cf",
+          "info-foreground": "#ffffff",
+          "info-vivid": "#2b7fff"
+        },
+        "dark": {
+          "success": "#5fd39c",
+          "success-foreground": "#04220f",
+          "success-vivid": "#34d399",
+          "info": "#7fb4ff",
+          "info-foreground": "#04182f",
+          "info-vivid": "#5b9dff"
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/tool-call.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "tree-view",
+      "type": "registry:component",
+      "title": "Tree view",
+      "description": "Folders in folders. Children slide out from under their folder while the guide line is drawn, and a file held over a closed folder opens it.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "input",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-drag.json"
+      ],
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/tree-view.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "trend-chart",
+      "type": "registry:component",
+      "title": "Trend chart",
+      "description": "One to three lines over time, and the same days one period earlier. The crosshair holds on to the nearest point, a drag marks a stretch and says how much it changed, and another range is a zoom, not a new picture.",
+      "dependencies": [
+        "cn"
+      ],
+      "registryDependencies": [
+        "button",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-chart.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-live-region.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-drag.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-chart-1": "var(--chart-1)",
+          "color-chart-2": "var(--chart-2)",
+          "color-chart-3": "var(--chart-3)"
+        },
+        "light": {
+          "chart-1": "#2b7fff",
+          "chart-2": "#0e9f6e",
+          "chart-3": "#f59e0b"
+        },
+        "dark": {
+          "chart-1": "#5b9dff",
+          "chart-2": "#34d399",
+          "chart-3": "#fbbf24"
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/trend-chart.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "usage-meter",
+      "type": "registry:component",
+      "title": "Usage meter",
+      "description": "How much of a limit is used, and by what. Point at a part and it lifts out of the bar while the number turns to its own. Past the limit, the bar comes out of its frame and says by how much.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-drag.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-warning": "var(--warning)",
+          "color-warning-foreground": "var(--warning-foreground)",
+          "color-warning-vivid": "var(--warning-vivid)",
+          "color-chart-1": "var(--chart-1)",
+          "color-chart-2": "var(--chart-2)",
+          "color-chart-3": "var(--chart-3)",
+          "color-chart-4": "var(--chart-4)",
+          "color-chart-5": "var(--chart-5)"
+        },
+        "light": {
+          "warning": "#985400",
+          "warning-foreground": "#ffffff",
+          "warning-vivid": "#f59e0b",
+          "chart-1": "#2b7fff",
+          "chart-2": "#0e9f6e",
+          "chart-3": "#f59e0b",
+          "chart-4": "#8b5cf6",
+          "chart-5": "#ec4899"
+        },
+        "dark": {
+          "warning": "#f3b750",
+          "warning-foreground": "#261700",
+          "warning-vivid": "#fbbf24",
+          "chart-1": "#5b9dff",
+          "chart-2": "#34d399",
+          "chart-3": "#fbbf24",
+          "chart-4": "#a78bfa",
+          "chart-5": "#f472b6"
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/usage-meter.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "wave-player",
+      "type": "registry:component",
+      "title": "Wave player",
+      "description": "Plays a voice message along its own waveform. The bars rise towards the pointer and show the time there; press and drag to find the place.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-motion.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-drag.json"
+      ],
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/wave-player.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "wheel-picker",
+      "type": "registry:component",
+      "title": "Wheel picker",
+      "description": "Turning wheels to pick from, side by side. Throw one and it coasts, slows down and drops into a row. For the time there is a ready-made one.",
+      "dependencies": [
+        "cn"
+      ],
+      "registryDependencies": [
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-animate.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-labels.json",
+        "https://holdfast.yihuanliu.com/r/base-lyra/lib-use-drag.json"
+      ],
+      "meta": {
+        "version": "0.3.4"
+      },
+      "files": [
+        {
+          "path": "registry/base-nova/components/holdfast-ui/wheel-picker.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "theme",
+      "type": "registry:theme",
+      "title": "Ink",
+      "description": "The colours of the holdfast-ui design standard, light and dark.",
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-success-foreground": "var(--success-foreground)",
+          "color-success-vivid": "var(--success-vivid)",
+          "color-warning": "var(--warning)",
+          "color-warning-foreground": "var(--warning-foreground)",
+          "color-warning-vivid": "var(--warning-vivid)",
+          "color-info": "var(--info)",
+          "color-info-foreground": "var(--info-foreground)",
+          "color-info-vivid": "var(--info-vivid)"
+        },
+        "light": {
+          "radius": "0.625rem",
+          "background": "#ffffff",
+          "foreground": "#131316",
+          "card": "#ffffff",
+          "card-foreground": "#131316",
+          "popover": "#ffffff",
+          "popover-foreground": "#131316",
+          "primary": "#18181b",
+          "primary-foreground": "#fafafa",
+          "secondary": "#f1f1f3",
+          "secondary-foreground": "#1f1f23",
+          "muted": "#f5f5f6",
+          "muted-foreground": "#686871",
+          "accent": "#f1f1f3",
+          "accent-foreground": "#18181b",
+          "destructive": "#c41f14",
+          "border": "#e8e8eb",
+          "input": "#dcdce1",
+          "ring": "#3b82f6",
+          "success": "#087440",
+          "success-foreground": "#ffffff",
+          "warning": "#985400",
+          "warning-foreground": "#ffffff",
+          "info": "#1560cf",
+          "info-foreground": "#ffffff",
+          "success-vivid": "#0e9f6e",
+          "warning-vivid": "#f59e0b",
+          "info-vivid": "#2b7fff",
+          "chart-1": "#2b7fff",
+          "chart-2": "#0e9f6e",
+          "chart-3": "#f59e0b",
+          "chart-4": "#8b5cf6",
+          "chart-5": "#ec4899",
+          "sidebar": "#f7f7f8",
+          "sidebar-foreground": "#131316",
+          "sidebar-primary": "#18181b",
+          "sidebar-primary-foreground": "#fafafa",
+          "sidebar-accent": "#ececef",
+          "sidebar-accent-foreground": "#18181b",
+          "sidebar-border": "#e8e8eb",
+          "sidebar-ring": "#3b82f6"
+        },
+        "dark": {
+          "background": "#0b0b0d",
+          "foreground": "#f2f2f4",
+          "card": "#151518",
+          "card-foreground": "#f2f2f4",
+          "popover": "#1b1b1f",
+          "popover-foreground": "#f2f2f4",
+          "primary": "#f4f4f5",
+          "primary-foreground": "#141417",
+          "secondary": "#26262b",
+          "secondary-foreground": "#ececef",
+          "muted": "#1e1e22",
+          "muted-foreground": "#a1a1ab",
+          "accent": "#26262b",
+          "accent-foreground": "#f4f4f5",
+          "destructive": "#ff8b7f",
+          "border": "#27272c",
+          "input": "#36363d",
+          "ring": "#5b9dff",
+          "success": "#5fd39c",
+          "success-foreground": "#04220f",
+          "warning": "#f3b750",
+          "warning-foreground": "#261700",
+          "info": "#7fb4ff",
+          "info-foreground": "#04182f",
+          "success-vivid": "#34d399",
+          "warning-vivid": "#fbbf24",
+          "info-vivid": "#5b9dff",
+          "chart-1": "#5b9dff",
+          "chart-2": "#34d399",
+          "chart-3": "#fbbf24",
+          "chart-4": "#a78bfa",
+          "chart-5": "#f472b6",
+          "sidebar": "#101013",
+          "sidebar-foreground": "#f2f2f4",
+          "sidebar-primary": "#f4f4f5",
+          "sidebar-primary-foreground": "#141417",
+          "sidebar-accent": "#232328",
+          "sidebar-accent-foreground": "#f4f4f5",
+          "sidebar-border": "#242429",
+          "sidebar-ring": "#5b9dff"
+        }
+      },
+      "meta": {
+        "version": "0.3.4"
+      }
+    }
+  ]
+}

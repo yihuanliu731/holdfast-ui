@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "lib-use-visual-viewport",
+  "type": "registry:lib",
+  "title": "lib-use-visual-viewport",
+  "description": "Shared by the holdfast-ui components.",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/base-nova/lib/holdfast-ui/use-visual-viewport.ts",
+      "type": "registry:lib",
+      "content": "\"use client\";\n\nimport * as React from \"react\"\n\nexport interface VisibleArea {\n  top: number\n  height: number\n}\n\n/**\n * The part of the page that is really visible. On phones the on-screen keyboard\n * shrinks it, while `position: fixed` keeps using the full page. Returns `null`\n * while nothing covers the page, so the caller can leave its layout alone.\n */\nexport function useVisualViewport(enabled: boolean): VisibleArea | null {\n  const [area, setArea] = React.useState<VisibleArea | null>(null)\n  React.useEffect(() => {\n    const viewport = window.visualViewport\n    if (!enabled || !viewport) return\n    let frame = 0\n    const read = () => {\n      cancelAnimationFrame(frame)\n      frame = requestAnimationFrame(() => {\n        const covered = viewport.scale === 1 && window.innerHeight - viewport.height > 80\n        setArea(covered ? { top: Math.round(viewport.offsetTop), height: Math.round(viewport.height) } : null)\n      })\n    }\n    read()\n    viewport.addEventListener(\"resize\", read)\n    viewport.addEventListener(\"scroll\", read)\n    return () => {\n      cancelAnimationFrame(frame)\n      viewport.removeEventListener(\"resize\", read)\n      viewport.removeEventListener(\"scroll\", read)\n      setArea(null)\n    }\n  }, [enabled])\n  return area\n}\n"
+    }
+  ],
+  "meta": {
+    "version": "0.3.4"
+  }
+}

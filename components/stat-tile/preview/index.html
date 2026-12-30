@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M15 7C11 2 16-1 20 2' stroke='%235b45ff' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3Cpath d='M0 30C-1 13 5 5 16 5s17 8 16 25q0 2-2 2H2q-2 0-2-2z' fill='%235b45ff'/%3E%3Ccircle cx='9.500' cy='17' r='6.500' fill='%23fff'/%3E%3Ccircle cx='22.500' cy='17' r='6.500' fill='%23fff'/%3E%3Ccircle cx='11.500' cy='18.500' r='3.600' fill='%2317151c'/%3E%3Ccircle cx='24.500' cy='18.500' r='3.600' fill='%2317151c'/%3E%3C/svg%3E" />
+    <script>
+      // The copy at GitHub is for fetching components from. Whoever reads is at home here.
+      if (location.hostname.endsWith(".github.io")) location.replace("https://holdfast.yihuanliu.com" + location.pathname.replace(/^\/holdfast-ui/, "") + location.search + location.hash)
+    </script>
+    <script>
+      // Before the first paint, so a dark page never flashes light.
+      (() => {
+        const asked = new URLSearchParams(location.search).get("dark")
+        let saved = null
+        try { saved = localStorage.getItem("hf-theme") } catch {}
+        const dark = asked !== null ? asked === "1" : saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches
+        document.documentElement.classList.toggle("dark", dark)
+        try {
+          const own = JSON.parse(localStorage.getItem("hf-accent"))?.[dark ? "dark" : "light"] ?? {}
+          for (const name in own) document.documentElement.style.setProperty(`--${name}`, own[name])
+        } catch {}
+      })()
+    </script>
+    <script>
+      // One file that does not arrive leaves a page that looks finished and answers to nothing. So ask again, a little later each time.
+      (() => {
+        const key = `hf-again ${location.pathname}`, missing = /import|module script|dynamically/i
+        let waiting = false
+        const again = () => {
+          if (waiting || window.hfUp) return
+          let n = 0
+          try { n = Number(sessionStorage.getItem(key)) || 0; if (n >= 5) return; sessionStorage.setItem(key, String(n + 1)) } catch { return }
+          waiting = true
+          setTimeout(() => location.reload(), 900 * 1.7 ** n + Math.random() * 900)
+        }
+        addEventListener("error", (event) => { if (event.target instanceof HTMLScriptElement || (event.target instanceof HTMLLinkElement && event.target.rel !== "icon") || missing.test(event.message ?? "")) again() }, true)
+        addEventListener("unhandledrejection", (event) => { if (missing.test(String(event.reason?.message ?? event.reason))) again() })
+      })()
+    </script>
+    <title>Stat tile · holdfast-ui</title>
+    <meta name="description" content="One number, what it is compared with, and the days behind it. Slide along the line and the number, the date and the comparison turn to that day; in a row, every tile goes there together." />
+    <meta name="robots" content="noindex" />
+    <script type="module" crossorigin src="/assets/index-BZJLHjPi.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/vendor-QwCBTvFQ.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-tip-group-BMeutxkT.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-selection-bar-DmTORykP.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-data-grid-DF5oiebm.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-date-range-CoYWSL3r.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-segmented-CJMt3iBD.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-stat-tile-BLscFveb.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-trend-chart-BnGa_us8.js">
+    <link rel="modulepreload" crossorigin href="/assets/kit-Dfit5hqb.js">
+    <link rel="modulepreload" crossorigin href="/assets/part-action-bar-DelKHCFO.js">
+    <link rel="modulepreload" crossorigin href="/assets/site-BAEQB1VV.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-CUCQswDk.css">
+  </head>
+  <body>
+    <div id="root"><main class="flex min-h-dvh flex-wrap items-center justify-center gap-3 p-4"><h1 class="sr-only">stat-tile<!-- -->: <!-- -->preview</h1><!--$--><div data-slot="stat-row" class="@container w-full min-w-0 rounded-2xl bg-secondary p-1 ring-1 ring-foreground/6 dark:bg-background dark:ring-foreground/10"><div class="grid gap-px overflow-hidden rounded-xl bg-foreground/8 shadow-sm ring-1 ring-foreground/6 dark:bg-foreground/12 @md:grid-cols-2 @3xl:grid-cols-4"><div role="group" aria-label="Sales per day" data-slot="stat-tile" data-a="true" class="group/tile grid min-w-0 gap-y-0 bg-card p-4 pb-5 text-card-foreground row-span-4 grid-rows-subgrid"><div class="flex items-baseline justify-between gap-3 text-sm"><span class="min-w-0 text-pretty text-muted-foreground wrap-anywhere">Sales per day</span><span dir="ltr" class="flex shrink-0"><span dir="ltr" class="inline-flex whitespace-pre tabular-nums text-xs transition-colors duration-200 motion-reduce:transition-none text-muted-foreground"><span class="sr-only">Dec 24</span><span aria-hidden="true" data-char="​" class="before:content-[attr(data-char)]"></span><span aria-hidden="true" data-char="D" class="before:content-[attr(data-char)]"></span><span aria-hidden="true" data-char="e" class="before:content-[attr(data-char)]"></span><span aria-hidden="true" data-char="c" class="before:content-[attr(data-char)]"></span><span aria-hidden="true" data-char=" " class="before:content-[attr(data-char)]"></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -20%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -40%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span></span></span></div><div class="mt-1 flex h-9 items-center font-semibold tracking-tight text-3xl"><span dir="ltr" class="flex items-baseline"><span dir="ltr" class="inline-flex leading-tight whitespace-pre tabular-nums transition-opacity duration-300 motion-reduce:transition-none"><span class="sr-only">$48,290</span><span aria-hidden="true" data-char="​" class="before:content-[attr(data-char)]"></span><span aria-hidden="true" data-char="$" class="before:content-[attr(data-char)]"></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -40%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -80%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span><span aria-hidden="true" data-char="," class="before:content-[attr(data-char)]"></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -20%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -90%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 0%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span></span></span></div><div class="mt-0.5 flex min-h-5 flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground"><span class="flex items-center gap-0.5 font-medium transition-colors duration-200 motion-reduce:transition-none text-success"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up -ml-0.5 size-3.5 stroke-[2.5] transition-[rotate] duration-300 ease-hf-spring motion-reduce:transition-none" aria-hidden="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg><span class="sr-only">up</span><span dir="ltr" class="flex"><span dir="ltr" class="inline-flex leading-tight whitespace-pre tabular-nums"><span class="sr-only">12.4%</span><span aria-hidden="true" data-char="​" class="before:content-[attr(data-char)]"></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -10%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -20%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span><span aria-hidden="true" data-char="." class="before:content-[attr(data-char)]"></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -40%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span><span aria-hidden="true" data-char="%" class="before:content-[attr(data-char)]"></span></span></span></span><span>better than last month</span></div><div class="relative -mx-4 -mb-5 self-end px-4 pt-4 pb-5 touch-pan-y"><div dir="ltr" class="relative h-12 text-chart-1 transition-opacity duration-300 motion-reduce:transition-none has-focus-visible:rounded-sm has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-focus-visible:ring-offset-4 has-focus-visible:ring-offset-card"><input type="range" tabindex="0" class="sr-only" aria-label="Sales per day, day by day" aria-valuetext="Dec 24: $48,290" min="0" max="29" value="29"/><span aria-hidden="true" class="absolute inset-x-0 border-t border-dashed border-foreground/20" style="top:54.17047160123233%"></span><svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 size-full overflow-visible transition-opacity duration-200 motion-reduce:transition-none opacity-0"><path d="M0 73.17C1.15 70.53 2.3 65.24 3.45 65.24C4.6 65.24 5.75 71.45 6.9 75.7C8.05 79.94 9.2 92 10.34 92C11.49 92 12.64 89.49 13.79 89.49C14.94 89.49 16.09 90.91 17.24 90.91C18.39 90.91 19.54 90.31 20.69 89.36C21.84 88.41 22.99 73.14 24.14 71.95C25.29 70.77 26.44 69.97 27.59 69.97C28.74 69.97 29.89 75.5 31.03 75.5C32.18 75.5 33.33 67.53 34.48 67.27C35.63 67 36.78 67.1 37.93 66.85C39.08 66.6 40.23 65.08 41.38 62.8C42.53 60.51 43.68 44.39 44.83 40.43C45.98 36.48 47.13 32.36 48.28 32.36C49.43 32.36 50.57 34.08 51.72 34.08C52.87 34.08 54.02 29.25 55.17 29.25C56.32 29.25 57.47 36.68 58.62 40.37C59.77 44.06 60.92 51.4 62.07 51.4C63.22 51.4 64.37 42.93 65.52 42.35C66.67 41.78 67.82 41.4 68.97 41.4C70.11 41.4 71.26 42.84 72.41 42.84C73.56 42.84 74.71 34.52 75.86 34.52C77.01 34.52 78.16 40.04 79.31 43.19C80.46 46.34 81.61 53.57 82.76 53.57C83.91 53.57 85.06 46.3 86.21 44.17C87.36 42.05 88.51 41.43 89.66 39.35C90.8 37.26 91.95 34.69 93.1 30.43C94.25 26.18 95.4 8 96.55 8C97.7 8 98.85 15.2 100 18.8" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path></svg><svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 size-full overflow-visible [clip-path:inset(-8px_calc(100%-var(--x,100%))_-8px_-8px)]"><linearGradient id="_R_146_" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity="0.14"></stop><stop offset="1" stop-color="currentColor" stop-opacity="0"></stop></linearGradient><path d="M0 73.17C1.15 70.53 2.3 65.24 3.45 65.24C4.6 65.24 5.75 71.45 6.9 75.7C8.05 79.94 9.2 92 10.34 92C11.49 92 12.64 89.49 13.79 89.49C14.94 89.49 16.09 90.91 17.24 90.91C18.39 90.91 19.54 90.31 20.69 89.36C21.84 88.41 22.99 73.14 24.14 71.95C25.29 70.77 26.44 69.97 27.59 69.97C28.74 69.97 29.89 75.5 31.03 75.5C32.18 75.5 33.33 67.53 34.48 67.27C35.63 67 36.78 67.1 37.93 66.85C39.08 66.6 40.23 65.08 41.38 62.8C42.53 60.51 43.68 44.39 44.83 40.43C45.98 36.48 47.13 32.36 48.28 32.36C49.43 32.36 50.57 34.08 51.72 34.08C52.87 34.08 54.02 29.25 55.17 29.25C56.32 29.25 57.47 36.68 58.62 40.37C59.77 44.06 60.92 51.4 62.07 51.4C63.22 51.4 64.37 42.93 65.52 42.35C66.67 41.78 67.82 41.4 68.97 41.4C70.11 41.4 71.26 42.84 72.41 42.84C73.56 42.84 74.71 34.52 75.86 34.52C77.01 34.52 78.16 40.04 79.31 43.19C80.46 46.34 81.61 53.57 82.76 53.57C83.91 53.57 85.06 46.3 86.21 44.17C87.36 42.05 88.51 41.43 89.66 39.35C90.8 37.26 91.95 34.69 93.1 30.43C94.25 26.18 95.4 8 96.55 8C97.7 8 98.85 15.2 100 18.8L100 100L0 100Z" fill="url(#_R_146_)"></path><path d="M0 73.17C1.15 70.53 2.3 65.24 3.45 65.24C4.6 65.24 5.75 71.45 6.9 75.7C8.05 79.94 9.2 92 10.34 92C11.49 92 12.64 89.49 13.79 89.49C14.94 89.49 16.09 90.91 17.24 90.91C18.39 90.91 19.54 90.31 20.69 89.36C21.84 88.41 22.99 73.14 24.14 71.95C25.29 70.77 26.44 69.97 27.59 69.97C28.74 69.97 29.89 75.5 31.03 75.5C32.18 75.5 33.33 67.53 34.48 67.27C35.63 67 36.78 67.1 37.93 66.85C39.08 66.6 40.23 65.08 41.38 62.8C42.53 60.51 43.68 44.39 44.83 40.43C45.98 36.48 47.13 32.36 48.28 32.36C49.43 32.36 50.57 34.08 51.72 34.08C52.87 34.08 54.02 29.25 55.17 29.25C56.32 29.25 57.47 36.68 58.62 40.37C59.77 44.06 60.92 51.4 62.07 51.4C63.22 51.4 64.37 42.93 65.52 42.35C66.67 41.78 67.82 41.4 68.97 41.4C70.11 41.4 71.26 42.84 72.41 42.84C73.56 42.84 74.71 34.52 75.86 34.52C77.01 34.52 78.16 40.04 79.31 43.19C80.46 46.34 81.61 53.57 82.76 53.57C83.91 53.57 85.06 46.3 86.21 44.17C87.36 42.05 88.51 41.43 89.66 39.35C90.8 37.26 91.95 34.69 93.1 30.43C94.25 26.18 95.4 8 96.55 8C97.7 8 98.85 15.2 100 18.8" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path></svg><span aria-hidden="true" class="absolute -top-3 bottom-0 left-(--x) w-px -translate-x-1/2 bg-linear-to-b from-transparent to-foreground/25 transition-opacity duration-200 motion-reduce:transition-none opacity-0"></span><span aria-hidden="true" class="absolute top-(--y) left-(--x) size-2 -translate-1/2 rounded-full bg-current opacity-(--dot) ring-2 ring-card"></span></div></div></div><div role="group" aria-label="Orders" data-slot="stat-tile" class="group/tile grid min-w-0 gap-y-0 bg-card p-4 pb-5 text-card-foreground row-span-4 grid-rows-subgrid"><div class="flex items-baseline justify-between gap-3 text-sm"><span class="min-w-0 text-pretty text-muted-foreground wrap-anywhere">Orders</span><span dir="ltr" class="flex shrink-0"><span dir="ltr" class="inline-flex whitespace-pre tabular-nums text-xs transition-colors duration-200 motion-reduce:transition-none text-muted-foreground"><span class="sr-only">Dec 24</span><span aria-hidden="true" data-char="​" class="before:content-[attr(data-char)]"></span><span aria-hidden="true" data-char="D" class="before:content-[attr(data-char)]"></span><span aria-hidden="true" data-char="e" class="before:content-[attr(data-char)]"></span><span aria-hidden="true" data-char="c" class="before:content-[attr(data-char)]"></span><span aria-hidden="true" data-char=" " class="before:content-[attr(data-char)]"></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -20%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -40%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span></span></span></div><div class="mt-1 flex h-9 items-center font-semibold tracking-tight text-3xl"><span dir="ltr" class="flex items-baseline"><span dir="ltr" class="inline-flex leading-tight whitespace-pre tabular-nums transition-opacity duration-300 motion-reduce:transition-none"><span class="sr-only">386</span><span aria-hidden="true" data-char="​" class="before:content-[attr(data-char)]"></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -30%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -80%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -60%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span></span></span></div><div class="mt-0.5 flex min-h-5 flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground"><span class="flex items-center gap-0.5 font-medium transition-colors duration-200 motion-reduce:transition-none text-success"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up -ml-0.5 size-3.5 stroke-[2.5] transition-[rotate] duration-300 ease-hf-spring motion-reduce:transition-none" aria-hidden="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg><span class="sr-only">up</span><span dir="ltr" class="flex"><span dir="ltr" class="inline-flex leading-tight whitespace-pre tabular-nums"><span class="sr-only">12.9%</span><span aria-hidden="true" data-char="​" class="before:content-[attr(data-char)]"></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -10%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -20%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span><span aria-hidden="true" data-char="." class="before:content-[attr(data-char)]"></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -90%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span><span aria-hidden="true" data-char="%" class="before:content-[attr(data-char)]"></span></span></span></span><span>better than last month</span></div><div class="relative -mx-4 -mb-5 self-end px-4 pt-4 pb-5 touch-pan-y"><div dir="ltr" class="relative h-12 text-chart-1 transition-opacity duration-300 motion-reduce:transition-none has-focus-visible:rounded-sm has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-focus-visible:ring-offset-4 has-focus-visible:ring-offset-card"><input type="range" tabindex="0" class="sr-only" aria-label="Orders, day by day" aria-valuetext="Dec 24: 386" min="0" max="29" value="29"/><span aria-hidden="true" class="absolute inset-x-0 border-t border-dashed border-foreground/20" style="top:52.52%"></span><svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 size-full overflow-visible transition-opacity duration-200 motion-reduce:transition-none opacity-0"><path d="M0 76.04C1.15 80.52 2.3 88.07 3.45 89.48C4.6 90.89 5.75 92 6.9 92C8.05 92 9.2 74.36 10.34 74.36C11.49 74.36 12.64 75.2 13.79 76.04C14.94 76.88 16.09 81.08 17.24 81.08C18.39 81.08 19.54 74.36 20.69 74.36C21.84 74.36 22.99 84.44 24.14 84.44C25.29 84.44 26.44 84.14 27.59 83.6C28.74 83.06 29.89 62.69 31.03 57.56C32.18 52.43 33.33 49.98 34.48 46.64C35.63 43.3 36.78 41.22 37.93 37.4C39.08 33.58 40.23 22.28 41.38 22.28C42.53 22.28 43.68 29.56 44.83 33.2C45.98 36.84 47.13 44.12 48.28 44.12C49.43 44.12 50.57 35.72 51.72 35.72C52.87 35.72 54.02 39.92 55.17 39.92C56.32 39.92 57.47 38.8 58.62 37.4C59.77 36 60.92 24.8 62.07 24.8C63.22 24.8 64.37 33.5 65.52 38.24C66.67 42.98 67.82 53.36 68.97 53.36C70.11 53.36 71.26 51.68 72.41 51.68C73.56 51.68 74.71 60.08 75.86 60.08C77.01 60.08 78.16 56.92 79.31 53.36C80.46 49.8 81.61 30.52 82.76 27.32C83.91 24.12 85.06 22.62 86.21 21.44C87.36 20.26 88.51 20.28 89.66 18.92C90.8 17.56 91.95 8 93.1 8C94.25 8 95.4 16.4 96.55 16.4C97.7 16.4 98.85 15.84 100 15.56" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path></svg><svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 size-full overflow-visible [clip-path:inset(-8px_calc(100%-var(--x,100%))_-8px_-8px)]"><linearGradient id="_R_14a_" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity="0.14"></stop><stop offset="1" stop-color="currentColor" stop-opacity="0"></stop></linearGradient><path d="M0 76.04C1.15 80.52 2.3 88.07 3.45 89.48C4.6 90.89 5.75 92 6.9 92C8.05 92 9.2 74.36 10.34 74.36C11.49 74.36 12.64 75.2 13.79 76.04C14.94 76.88 16.09 81.08 17.24 81.08C18.39 81.08 19.54 74.36 20.69 74.36C21.84 74.36 22.99 84.44 24.14 84.44C25.29 84.44 26.44 84.14 27.59 83.6C28.74 83.06 29.89 62.69 31.03 57.56C32.18 52.43 33.33 49.98 34.48 46.64C35.63 43.3 36.78 41.22 37.93 37.4C39.08 33.58 40.23 22.28 41.38 22.28C42.53 22.28 43.68 29.56 44.83 33.2C45.98 36.84 47.13 44.12 48.28 44.12C49.43 44.12 50.57 35.72 51.72 35.72C52.87 35.72 54.02 39.92 55.17 39.92C56.32 39.92 57.47 38.8 58.62 37.4C59.77 36 60.92 24.8 62.07 24.8C63.22 24.8 64.37 33.5 65.52 38.24C66.67 42.98 67.82 53.36 68.97 53.36C70.11 53.36 71.26 51.68 72.41 51.68C73.56 51.68 74.71 60.08 75.86 60.08C77.01 60.08 78.16 56.92 79.31 53.36C80.46 49.8 81.61 30.52 82.76 27.32C83.91 24.12 85.06 22.62 86.21 21.44C87.36 20.26 88.51 20.28 89.66 18.92C90.8 17.56 91.95 8 93.1 8C94.25 8 95.4 16.4 96.55 16.4C97.7 16.4 98.85 15.84 100 15.56L100 100L0 100Z" fill="url(#_R_14a_)"></path><path d="M0 76.04C1.15 80.52 2.3 88.07 3.45 89.48C4.6 90.89 5.75 92 6.9 92C8.05 92 9.2 74.36 10.34 74.36C11.49 74.36 12.64 75.2 13.79 76.04C14.94 76.88 16.09 81.08 17.24 81.08C18.39 81.08 19.54 74.36 20.69 74.36C21.84 74.36 22.99 84.44 24.14 84.44C25.29 84.44 26.44 84.14 27.59 83.6C28.74 83.06 29.89 62.69 31.03 57.56C32.18 52.43 33.33 49.98 34.48 46.64C35.63 43.3 36.78 41.22 37.93 37.4C39.08 33.58 40.23 22.28 41.38 22.28C42.53 22.28 43.68 29.56 44.83 33.2C45.98 36.84 47.13 44.12 48.28 44.12C49.43 44.12 50.57 35.72 51.72 35.72C52.87 35.72 54.02 39.92 55.17 39.92C56.32 39.92 57.47 38.8 58.62 37.4C59.77 36 60.92 24.8 62.07 24.8C63.22 24.8 64.37 33.5 65.52 38.24C66.67 42.98 67.82 53.36 68.97 53.36C70.11 53.36 71.26 51.68 72.41 51.68C73.56 51.68 74.71 60.08 75.86 60.08C77.01 60.08 78.16 56.92 79.31 53.36C80.46 49.8 81.61 30.52 82.76 27.32C83.91 24.12 85.06 22.62 86.21 21.44C87.36 20.26 88.51 20.28 89.66 18.92C90.8 17.56 91.95 8 93.1 8C94.25 8 95.4 16.4 96.55 16.4C97.7 16.4 98.85 15.84 100 15.56" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path></svg><span aria-hidden="true" class="absolute -top-3 bottom-0 left-(--x) w-px -translate-x-1/2 bg-linear-to-b from-transparent to-foreground/25 transition-opacity duration-200 motion-reduce:transition-none opacity-0"></span><span aria-hidden="true" class="absolute top-(--y) left-(--x) size-2 -translate-1/2 rounded-full bg-current opacity-(--dot) ring-2 ring-card"></span></div></div></div><div role="group" aria-label="Returned" data-slot="stat-tile" class="group/tile grid min-w-0 gap-y-0 bg-card p-4 pb-5 text-card-foreground row-span-4 grid-rows-subgrid"><div class="flex items-baseline justify-between gap-3 text-sm"><span class="min-w-0 text-pretty text-muted-foreground wrap-anywhere">Returned</span><span dir="ltr" class="flex shrink-0"><span dir="ltr" class="inline-flex whitespace-pre tabular-nums text-xs transition-colors duration-200 motion-reduce:transition-none text-muted-foreground"><span class="sr-only">Dec 24</span><span aria-hidden="true" data-char="​" class="before:content-[attr(data-char)]"></span><span aria-hidden="true" data-char="D" class="before:content-[attr(data-char)]"></span><span aria-hidden="true" data-char="e" class="before:content-[attr(data-char)]"></span><span aria-hidden="true" data-char="c" class="before:content-[attr(data-char)]"></span><span aria-hidden="true" data-char=" " class="before:content-[attr(data-char)]"></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -20%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -40%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span></span></span></div><div class="mt-1 flex h-9 items-center font-semibold tracking-tight text-3xl"><span dir="ltr" class="flex items-baseline"><span dir="ltr" class="inline-flex leading-tight whitespace-pre tabular-nums transition-opacity duration-300 motion-reduce:transition-none"><span class="sr-only">3.4%</span><span aria-hidden="true" data-char="​" class="before:content-[attr(data-char)]"></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -30%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span><span aria-hidden="true" data-char="." class="before:content-[attr(data-char)]"></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -40%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span><span aria-hidden="true" data-char="%" class="before:content-[attr(data-char)]"></span></span></span></div><div class="mt-0.5 flex min-h-5 flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground"><span class="flex items-center gap-0.5 font-medium transition-colors duration-200 motion-reduce:transition-none text-destructive"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up -ml-0.5 size-3.5 stroke-[2.5] transition-[rotate] duration-300 ease-hf-spring motion-reduce:transition-none" aria-hidden="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg><span class="sr-only">up</span><span dir="ltr" class="flex"><span dir="ltr" class="inline-flex leading-tight whitespace-pre tabular-nums"><span class="sr-only">0.8 pts</span><span aria-hidden="true" data-char="​" class="before:content-[attr(data-char)]"></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 0%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span><span aria-hidden="true" data-char="." class="before:content-[attr(data-char)]"></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -80%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span><span aria-hidden="true" data-char=" " class="before:content-[attr(data-char)]"></span><span aria-hidden="true" data-char="p" class="before:content-[attr(data-char)]"></span><span aria-hidden="true" data-char="t" class="before:content-[attr(data-char)]"></span><span aria-hidden="true" data-char="s" class="before:content-[attr(data-char)]"></span></span></span></span><span>worse than last month</span></div><div class="relative -mx-4 -mb-5 self-end px-4 pt-4 pb-5 touch-pan-y"><div dir="ltr" class="relative h-12 text-chart-1 transition-opacity duration-300 motion-reduce:transition-none has-focus-visible:rounded-sm has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-focus-visible:ring-offset-4 has-focus-visible:ring-offset-card"><input type="range" tabindex="0" class="sr-only" aria-label="Returned, day by day" aria-valuetext="Dec 24: 3.4%" min="0" max="29" value="29"/><span aria-hidden="true" class="absolute inset-x-0 border-t border-dashed border-foreground/20" style="top:58.39999999999999%"></span><svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 size-full overflow-visible transition-opacity duration-200 motion-reduce:transition-none opacity-0"><path d="M0 92C1.15 90.13 2.3 86.4 3.45 86.4C4.6 86.4 5.75 92 6.9 92C8.05 92 9.2 89.39 10.34 86.4C11.49 83.41 12.64 66.99 13.79 64C14.94 61.01 16.09 60.27 17.24 58.4C18.39 56.53 19.54 54.67 20.69 52.8C21.84 50.93 22.99 47.2 24.14 47.2C25.29 47.2 26.44 55.91 27.59 58.4C28.74 60.89 29.89 64 31.03 64C32.18 64 33.33 64 34.48 64C35.63 64 36.78 64 37.93 64C39.08 64 40.23 60.27 41.38 58.4C42.53 56.53 43.68 52.8 44.83 52.8C45.98 52.8 47.13 56.53 48.28 58.4C49.43 60.27 50.57 64 51.72 64C52.87 64 54.02 58.4 55.17 58.4C56.32 58.4 57.47 64 58.62 64C59.77 64 60.92 52.8 62.07 47.2C63.22 41.6 64.37 33.2 65.52 30.4C66.67 27.6 67.82 24.8 68.97 24.8C70.11 24.8 71.26 24.8 72.41 24.8C73.56 24.8 74.71 19.2 75.86 19.2C77.01 19.2 78.16 24.8 79.31 24.8C80.46 24.8 81.61 24.8 82.76 24.8C83.91 24.8 85.06 8 86.21 8C87.36 8 88.51 13.6 89.66 13.6C90.8 13.6 91.95 8 93.1 8C94.25 8 95.4 8 96.55 8C97.7 8 98.85 11.73 100 13.6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path></svg><svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 size-full overflow-visible [clip-path:inset(-8px_calc(100%-var(--x,100%))_-8px_-8px)]"><linearGradient id="_R_14e_" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity="0.14"></stop><stop offset="1" stop-color="currentColor" stop-opacity="0"></stop></linearGradient><path d="M0 92C1.15 90.13 2.3 86.4 3.45 86.4C4.6 86.4 5.75 92 6.9 92C8.05 92 9.2 89.39 10.34 86.4C11.49 83.41 12.64 66.99 13.79 64C14.94 61.01 16.09 60.27 17.24 58.4C18.39 56.53 19.54 54.67 20.69 52.8C21.84 50.93 22.99 47.2 24.14 47.2C25.29 47.2 26.44 55.91 27.59 58.4C28.74 60.89 29.89 64 31.03 64C32.18 64 33.33 64 34.48 64C35.63 64 36.78 64 37.93 64C39.08 64 40.23 60.27 41.38 58.4C42.53 56.53 43.68 52.8 44.83 52.8C45.98 52.8 47.13 56.53 48.28 58.4C49.43 60.27 50.57 64 51.72 64C52.87 64 54.02 58.4 55.17 58.4C56.32 58.4 57.47 64 58.62 64C59.77 64 60.92 52.8 62.07 47.2C63.22 41.6 64.37 33.2 65.52 30.4C66.67 27.6 67.82 24.8 68.97 24.8C70.11 24.8 71.26 24.8 72.41 24.8C73.56 24.8 74.71 19.2 75.86 19.2C77.01 19.2 78.16 24.8 79.31 24.8C80.46 24.8 81.61 24.8 82.76 24.8C83.91 24.8 85.06 8 86.21 8C87.36 8 88.51 13.6 89.66 13.6C90.8 13.6 91.95 8 93.1 8C94.25 8 95.4 8 96.55 8C97.7 8 98.85 11.73 100 13.6L100 100L0 100Z" fill="url(#_R_14e_)"></path><path d="M0 92C1.15 90.13 2.3 86.4 3.45 86.4C4.6 86.4 5.75 92 6.9 92C8.05 92 9.2 89.39 10.34 86.4C11.49 83.41 12.64 66.99 13.79 64C14.94 61.01 16.09 60.27 17.24 58.4C18.39 56.53 19.54 54.67 20.69 52.8C21.84 50.93 22.99 47.2 24.14 47.2C25.29 47.2 26.44 55.91 27.59 58.4C28.74 60.89 29.89 64 31.03 64C32.18 64 33.33 64 34.48 64C35.63 64 36.78 64 37.93 64C39.08 64 40.23 60.27 41.38 58.4C42.53 56.53 43.68 52.8 44.83 52.8C45.98 52.8 47.13 56.53 48.28 58.4C49.43 60.27 50.57 64 51.72 64C52.87 64 54.02 58.4 55.17 58.4C56.32 58.4 57.47 64 58.62 64C59.77 64 60.92 52.8 62.07 47.2C63.22 41.6 64.37 33.2 65.52 30.4C66.67 27.6 67.82 24.8 68.97 24.8C70.11 24.8 71.26 24.8 72.41 24.8C73.56 24.8 74.71 19.2 75.86 19.2C77.01 19.2 78.16 24.8 79.31 24.8C80.46 24.8 81.61 24.8 82.76 24.8C83.91 24.8 85.06 8 86.21 8C87.36 8 88.51 13.6 89.66 13.6C90.8 13.6 91.95 8 93.1 8C94.25 8 95.4 8 96.55 8C97.7 8 98.85 11.73 100 13.6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path></svg><span aria-hidden="true" class="absolute -top-3 bottom-0 left-(--x) w-px -translate-x-1/2 bg-linear-to-b from-transparent to-foreground/25 transition-opacity duration-200 motion-reduce:transition-none opacity-0"></span><span aria-hidden="true" class="absolute top-(--y) left-(--x) size-2 -translate-1/2 rounded-full bg-current opacity-(--dot) ring-2 ring-card"></span></div></div></div><div role="group" aria-label="First reply" data-slot="stat-tile" data-b="true" class="group/tile grid min-w-0 gap-y-0 bg-card p-4 pb-5 text-card-foreground row-span-4 grid-rows-subgrid"><div class="flex items-baseline justify-between gap-3 text-sm"><span class="min-w-0 text-pretty text-muted-foreground wrap-anywhere">First reply</span><span dir="ltr" class="flex shrink-0"><span dir="ltr" class="inline-flex whitespace-pre tabular-nums text-xs transition-colors duration-200 motion-reduce:transition-none text-muted-foreground"><span class="sr-only">Dec 24</span><span aria-hidden="true" data-char="​" class="before:content-[attr(data-char)]"></span><span aria-hidden="true" data-char="D" class="before:content-[attr(data-char)]"></span><span aria-hidden="true" data-char="e" class="before:content-[attr(data-char)]"></span><span aria-hidden="true" data-char="c" class="before:content-[attr(data-char)]"></span><span aria-hidden="true" data-char=" " class="before:content-[attr(data-char)]"></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -20%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -40%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span></span></span></div><div class="mt-1 flex h-9 items-center font-semibold tracking-tight text-3xl"><span dir="ltr" class="flex items-baseline"><span dir="ltr" class="inline-flex leading-tight whitespace-pre tabular-nums transition-opacity duration-300 motion-reduce:transition-none"><span class="sr-only">6.2</span><span aria-hidden="true" data-char="​" class="before:content-[attr(data-char)]"></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -60%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span><span aria-hidden="true" data-char="." class="before:content-[attr(data-char)]"></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -20%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span></span><span class="text-sm font-medium tracking-normal whitespace-pre text-muted-foreground"> min</span></span></div><div class="mt-0.5 flex min-h-5 flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground"><span class="flex items-center gap-0.5 font-medium transition-colors duration-200 motion-reduce:transition-none text-success"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up -ml-0.5 size-3.5 stroke-[2.5] transition-[rotate] duration-300 ease-hf-spring motion-reduce:transition-none rotate-180" aria-hidden="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg><span class="sr-only">down</span><span dir="ltr" class="flex"><span dir="ltr" class="inline-flex leading-tight whitespace-pre tabular-nums"><span class="sr-only">29.5%</span><span aria-hidden="true" data-char="​" class="before:content-[attr(data-char)]"></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -20%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -90%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span><span aria-hidden="true" data-char="." class="before:content-[attr(data-char)]"></span><span aria-hidden="true" class="h-lh overflow-clip [mask-image:linear-gradient(transparent,currentColor_14%,currentColor_86%,transparent)]"><span data-strip="0
+1
+2
+3
+4
+5
+6
+7
+8
+9" style="translate:0 -50%" class="block transition-[translate] duration-300 ease-hf-glide before:block before:content-[attr(data-strip)] motion-reduce:transition-none"></span></span><span aria-hidden="true" data-char="%" class="before:content-[attr(data-char)]"></span></span></span></span><span>better than last month</span></div><div class="relative -mx-4 -mb-5 self-end px-4 pt-4 pb-5 touch-pan-y"><div dir="ltr" class="relative h-12 text-chart-1 transition-opacity duration-300 motion-reduce:transition-none has-focus-visible:rounded-sm has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-focus-visible:ring-offset-4 has-focus-visible:ring-offset-card"><input type="range" tabindex="0" class="sr-only" aria-label="First reply, day by day" aria-valuetext="Dec 24: 6.2 min" min="0" max="29" value="29"/><span aria-hidden="true" class="absolute inset-x-0 border-t border-dashed border-foreground/20" style="top:31.05882352941174%"></span><svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 size-full overflow-visible transition-opacity duration-200 motion-reduce:transition-none opacity-0"><path d="M0 8C1.15 12.94 2.3 22.82 3.45 22.82C4.6 22.82 5.75 19.2 6.9 17.88C8.05 16.56 9.2 14.59 10.34 14.59C11.49 14.59 12.64 17.88 13.79 17.88C14.94 17.88 16.09 11.29 17.24 11.29C18.39 11.29 19.54 13.52 20.69 16.24C21.84 18.95 22.99 35.88 24.14 39.29C25.29 42.71 26.44 43.44 27.59 45.88C28.74 48.32 29.89 51.37 31.03 54.12C32.18 56.86 33.33 59.61 34.48 62.35M48.28 50.82C49.43 51.92 50.57 52.65 51.72 54.12C52.87 55.58 54.02 60.71 55.17 60.71C56.32 60.71 57.47 49.84 58.62 45.88C59.77 41.93 60.92 36 62.07 36C63.22 36 64.37 37.65 65.52 37.65C66.67 37.65 67.82 32.71 68.97 32.71C70.11 32.71 71.26 38.08 72.41 42.59C73.56 47.1 74.71 62.98 75.86 64C77.01 65.02 78.16 65.1 79.31 65.65C80.46 66.2 81.61 66.38 82.76 67.29C83.91 68.21 85.06 75.53 86.21 75.53C87.36 75.53 88.51 67.29 89.66 67.29C90.8 67.29 91.95 70.66 93.1 73.88C94.25 77.1 95.4 92 96.55 92C97.7 92 98.85 79.92 100 73.88" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path></svg><svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 size-full overflow-visible [clip-path:inset(-8px_calc(100%-var(--x,100%))_-8px_-8px)]"><linearGradient id="_R_14i_" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity="0.14"></stop><stop offset="1" stop-color="currentColor" stop-opacity="0"></stop></linearGradient><path d="M0 8C1.15 12.94 2.3 22.82 3.45 22.82C4.6 22.82 5.75 19.2 6.9 17.88C8.05 16.56 9.2 14.59 10.34 14.59C11.49 14.59 12.64 17.88 13.79 17.88C14.94 17.88 16.09 11.29 17.24 11.29C18.39 11.29 19.54 13.52 20.69 16.24C21.84 18.95 22.99 35.88 24.14 39.29C25.29 42.71 26.44 43.44 27.59 45.88C28.74 48.32 29.89 51.37 31.03 54.12C32.18 56.86 33.33 59.61 34.48 62.35L34.48 100L0 100ZM48.28 50.82C49.43 51.92 50.57 52.65 51.72 54.12C52.87 55.58 54.02 60.71 55.17 60.71C56.32 60.71 57.47 49.84 58.62 45.88C59.77 41.93 60.92 36 62.07 36C63.22 36 64.37 37.65 65.52 37.65C66.67 37.65 67.82 32.71 68.97 32.71C70.11 32.71 71.26 38.08 72.41 42.59C73.56 47.1 74.71 62.98 75.86 64C77.01 65.02 78.16 65.1 79.31 65.65C80.46 66.2 81.61 66.38 82.76 67.29C83.91 68.21 85.06 75.53 86.21 75.53C87.36 75.53 88.51 67.29 89.66 67.29C90.8 67.29 91.95 70.66 93.1 73.88C94.25 77.1 95.4 92 96.55 92C97.7 92 98.85 79.92 100 73.88L100 100L48.28 100Z" fill="url(#_R_14i_)"></path><path d="M0 8C1.15 12.94 2.3 22.82 3.45 22.82C4.6 22.82 5.75 19.2 6.9 17.88C8.05 16.56 9.2 14.59 10.34 14.59C11.49 14.59 12.64 17.88 13.79 17.88C14.94 17.88 16.09 11.29 17.24 11.29C18.39 11.29 19.54 13.52 20.69 16.24C21.84 18.95 22.99 35.88 24.14 39.29C25.29 42.71 26.44 43.44 27.59 45.88C28.74 48.32 29.89 51.37 31.03 54.12C32.18 56.86 33.33 59.61 34.48 62.35M48.28 50.82C49.43 51.92 50.57 52.65 51.72 54.12C52.87 55.58 54.02 60.71 55.17 60.71C56.32 60.71 57.47 49.84 58.62 45.88C59.77 41.93 60.92 36 62.07 36C63.22 36 64.37 37.65 65.52 37.65C66.67 37.65 67.82 32.71 68.97 32.71C70.11 32.71 71.26 38.08 72.41 42.59C73.56 47.1 74.71 62.98 75.86 64C77.01 65.02 78.16 65.1 79.31 65.65C80.46 66.2 81.61 66.38 82.76 67.29C83.91 68.21 85.06 75.53 86.21 75.53C87.36 75.53 88.51 67.29 89.66 67.29C90.8 67.29 91.95 70.66 93.1 73.88C94.25 77.1 95.4 92 96.55 92C97.7 92 98.85 79.92 100 73.88" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path></svg><span aria-hidden="true" class="absolute -top-3 bottom-0 left-(--x) w-px -translate-x-1/2 bg-linear-to-b from-transparent to-foreground/25 transition-opacity duration-200 motion-reduce:transition-none opacity-0"></span><span aria-hidden="true" class="absolute top-(--y) left-(--x) size-2 -translate-1/2 rounded-full bg-current opacity-(--dot) ring-2 ring-card"></span></div></div></div></div></div><!--/$--></main></div>
+  </body>
+</html>

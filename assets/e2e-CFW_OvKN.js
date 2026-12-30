@@ -1,0 +1,201 @@
+const e=`import type { Page } from "@playwright/test"
+
+import { expect, hammer, open, settled, test } from "../../tests/helpers"
+
+const item = (page: Page, name: string) => page.getByRole("treeitem", { name, exact: true })
+const row = (page: Page, id: string) => page.locator(\`[data-row="\${id}"]\`)
+/** Takes a row and holds it over another; \`at\` says how far down on it, from 0 to 1. */
+async function carry(page: Page, id: string, over: string, at: number) {
+  const from = (await row(page, id).boundingBox())!
+  await page.mouse.move(from.x + 90, from.y + from.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(from.x + 96, from.y + from.height / 2 + 8, { steps: 3 })
+  const to = (await row(page, over).boundingBox())!
+  await page.mouse.move(to.x + 90, to.y + to.height * at, { steps: 6 })
+}
+
+test("follows the keyboard rules of a tree: open, go in, go out, jump, open all", async ({ page }) => {
+  await open(page, { c: "tree-view", demo: "one" })
+  await page.keyboard.press("Tab")
+  await expect(item(page, "Docs")).toBeFocused()
+  await page.keyboard.press("ArrowRight")
+  await expect(item(page, "Alpha.txt")).toBeFocused()
+  await page.keyboard.press("End")
+  await expect(item(page, "Charlie.txt")).toBeFocused()
+  await page.keyboard.press("b")
+  await expect(item(page, "Beta.txt")).toBeFocused()
+  await page.keyboard.press("ArrowLeft")
+  await expect(item(page, "Docs")).toBeFocused()
+  await page.keyboard.press("ArrowLeft")
+  await expect(item(page, "Docs")).toHaveAttribute("aria-expanded", "false")
+  await page.keyboard.press("*")
+  await expect(item(page, "Docs")).toHaveAttribute("aria-expanded", "true")
+  await expect(item(page, "Media")).toHaveAttribute("aria-expanded", "true")
+  await page.keyboard.type("mo")
+  await expect(item(page, "Movie.mp4")).toBeFocused()
+  await page.keyboard.press("Enter")
+  await expect(page.getByTestId("selected")).toHaveText("m")
+})
+
+test("a file held over a closed folder opens it, and lands in it", async ({ page }) => {
+  await open(page, { c: "tree-view", demo: "one" })
+  await carry(page, "c", "media", 0.5)
+  await expect(item(page, "Media")).toHaveAttribute("aria-expanded", "false")
+  await expect(item(page, "Movie.mp4")).toBeVisible()
+  await page.mouse.up()
+  await expect(page.getByTestId("tree")).toHaveText("Docs(Alpha Beta Sub(Deep)) Media(Movie Charlie)")
+  await expect(page.getByTestId("calls")).toHaveText("1")
+})
+
+test("between two rows a line shows the place, and that is where it goes", async ({ page }) => {
+  await open(page, { c: "tree-view", demo: "one" })
+  await carry(page, "c", "b", 0.1)
+  await page.mouse.up()
+  await expect(page.getByTestId("tree")).toHaveText("Docs(Alpha Charlie Beta Sub(Deep)) Media(Movie)")
+  // A folder cannot go into itself.
+  await carry(page, "docs", "a", 0.9)
+  await page.mouse.up()
+  await expect(page.getByTestId("tree")).toHaveText("Docs(Alpha Charlie Beta Sub(Deep)) Media(Movie)")
+  await expect(page.getByTestId("calls")).toHaveText("1")
+})
+
+test("Escape during a drag puts everything back, and closes what opened on the way", async ({ page }) => {
+  await open(page, { c: "tree-view", demo: "one" })
+  await carry(page, "c", "media", 0.5)
+  await expect(item(page, "Movie.mp4")).toBeVisible()
+  await page.keyboard.press("Escape")
+  await page.mouse.up()
+  await expect(item(page, "Media")).toHaveAttribute("aria-expanded", "false")
+  await expect(page.getByTestId("calls")).toHaveText("0")
+})
+
+test("moves by keyboard too, and the focus stays on what was moved", async ({ page }) => {
+  await open(page, { c: "tree-view", demo: "one" })
+  await item(page, "Charlie.txt").focus()
+  await page.keyboard.press("Alt+ArrowRight")
+  await expect(page.getByTestId("tree")).toHaveText("Docs(Alpha Beta Sub(Deep)) Media(Movie Charlie)")
+  await expect(item(page, "Charlie.txt")).toBeFocused()
+  await page.keyboard.press("Alt+ArrowUp")
+  await expect(page.getByTestId("tree")).toHaveText("Docs(Alpha Beta Sub(Deep)) Media(Charlie Movie)")
+  await page.keyboard.press("Alt+ArrowLeft")
+  await expect(page.getByTestId("tree")).toHaveText("Docs(Alpha Beta Sub(Deep)) Media(Movie) Charlie")
+  await expect(item(page, "Charlie.txt")).toBeFocused()
+})
+
+test("renames in place; when that fails, the field stays with the reason", async ({ page }) => {
+  await open(page, { c: "tree-view", demo: "one" })
+  await item(page, "Alpha.txt").focus()
+  await page.keyboard.press("F2")
+  // Only the name is marked, not its ending.
+  await page.keyboard.type("x/y")
+  await page.keyboard.press("Enter")
+  await page.keyboard.press("Enter")
+  await expect(page.getByRole("alert")).toHaveText("A name cannot contain a slash.")
+  await expect(page.getByTestId("calls")).toHaveText("1")
+  const field = page.getByRole("textbox")
+  await expect(field).toHaveValue("x/y.txt")
+  await expect(field).toBeFocused()
+  await field.fill("Omega.txt")
+  await page.keyboard.press("Enter")
+  await expect(item(page, "Omega.txt")).toBeFocused()
+  await page.keyboard.press("F2")
+  await page.keyboard.type("never")
+  await page.keyboard.press("Escape")
+  await expect(item(page, "Omega.txt")).toBeFocused()
+  await expect(page.getByTestId("calls")).toHaveText("2")
+})
+
+test("fetches a folder once when it opens, and offers to try again when that fails", async ({ page }) => {
+  await open(page, { c: "tree-view", demo: "loading" })
+  await hammer(page, row(page, "far"), 1)
+  await expect(item(page, "Far away")).toHaveAttribute("aria-busy", "true")
+  const again = page.getByRole("treeitem", { name: "Try again" })
+  await expect(again).toContainText("The server did not answer.")
+  await again.focus()
+  await page.keyboard.press("Enter")
+  await expect(item(page, "Far away")).toBeFocused()
+  await expect(item(page, "Two.txt")).toBeVisible()
+})
+
+test("a search leaves the matches and the way to them, and what is picked is still there afterwards", async ({ page }) => {
+  await open(page, { c: "tree-view", demo: "search" })
+  await expect(item(page, "Deep.txt")).toHaveCount(0)
+  await page.getByRole("textbox").fill("deep")
+  await expect(page.getByRole("treeitem")).toHaveCount(3)
+  await expect(page.locator("mark")).toHaveText("Deep")
+  await row(page, "deep").click()
+  await page.getByRole("textbox").fill("")
+  await expect(item(page, "Deep.txt")).toHaveAttribute("aria-selected", "true")
+  await expect(item(page, "Movie.mp4")).toHaveCount(0)
+})
+
+test("after a refresh an open folder fetches what is in it again", async ({ page }) => {
+  await open(page, { c: "tree-view", demo: "fresh" })
+  await row(page, "far").click()
+  await expect(item(page, "One.txt")).toBeVisible()
+  await page.getByRole("button", { name: "Refresh" }).click()
+  await expect(item(page, "One.txt")).toHaveCount(0)
+  await expect(item(page, "One.txt")).toBeVisible()
+  await expect(page.getByTestId("log")).toHaveText("asked,asked")
+  // Also when it was closed in the meantime.
+  await row(page, "far").click()
+  await page.getByRole("button", { name: "Refresh" }).click()
+  await row(page, "far").click()
+  await expect(item(page, "One.txt")).toBeVisible()
+  await expect(page.getByTestId("log")).toHaveText("asked,asked,asked")
+})
+
+test("a new name is sent with anything that can be waited for, and a refusal at once says why too", async ({ page }) => {
+  await open(page, { c: "tree-view", demo: "fresh" })
+  await item(page, "Docs").focus()
+  await page.keyboard.press("F2")
+  await page.keyboard.type("Papers")
+  await page.keyboard.press("Enter")
+  await expect(item(page, "Papers")).toBeFocused()
+  await expect(page.getByTestId("log")).toHaveText("sent")
+  await page.getByRole("button", { name: "Refuse at once" }).click()
+  await item(page, "Papers").focus()
+  await page.keyboard.press("F2")
+  await page.keyboard.type("Books")
+  await page.keyboard.press("Enter")
+  await expect(page.getByRole("alert")).toHaveText("Nobody may rename this.")
+  await expect(page.getByRole("textbox")).toHaveValue("Books")
+  await page.keyboard.press("Escape")
+  await page.keyboard.press("Alt+ArrowDown")
+  await expect(page.getByRole("alert")).toHaveText("Nobody may move this.")
+  await expect(page.getByTestId("tree")).toHaveText("Far away Papers(Alpha) Near")
+})
+
+test("a button inside a row can be pressed by keyboard and by hand, without the row answering", async ({ page }) => {
+  await open(page, { c: "tree-view", demo: "fresh" })
+  const share = page.getByRole("button", { name: "Share" })
+  await share.focus()
+  await page.keyboard.press("Enter")
+  await expect(page.getByTestId("log")).toHaveText("shared")
+  await share.click()
+  await expect(page.getByTestId("log")).toHaveText("shared,shared")
+  await expect(row(page, "near")).toHaveAttribute("aria-selected", "false")
+})
+
+test("from right to left, folders open to the left, and what is in them stands further left", async ({ page }) => {
+  await open(page, { c: "tree-view", demo: "rtl" })
+  const right = (id: string) => page.locator(\`[data-row="\${id}"] [data-name]\`).evaluate((name) => name.getBoundingClientRect().right)
+  expect(await right("a")).toBeLessThan((await right("docs")) - 8)
+  await item(page, "Media").focus()
+  await page.keyboard.press("ArrowLeft")
+  await expect(item(page, "Media")).toHaveAttribute("aria-expanded", "true")
+  await page.keyboard.press("ArrowLeft")
+  await expect(item(page, "Movie.mp4")).toBeFocused()
+  await page.keyboard.press("ArrowRight")
+  await expect(item(page, "Media")).toBeFocused()
+  await page.keyboard.press("ArrowRight")
+  await expect(item(page, "Media")).toHaveAttribute("aria-expanded", "false")
+  await settled(page)
+  // Below the last row of a folder, the hand far to the right means: out of it.
+  await carry(page, "c", "sub", 0.9)
+  const end = (await row(page, "sub").boundingBox())!
+  await page.mouse.move(end.x + end.width - 8, end.y + end.height * 0.9, { steps: 3 })
+  await page.mouse.up()
+  await expect(page.getByTestId("tree")).toHaveText("Docs(Alpha Beta Sub(Deep)) Charlie Media(Movie)")
+})
+`;export{e as default};

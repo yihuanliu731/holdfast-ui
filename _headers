@@ -1,0 +1,8 @@
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/r/*
+  Access-Control-Allow-Origin: *
+/originals/*
+  Access-Control-Allow-Origin: *
+/c/*
+  Access-Control-Allow-Origin: *

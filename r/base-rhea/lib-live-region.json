@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "lib-live-region",
+  "type": "registry:lib",
+  "title": "lib-live-region",
+  "description": "Shared by the holdfast-ui components.",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/base-nova/lib/holdfast-ui/live-region.tsx",
+      "type": "registry:lib",
+      "content": "\"use client\";\n\n/**\n * Speaks `message` to screen readers when it changes. Keep it mounted: a region\n * that appears together with its first message is often not announced.\n */\nexport function LiveRegion({ message, urgent = false }: { message: string; urgent?: boolean }) {\n  return (\n    <span data-slot=\"live-region\" role={urgent ? \"alert\" : \"status\"} aria-live={urgent ? \"assertive\" : \"polite\"} aria-atomic=\"true\" className=\"sr-only\">\n      {message}\n    </span>\n  )\n}\n"
+    }
+  ],
+  "meta": {
+    "version": "0.3.4"
+  }
+}
