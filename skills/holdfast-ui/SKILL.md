@@ -3,7 +3,7 @@ name: holdfast-ui
 description: Read before writing or changing any interface code in this project - pages, components, dashboards, landing pages, forms, tables, lists, dialogs, menus, navigation, search and filters, buttons, charts, loading, empty and error states, the words on the screen, colours, spacing, icons, animation, dark mode, mobile layout, or bringing an existing site to one look. It applies even when nobody mentions design, and to requests in any language. Also when somebody says a page looks ugly, plain, cheap, inconsistent, or made by AI. Made for React with Tailwind and shadcn/ui; in other stacks its rules on words, states and layout still hold.
 license: MIT
 metadata:
-  version: 0.3.3
+  version: 0.3.4
 ---
 
 # Holdfast UI
@@ -96,6 +96,7 @@ The full rules, with good and bad examples: [standard.md](references/standard.md
    - Next to the best finished page of this project: which looks better, and why? Take the weakest part of yours and make it as good. Once is enough.
    - Cover the name. Would somebody who knows this product still know whose page it is? What would they remember tomorrow? If nothing comes to mind, the signature is too quiet, or it is missing. Then look at the second screen by itself: it, too, has to belong to this product, and not to a template.
    - Take away one thing that decorates. If nobody would miss it, leave it away.
+   - With a browser at hand, run [measure.js](references/measure.js) in the open page. It finds rows of equal cards that only claim something (D5) and says how much of the page lies in cards (S8), which the audit cannot see. `rows` has to be empty. `cards` asks a question: answer it, do not chase the number.
 4. If you can start another agent, let one that has not seen this conversation look at the pictures only: what is this page for, what is the first thing you see, what looks careless? At most five points. Do not tell it what the audit said.
 5. Tell the person what you built, what you could not check, any rule you broke and why, and what you tried and threw away.
 

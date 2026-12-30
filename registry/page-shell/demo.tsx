@@ -131,11 +131,11 @@ export function useGo() {
   }, [missing])
 }
 
-/** A person without a photo: the initial on one of the chart colours. */
+/** A person without a photo: the initial in one of the chart colours, dark on a pale ground of the same. White on it could not be read on amber. */
 export function Face({ name, at = 0, className }: { name: string; at?: number; className?: string }) {
   const hue = `var(--chart-${(at % 5) + 1})`
   return (
-    <span aria-hidden className={cn("grid size-6 shrink-0 place-items-center rounded-full text-xs font-medium text-background", className)} style={{ background: `linear-gradient(150deg, color-mix(in oklab, ${hue}, var(--background) 34%), ${hue} 72%)` }}>
+    <span aria-hidden className={cn("grid size-6 shrink-0 place-items-center rounded-full text-xs font-medium", className)} style={{ color: `color-mix(in oklab, ${hue} 45%, var(--foreground))`, background: `linear-gradient(150deg, color-mix(in oklab, ${hue} 16%, var(--background)), color-mix(in oklab, ${hue} 34%, var(--background)))` }}>
       {name.slice(0, 1)}
     </span>
   )

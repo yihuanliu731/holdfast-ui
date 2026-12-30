@@ -1,5 +1,10 @@
 # Changes
 
+## 0.3.4 – 2026-12-30
+
+- **Two habits measured on the finished page.** `references/measure.js` in the Skill runs in the open page and finds rows of equal cards that only claim something, and how much of the page lies in cards. The audit reads code and could not see either.
+- The initials in the example pages can be read again: dark on a pale ground instead of white on amber.
+
 ## 0.3.3 – 2026-12-28
 
 - When one of the two addresses says that a component is not there, the other one is asked before `update` believes it. In 0.3.2 a copy that was behind for some minutes was enough to stop everything with “was not found”.
